@@ -13,22 +13,22 @@ MonoBehaviour:
   m_Name: Arthur
   m_EditorClassIdentifier: Assembly-CSharp::ChampionData
   championId: arthur
-  faction: Arthur
+  faction: Arthurian Legends
   factionEmblem: {fileID: 0}
   baseForm:
-    displayName: 
+    displayName: Arthur
     artwork: {fileID: 21300000, guid: c1a96108a5877e04287ac5e345991257, type: 3}
     attack: 4
     defense: 5
     effect: 
   signatureForm:
-    displayName: 
+    displayName: Prince Arthur
     artwork: {fileID: 21300000, guid: d4105e0c39c1d0b41a4ac1b4840f2fe1, type: 3}
     attack: 8
     defense: 10
     effect: 
   finalForm:
-    displayName: 
+    displayName: King Arthur
     artwork: {fileID: 21300000, guid: 52bd79c39982fe94781c794b8c4dd5fc, type: 3}
     attack: 25
     defense: 18

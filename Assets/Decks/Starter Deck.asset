@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5364fd823b1c9084db9fb22fc4f47c0b, type: 3}
+  m_Name: Starter Deck
+  m_EditorClassIdentifier: Assembly-CSharp::DeckData
+  cards:
+  - {fileID: 11400000, guid: 434b83ef5f743ce49b92323e77d5c833, type: 2}
+  - {fileID: 11400000, guid: cb2aee2a4a01b184095721c57bc69371, type: 2}
+  - {fileID: 11400000, guid: 79d34496151ee2e4b9a94524dffe5563, type: 2}
+  - {fileID: 11400000, guid: 4aae720cb5eaeb84da3b8ee32716b6e2, type: 2}
+  - {fileID: 11400000, guid: 9c85f2b628f34fe4295df0ba5edf5cac, type: 2}
+  - {fileID: 11400000, guid: 9f5447db9354d1e4e976f6a2dcc66012, type: 2}
+  - {fileID: 11400000, guid: a236907b2d8eee74e8ad3a11aecde77a, type: 2}
+  - {fileID: 11400000, guid: 234ec7f16f19eeb43acdeb23c775b3e6, type: 2}
+  - {fileID: 11400000, guid: 5eca6f11da5b0d24fb793228c9caf631, type: 2}

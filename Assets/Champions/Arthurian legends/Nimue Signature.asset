@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
   m_Name: Nimue Signature
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
-  displayName: 
-  signature: 0
-  requiredChampionId: 
-  cardArtwork: {fileID: 0}
-  slotIcon: {fileID: 0}
+  displayName: Nimue's Chalice
+  signature: 1
+  requiredChampionId: nimue
+  cardArtwork: {fileID: -1096578595811528919, guid: ada69be30e4e8f64c8c01218ea208244, type: 3}
+  slotIcon: {fileID: -1096578595811528919, guid: ada69be30e4e8f64c8c01218ea208244, type: 3}
   artworkLayer: {fileID: 0}
   borderLayer: {fileID: 0}
   nameplateLayer: {fileID: 0}
@@ -24,9 +24,9 @@ MonoBehaviour:
   effectPanelLayer: {fileID: 0}
   attackBadgeLayer: {fileID: 0}
   defenseBadgeLayer: {fileID: 0}
-  faction: 
+  faction: Arthurian Legends
   flavorText: 
-  attackBonus: 0
-  defenseBonus: 0
+  attackBonus: 3
+  defenseBonus: 3
   fireVisual: 0
   effect: 

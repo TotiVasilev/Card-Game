@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
   m_Name: Merlin Signature
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
-  displayName: 
-  signature: 0
-  requiredChampionId: 
-  cardArtwork: {fileID: 0}
-  slotIcon: {fileID: 0}
+  displayName: Merlin's Staff
+  signature: 1
+  requiredChampionId: merlin
+  cardArtwork: {fileID: 4452196779181956322, guid: 5adfb65943e891945a51f3528143f9cf, type: 3}
+  slotIcon: {fileID: 4452196779181956322, guid: 5adfb65943e891945a51f3528143f9cf, type: 3}
   artworkLayer: {fileID: 0}
   borderLayer: {fileID: 0}
   nameplateLayer: {fileID: 0}
@@ -24,9 +24,9 @@ MonoBehaviour:
   effectPanelLayer: {fileID: 0}
   attackBadgeLayer: {fileID: 0}
   defenseBadgeLayer: {fileID: 0}
-  faction: 
+  faction: Arthurian Legends
   flavorText: 
-  attackBonus: 0
-  defenseBonus: 0
+  attackBonus: 2
+  defenseBonus: 1
   fireVisual: 0
   effect: 

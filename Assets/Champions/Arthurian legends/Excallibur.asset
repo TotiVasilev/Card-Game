@@ -12,12 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
   m_Name: Excallibur
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
-  displayName: Excallibur
+  displayName: Excalibur
   signature: 1
   requiredChampionId: arthur
-  cardArtwork: {fileID: 21300000, guid: 3c8c896502cbf814b9798076b606b303, type: 3}
+  cardArtwork: {fileID: 21300000, guid: b0a10dd916593b44fa13c67340e8f0c9, type: 3}
   slotIcon: {fileID: 21300000, guid: b0a10dd916593b44fa13c67340e8f0c9, type: 3}
-  attackBonus: 2
+  artworkLayer: {fileID: 0}
+  borderLayer: {fileID: 0}
+  nameplateLayer: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanelLayer: {fileID: 0}
+  attackBadgeLayer: {fileID: 0}
+  defenseBadgeLayer: {fileID: 0}
+  faction: Arthurian Legends
+  flavorText: 
+  attackBonus: 3
   defenseBonus: 1
   fireVisual: 0
   effect: 

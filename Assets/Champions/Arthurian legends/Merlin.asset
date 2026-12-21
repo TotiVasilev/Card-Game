@@ -12,23 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
   m_Name: Merlin
   m_EditorClassIdentifier: Assembly-CSharp::ChampionData
-  championId: arthur
-  faction: Merlin
+  championId: merlin
+  faction: Arthurian Legends
   factionEmblem: {fileID: 0}
   baseForm:
-    displayName: 
+    displayName: Merlin
     artwork: {fileID: 7184979195099474546, guid: ba4ab882924bb7944a9c321777cab91e, type: 3}
     attack: 3
     defense: 4
     effect: 
   signatureForm:
-    displayName: 
+    displayName: Merlin
     artwork: {fileID: -9000273970460535197, guid: 09f29ed6617ef6040941e98bc0074880, type: 3}
     attack: 8
     defense: 8
     effect: 
   finalForm:
-    displayName: 
+    displayName: Merlin
     artwork: {fileID: 933017565746149656, guid: 2a330d92f1015b8439f4093f0eee6c1e, type: 3}
     attack: 18
     defense: 20

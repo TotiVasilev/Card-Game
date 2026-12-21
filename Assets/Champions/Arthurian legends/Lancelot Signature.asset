@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
   m_Name: Lancelot Signature
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
-  displayName: 
-  signature: 0
-  requiredChampionId: 
-  cardArtwork: {fileID: 0}
-  slotIcon: {fileID: 0}
+  displayName: Arondight
+  signature: 1
+  requiredChampionId: lancelot
+  cardArtwork: {fileID: -5189093836805874507, guid: 4e911b87ff696764eb9e8b8af2dc1a54, type: 3}
+  slotIcon: {fileID: -5189093836805874507, guid: 4e911b87ff696764eb9e8b8af2dc1a54, type: 3}
   artworkLayer: {fileID: 0}
   borderLayer: {fileID: 0}
   nameplateLayer: {fileID: 0}
@@ -24,9 +24,9 @@ MonoBehaviour:
   effectPanelLayer: {fileID: 0}
   attackBadgeLayer: {fileID: 0}
   defenseBadgeLayer: {fileID: 0}
-  faction: 
+  faction: Arthurian Legends
   flavorText: 
-  attackBonus: 0
-  defenseBonus: 0
+  attackBonus: 1
+  defenseBonus: 3
   fireVisual: 0
   effect: 

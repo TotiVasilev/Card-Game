@@ -12,23 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
   m_Name: Nimue
   m_EditorClassIdentifier: Assembly-CSharp::ChampionData
-  championId: arthur
+  championId: nimue
   faction: Arthurian Legends
   factionEmblem: {fileID: 0}
   baseForm:
-    displayName: 
+    displayName: Nimue
     artwork: {fileID: -9006815253334378803, guid: 908c8f14e4cd6d4498153b19ada6b9b4, type: 3}
     attack: 6
     defense: 6
     effect: 
   signatureForm:
-    displayName: 
+    displayName: Nimue
     artwork: {fileID: 2254226242698204854, guid: e4bd448060a173246ad52927c4bb4c57, type: 3}
     attack: 8
     defense: 9
     effect: 
   finalForm:
-    displayName: 
+    displayName: Nimue
     artwork: {fileID: -3672536544584613518, guid: 96e44d366b2d42442bb3082b93e7d9e0, type: 3}
     attack: 15
     defense: 15

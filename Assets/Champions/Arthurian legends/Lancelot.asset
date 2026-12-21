@@ -12,23 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
   m_Name: Lancelot
   m_EditorClassIdentifier: Assembly-CSharp::ChampionData
-  championId: arthur
-  faction: Lancelot
+  championId: lancelot
+  faction: Arthurian Legends
   factionEmblem: {fileID: 0}
   baseForm:
-    displayName: 
+    displayName: Lancelot
     artwork: {fileID: 9122865118674271085, guid: 961d1b56558f39d4caf01b20fdd78fe9, type: 3}
     attack: 3
     defense: 6
     effect: 
   signatureForm:
-    displayName: 
+    displayName: Lancelot
     artwork: {fileID: -1043248910938562411, guid: 88d77888a235047429b5809b8ae0cf40, type: 3}
     attack: 8
     defense: 16
     effect: 
   finalForm:
-    displayName: 
+    displayName: Lancelot
     artwork: {fileID: -7247204612420863403, guid: 614c403ff50835d43996beccd0a5b9e2, type: 3}
     attack: 13
     defense: 30
