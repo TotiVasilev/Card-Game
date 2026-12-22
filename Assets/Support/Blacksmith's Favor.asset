@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 967264940167b804b8a381a04e160bec, type: 3}
+  m_Name: Blacksmith's Favor
+  m_EditorClassIdentifier: Assembly-CSharp::DoubleItemsSupport
+  displayName: Blacksmith's Favor
+  faction: 
+  artwork: {fileID: 8099947334710149308, guid: 5e5706f63b10f494fade5594ae2468f6, type: 3}
+  border: {fileID: 0}
+  nameplate: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanel: {fileID: 0}
+  light: {r: 1, g: 0.6, b: 0.2, a: 1}
+  effectDescription: The items of one of your champions give double attack and defense until it is defeated.
+  flavorText: He never signs his best work.

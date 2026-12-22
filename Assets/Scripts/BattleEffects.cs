@@ -32,8 +32,37 @@ public class BattleEffects : MonoBehaviour {
     public void Number(Vector2 position, int amount) =>
         StartCoroutine(WordsRoutine(position, "-" + amount, numberTemplate.color, Mathf.Lerp(.85f, 1.5f, amount / 25f)));
 
-    // Good news, such as "+5 defense".
-    public void Gain(Vector2 position, string words) => StartCoroutine(WordsRoutine(position, words, new Color(.55f, 1, .6f), .75f));
+    // Words that rise from a card, such as "+5 defense".
+    public void Words(Vector2 position, string words, Color color) => StartCoroutine(WordsRoutine(position, words, color, .75f));
+
+    // A bolt of light that flies from the source of an effect to the card it changes. It arrives after BeamTime.
+    public const float BeamTime = .28f;
+
+    public void Beam(Vector2 from, Vector2 to, Color color) => StartCoroutine(BeamRoutine(from, to, color));
+
+    IEnumerator BeamRoutine(Vector2 from, Vector2 to, Color color) {
+        var trail = Spawn(sparkTemplate, from);
+        var head = Spawn(sparkTemplate, from);
+        var line = to - from;
+        trail.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg);
+        for (float t = 0; t < 1; t += Time.deltaTime / BeamTime) {
+            var tip = from + line * (t * t);
+            head.rectTransform.anchoredPosition = tip;
+            head.rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(50, 95, t);
+            head.color = Color.Lerp(Color.white, color, .3f);
+            trail.rectTransform.anchoredPosition = (from + tip) / 2;
+            trail.rectTransform.sizeDelta = new Vector2((tip - from).magnitude * 1.15f, 34);
+            trail.color = Fade(color, .85f);
+            yield return null;
+        }
+        Destroy(head.gameObject);
+        for (float t = 0; t < 1; t += Time.deltaTime / .2f) {
+            trail.color = Fade(color, .85f * (1 - t));
+            trail.rectTransform.sizeDelta = new Vector2(line.magnitude * 1.15f, 34 * (1 - t));
+            yield return null;
+        }
+        Destroy(trail.gameObject);
+    }
 
     IEnumerator WordsRoutine(Vector2 position, string words, Color color, float size) {
         var text = Spawn(numberTemplate, position);

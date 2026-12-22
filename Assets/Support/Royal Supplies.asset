@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebb1a4e98ac31b44998d577c5a451b76, type: 3}
+  m_Name: Royal Supplies
+  m_EditorClassIdentifier: Assembly-CSharp::DrawSupport
+  displayName: Royal Supplies
+  faction: 
+  artwork: {fileID: 1831657954819249811, guid: 0fe157e29d5c88d4988241dffc0f60b2, type: 3}
+  border: {fileID: 0}
+  nameplate: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanel: {fileID: 0}
+  light: {r: 1, g: 0.8, b: 0.35, a: 1}
+  effectDescription: Draw 2 cards.
+  flavorText: The king's carts never arrive empty.
+  cards: 2
+  signatureItemsOnly: 0

@@ -31,7 +31,7 @@ public class CardDetailView : MonoBehaviour {
         if (inPlay && champion.Equipment.Count > 0) {
             foreach (var card in champion.Equipment) {
                 var item = (EquipmentData)card.Data;
-                text.AppendLine(item.displayName + "  <color=" + Faded + ">" + Bonus(item) + "</color>");
+                text.AppendLine(item.displayName + "  <color=" + Faded + ">" + Bonus(item) + (champion.ItemsDoubled ? ", doubled" : "") + "</color>");
             }
             text.AppendLine();
         }
@@ -42,6 +42,8 @@ public class CardDetailView : MonoBehaviour {
             }
             text.AppendLine();
         }
+        if (inPlay && champion.FieldAttack > 0)
+            text.AppendLine(champion.Card.Owner.FieldCard.Data.displayName + "  <color=" + Faded + ">+" + champion.FieldAttack + " attack</color>").AppendLine();
         text.AppendLine("<color=" + Gold + ">Forms</color>");
         AddForm(text, data.baseForm, "", form);
         AddForm(text, data.signatureForm, "signature item", form);
@@ -66,7 +68,7 @@ public class CardDetailView : MonoBehaviour {
     }
 
     public void ShowSupport(SupportData support, string status) {
-        ShowCommon(support.displayName, support.isField ? "Field card" : "Support card", support.faction, support.artwork, null);
+        ShowCommon(support.displayName, support.IsField ? "Field card" : "Support card", support.faction, support.artwork, null);
         var boost = support as StatBoostSupport;
         attack.text = boost ? "+" + boost.attackBonus : "–";
         defense.text = boost ? "+" + boost.defenseBonus : "–";

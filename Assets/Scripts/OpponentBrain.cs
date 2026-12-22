@@ -36,10 +36,34 @@ public static class OpponentBrain {
             .FirstOrDefault();
     }
 
+    // Cards are played in this order: signature items, champions, cards that draw or change the field, other items, other support.
+    public static int Order(Card card) => card.Data is EquipmentData item ? (item.signature ? 0 : 3)
+        : card.Data is SupportData support ? (support.Target == SupportTarget.None ? 2 : 4) : 1;
+
+    // Finds the best use of a support or field card. Returns false when there is none.
+    public static bool ChooseSupport(MatchState match, Card card, out ChampionInPlay target, out Card choice) {
+        target = null;
+        choice = null;
+        if (!match.CanPlaceSupport(card)) return false;
+        var support = (SupportData)card.Data;
+        var targets = support.Target == SupportTarget.None ? new ChampionInPlay[] { null }
+            : match.Active.Field.Concat(match.Inactive.Field).Where(c => match.CanPlaySupport(card, c)).ToArray();
+        float best = 0;
+        foreach (var candidate in targets)
+            foreach (var pick in match.ChoicesFor(card, candidate).DefaultIfEmpty()) {
+                float value = support.Value(match, match.Active, candidate, pick);
+                if (value <= best) continue;
+                best = value;
+                target = candidate;
+                choice = pick;
+            }
+        return best > 0;
+    }
+
     static float Score(ChampionInPlay attacker, ChampionInPlay target) {
         // A defeat is worth the whole champion. Damage that does not defeat is worth half of the share it removes.
         float Harm(ChampionInPlay victim, int damage) =>
-            Worth(victim) * (damage >= victim.Health ? 1 : .5f * damage / victim.Health);
+            victim.Warded ? 0 : Worth(victim) * (damage >= victim.Health ? 1 : .5f * damage / victim.Health);
         return Harm(target, attacker.Attack) - .9f * Harm(attacker, target.Attack);
     }
 

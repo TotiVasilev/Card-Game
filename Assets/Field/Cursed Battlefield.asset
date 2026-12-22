@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70c59faec44afc04bbd6aacd9737d157, type: 3}
+  m_Name: Cursed Battlefield
+  m_EditorClassIdentifier: Assembly-CSharp::RandomDamageField
+  displayName: Cursed Battlefield
+  faction: 
+  artwork: {fileID: 3467837320305441389, guid: cd7090d911a3ed0449cfd7bc180bc42d, type: 3}
+  border: {fileID: 0}
+  nameplate: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanel: {fileID: 0}
+  light: {r: 1, g: 0.3, b: 0.18, a: 1}
+  effectDescription: At the start of every turn, a random champion of either player takes 2 damage.
+  flavorText: The dead are still fighting.
+  arenaMaterial: {fileID: 2100000, guid: fb83a02fe8431ae4ba1f85a5c7ac5ebd, type: 2}
+  damage: 2

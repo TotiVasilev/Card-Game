@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatBoostSupport
   displayName: Healing Light
   faction: 
-  isField: 0
   artwork: {fileID: -4170948628598044370, guid: ba5dbbd6412119e43b9d958c2f58f5dc, type: 3}
   border: {fileID: 0}
   nameplate: {fileID: 0}
   factionEmblem: {fileID: 0}
   effectPanel: {fileID: 0}
+  light: {r: 0.5, g: 1, b: 0.6, a: 1}
   effectDescription: Give one of your champions +5 defense. It lasts until that champion is defeated.
   flavorText: Kneel, and rise again.
   attackBonus: 0
   defenseBonus: 5
+  onlyThisTurn: 0

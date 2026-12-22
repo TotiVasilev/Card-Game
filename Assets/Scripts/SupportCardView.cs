@@ -24,7 +24,7 @@ public class SupportCardView : MonoBehaviour {
         Apply(factionEmblem, card.factionEmblem);
         Apply(effectPanel, card.effectPanel);
         title.text = card.displayName;
-        faction.text = string.IsNullOrEmpty(card.faction) ? card.isField ? "Field" : "Support" : card.faction;
+        faction.text = string.IsNullOrEmpty(card.faction) ? card.IsField ? "Field" : "Support" : card.faction;
         effectDescription.text = card.effectDescription;
     }
 

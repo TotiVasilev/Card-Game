@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b103995f6df17443b576e2260b628b1, type: 3}
+  m_Name: Second Wind
+  m_EditorClassIdentifier: Assembly-CSharp::ExtraAttackSupport
+  displayName: Second Wind
+  faction: 
+  artwork: {fileID: 8819691699978699524, guid: 603830708485cd64cb8cc617c6e6109c, type: 3}
+  border: {fileID: 0}
+  nameplate: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanel: {fileID: 0}
+  light: {r: 0.5, g: 1, b: 0.6, a: 1}
+  effectDescription: One of your champions can attack one more time this turn, even if it was just played.
+  flavorText: Breathe. Then rise.

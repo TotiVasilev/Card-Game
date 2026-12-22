@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bc3e1f9770de924387593551f7021bc, type: 3}
+  m_Name: Lake of Avalon
+  m_EditorClassIdentifier: Assembly-CSharp::HealingField
+  displayName: Lake of Avalon
+  faction: 
+  artwork: {fileID: 5256734644442187475, guid: a7109ac2fc8e34b4cba4df30e92dd755, type: 3}
+  border: {fileID: 0}
+  nameplate: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanel: {fileID: 0}
+  light: {r: 0.4, g: 1, b: 0.9, a: 1}
+  effectDescription: At the start of your turn, all your champions heal 2.
+  flavorText: The water remembers every wound it closed.
+  arenaMaterial: {fileID: 2100000, guid: 72acd67d2a1640540bdca7e5f988e292, type: 2}
+  healing: 2

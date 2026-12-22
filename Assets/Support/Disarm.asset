@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 236566a879cd0b44eb6e4fb0afdd5517, type: 3}
+  m_Name: Disarm
+  m_EditorClassIdentifier: Assembly-CSharp::ReturnItemSupport
+  displayName: Disarm
+  faction: 
+  artwork: {fileID: 2068283490942122334, guid: a19bf12f247d5f24886dd85b95e340ca, type: 3}
+  border: {fileID: 0}
+  nameplate: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanel: {fileID: 0}
+  light: {r: 0.75, g: 0.6, b: 1, a: 1}
+  effectDescription: Return one item from any champion to its owner's hand.
+  flavorText: A sword is only yours while you hold it.

@@ -5,6 +5,9 @@ using UnityEngine.UI;
 public class CardView : MonoBehaviour {
     public Image artwork, factionEmblem, signatureSlot, universalSlot;
     public Text title, faction, attack, defense, effect, signatureLabel, universalLabel;
+    [Header("Support effects")]
+    public Image tint;
+    public Text status;
     [Tooltip("Visible area the artwork has to fill.")]
     public Vector2 artworkWindow = new Vector2(190, 180);
 
@@ -22,7 +25,7 @@ public class CardView : MonoBehaviour {
         float angle = -transform.localEulerAngles.z;
         if (Mathf.Abs(angle - numberAngle) < .01f) return;
         numberAngle = angle;
-        attack.rectTransform.localRotation = defense.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
+        attack.rectTransform.localRotation = defense.rectTransform.localRotation = status.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
     }
 
     public void Show(ChampionInPlay champion) {
@@ -44,8 +47,21 @@ public class CardView : MonoBehaviour {
 
         // A second universal item takes the signature item's place.
         var items = champion.Universals;
+        tint.color = champion.Frozen ? new Color(.4f, .75f, 1, .5f) : champion.Warded ? new Color(1, .8f, .25f, .28f) : Color.clear;
+        status.text = StatusOf(champion);
         SetSlot(signatureSlot, signatureLabel, champion.Signature ? champion.Signature : items.Count > 1 ? items[1] : null, "S");
         SetSlot(universalSlot, universalLabel, items.Count > 0 ? items[0] : null, "U");
+    }
+
+    // What support cards are doing to the champion right now.
+    static string StatusOf(ChampionInPlay champion) {
+        string text = "";
+        if (champion.Frozen) text += "Frozen\n";
+        if (champion.Warded) text += "Warded\n";
+        if (champion.TurnAttack > 0) text += "+" + champion.TurnAttack + " this turn\n";
+        if (champion.AttacksLeft > 1) text += champion.AttacksLeft + " attacks\n";
+        if (champion.ItemsDoubled) text += "Items x2\n";
+        return text.TrimEnd();
     }
 
     static void SetSlot(Image image, Text label, EquipmentData item, string empty) {

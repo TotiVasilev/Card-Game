@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3c305d540ea9c84da59e0ea5f54b23a, type: 3}
+  m_Name: Frozen Chains
+  m_EditorClassIdentifier: Assembly-CSharp::FreezeSupport
+  displayName: Frozen Chains
+  faction: 
+  artwork: {fileID: 7651855092566878518, guid: f38646d1d71fe9549beb2c591cb3e30b, type: 3}
+  border: {fileID: 0}
+  nameplate: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanel: {fileID: 0}
+  light: {r: 0.45, g: 0.8, b: 1, a: 1}
+  effectDescription: An enemy champion can't attack during its next turn.
+  flavorText: Winter holds what iron cannot.
