@@ -13,7 +13,7 @@ public class PrototypeGame : MonoBehaviour {
     public class Side {
         public RectTransform hand, deck, discard;
         public RectTransform[] slots;
-        [Tooltip("Places for support and field cards. Nothing can be played there yet.")]
+        [Tooltip("Places for support cards, and one for a field card. Field cards can't be played yet.")]
         public RectTransform[] supportSlots;
         public RectTransform fieldSlot;
         public Text deckCount, discardCount;
@@ -25,6 +25,7 @@ public class PrototypeGame : MonoBehaviour {
     public DeckData opponentDeck;
     public CardView championPrefab;
     public EquipmentCardView equipmentPrefab;
+    public SupportCardView supportPrefab;
 
     [Header("Scene")]
     public Side player;
@@ -44,7 +45,7 @@ public class PrototypeGame : MonoBehaviour {
 
     [Header("Feel")]
     public float handScale = .72f;
-    public float boardScale = .62f, pileScale = .5f, hoverScale = 1f, targetHoverScale = .7f;
+    public float boardScale = .62f, supportScale = .36f, pileScale = .5f, hoverScale = 1f, targetHoverScale = .7f;
     public float opponentDelay = .9f, dealDelay = .12f;
 
     static readonly Color Playable = new Color(1, .78f, .35f, .3f), Selected = new Color(1, .85f, .4f, 1), Target = new Color(.35f, .9f, 1, 1),
@@ -54,11 +55,14 @@ public class PrototypeGame : MonoBehaviour {
 
     readonly Dictionary<Card, CardMotion> views = new Dictionary<Card, CardMotion>();
     CardMotion selected, hovered, striking;
+    // A support card lying on the table while the player chooses its champion. It is only played once that is done.
+    CardMotion placed;
+    bool Placing => placed && placed == selected;
     Card inspected;
     bool dealing, opponentAims;
     // What the arrow points at: an enemy champion, the opponent's life, or nothing.
     object aimedAt;
-    Color[] slotColors;
+    Color[] slotColors, supportColors;
 
     bool PlayerCanAct => !dealing && !striking && Match.Winner == null && Match.Active == Match.Human;
     bool InBattle => Match.Phase == Phase.Battle;
@@ -74,6 +78,7 @@ public class PrototypeGame : MonoBehaviour {
         details.close.onClick.AddListener(() => Inspect(null));
         background.Clicked += () => { inspected = null; Select(null); };
         slotColors = player.slots.Select(s => s.GetComponent<Image>().color).ToArray();
+        supportColors = player.supportSlots.Select(s => s.GetComponent<Image>().color).ToArray();
         NewGame();
     }
 
@@ -207,6 +212,7 @@ public class PrototypeGame : MonoBehaviour {
     // Points the arrow from the chosen champion to the pointer, and previews the result on a valid target.
     void UpdateAim(Vector2 screenPoint) {
         if (opponentAims) return;
+        if (Placing) { AimSupport(screenPoint); return; }
         var attacker = selected && InBattle && PlayerCanAct ? AttackerOf(selected) : null;
         var enemy = attacker != null && hovered ? Match.Opponent.Field.Find(c => c.Card == hovered.Card) : null;
         bool overLife = attacker != null && enemy == null && IsOver(opponent.life.Rect, screenPoint);
@@ -217,6 +223,19 @@ public class PrototypeGame : MonoBehaviour {
             : overLife ? PositionOf(opponent.life.Rect) : PointerPosition(screenPoint);
         arrow.Show(selected.Rect.anchoredPosition, end, enemy != null || overLife && Match.CanAttackPlayer(attacker) ? TargetArrow.Aim.CanHit
             : overLife ? TargetArrow.Aim.Blocked : TargetArrow.Aim.Searching);
+    }
+
+    void AimSupport(Vector2 screenPoint) {
+        var field = Match.Human.Field;
+        int index = field.FindIndex(c => IsOver(player.slots[field.IndexOf(c)], screenPoint));
+        var champion = index >= 0 && Match.CanPlaySupport(selected.Card, field[index]) ? field[index] : null;
+        if (champion != aimedAt) {
+            aimedAt = champion;
+            arrow.LabelOffset = new Vector2(0, 48);
+            arrow.SetLabels(champion != null ? ((SupportData)selected.Card.Data).Preview : "", "");
+        }
+        arrow.Show(selected.Rect.anchoredPosition, champion != null ? PositionOf(player.slots[index]) : PointerPosition(screenPoint),
+            champion != null ? TargetArrow.Aim.CanHelp : TargetArrow.Aim.Searching);
     }
 
     void SetAimedAt(ChampionInPlay attacker, object target) {
@@ -314,6 +333,7 @@ public class PrototypeGame : MonoBehaviour {
             views[card].SetFaceUp(true);
             views[card].Held = true;
         }
+        foreach (var card in champion.Supports) views[card].Held = true;
     }
 
     void Defeat(ChampionInPlay champion) {
@@ -323,7 +343,7 @@ public class PrototypeGame : MonoBehaviour {
         view.Held = false;
         // It returns to its base form in the discard pile.
         view.GetComponent<CardView>().Show(new ChampionInPlay(champion.Card));
-        foreach (var card in champion.Equipment) views[card].Held = false;
+        foreach (var card in champion.Equipment.Concat(champion.Supports)) views[card].Held = false;
     }
 
     void ShowLifeLost(Side side, int amount) {
@@ -332,19 +352,21 @@ public class PrototypeGame : MonoBehaviour {
         effects.Number(PositionOf(side.life.Rect), amount);
     }
 
-    // Plays signature items first, then champions, then universal items. Returns false when nothing can be played.
+    // Plays signature items first, then champions, universal items and support cards. Returns false when nothing can be played.
     bool PlayOpponentCard() {
         var side = Match.Opponent;
         foreach (var card in side.Hand.OrderBy(PlayOrder)) {
             if (Deploy(card)) return true;
-            // Prefer a champion that already has its signature item, because that reaches the final form.
-            var target = side.Field.Where(c => Match.CanEquip(card, c)).OrderByDescending(c => c.Signature ? 1 : 0).FirstOrDefault();
+            var target = OpponentBrain.ChooseItemTarget(Match, card);
             if (target != null && Equip(card, target)) return true;
+            // Support goes to the strongest champion.
+            target = side.Field.Where(c => Match.CanPlaySupport(card, c)).OrderByDescending(c => c.Attack + c.Health).FirstOrDefault();
+            if (target != null && PlaySupport(card, target)) return true;
         }
         return false;
     }
 
-    static int PlayOrder(Card card) => card.Data is EquipmentData item ? (item.signature ? 0 : 2) : 1;
+    static int PlayOrder(Card card) => card.Data is EquipmentData item ? (item.signature ? 0 : 2) : card.Data is SupportData ? 3 : 1;
 
     // ---------- Playing cards ----------
 
@@ -359,6 +381,7 @@ public class PrototypeGame : MonoBehaviour {
     }
 
     bool Equip(Card card, ChampionInPlay target) {
+        bool wasFinalForm = target.IsFinalForm;
         if (!Match.Equip(card, target)) return false;
         var item = views[card];
         var champion = views[target.Card];
@@ -368,26 +391,59 @@ public class PrototypeGame : MonoBehaviour {
         item.SetGlow(Selected);
         item.CanDrag = false;
         item.GetComponent<Image>().raycastTarget = false;
-        StartCoroutine(FinishEquip(item, champion, target));
+        StartCoroutine(FinishEquip(item, champion, target, !wasFinalForm && target.IsFinalForm));
         Say(card.Data.CardName + " equipped to " + target.Data.CardName + ".");
         return true;
     }
 
-    IEnumerator FinishEquip(CardMotion item, CardMotion champion, ChampionInPlay target) {
+    IEnumerator FinishEquip(CardMotion item, CardMotion champion, ChampionInPlay target, bool reachedFinalForm) {
         item.transform.SetAsLastSibling();
         item.MoveTo(champion.Rect.anchoredPosition, .3f, FacingOf(target.Card.Owner));
         yield return new WaitForSeconds(.35f);
         Destroy(item.gameObject);
         champion.GetComponent<CardView>().Show(target);
         background.PulseAt(champion.transform, new Color(.35f, .9f, 1, .5f));
-        if (!target.IsFinalForm) yield break;
+        if (!reachedFinalForm) yield break;
         var color = target.Data.auraColor;
         champion.Aura = color;
         effects.Burst(champion.Rect.anchoredPosition, color, 40, 460);
         effects.Banner(target.Form.displayName.ToUpper(), color);
     }
 
+    bool PlaySupport(Card card, ChampionInPlay target) {
+        if (!Match.PlaySupport(card, target)) return false;
+        views[card].SetFaceUp(true);
+        StartCoroutine(FinishSupport(card, target));
+        Say(card.Data.CardName + (card.Owner == Match.Human ? " used on " : " used on the opponent's ") + target.Form.displayName + ".");
+        return true;
+    }
+
+    IEnumerator FinishSupport(Card card, ChampionInPlay target) {
+        yield return new WaitForSeconds(.35f);
+        var champion = views[target.Card];
+        champion.GetComponent<CardView>().Show(target);
+        var light = new Color(.5f, 1, .6f);
+        background.PulseAt(champion.transform, light);
+        effects.Burst(champion.Rect.anchoredPosition, light, 22, 260);
+        effects.Gain(champion.Rect.anchoredPosition, ((SupportData)card.Data).Preview);
+    }
+
+    // Puts a support card on the table. The next click on a champion plays it, any other click takes it back.
+    void PlaceSupport(Card card) {
+        if (!Match.CanPlaceSupport(card)) { Say(WhyNoSupport((SupportData)card.Data)); return; }
+        selected = placed = views[card];
+        Say("Choose a champion for " + card.Data.CardName + ", or click it to take it back.");
+    }
+
+    string WhyNoSupport(SupportData support) =>
+        Match.Actions == 0 ? "No actions left. End your turn."
+        : support.isField ? "Field cards can't be played yet."
+        : Match.Human.Field.Count == 0 ? "You need a champion on the board to use " + support.displayName + "."
+        : Match.Human.Support.Count >= MatchState.SupportSize ? "Your support row is full."
+        : support.displayName + " can't be used on that champion.";
+
     void TryDeploy(Card card) {
+        if (card.Data is SupportData) { PlaceSupport(card); return; }
         if (Deploy(card)) return;
         Say(Match.Actions == 0 ? "No actions left. End your turn."
             : card.Data is EquipmentData ? "Equipment goes on a champion." : "Your board is full.");
@@ -399,12 +455,17 @@ public class PrototypeGame : MonoBehaviour {
         Say("You discard " + card.Data.CardName + ".");
     }
 
+    // Uses an item or support card on a champion.
     void TryEquip(Card card, ChampionInPlay target) {
+        if (card.Data is SupportData support) {
+            if (!PlaySupport(card, target)) Say(WhyNoSupport(support));
+            return;
+        }
         if (Equip(card, target)) return;
         if (Match.Actions == 0) Say("No actions left. End your turn.");
         else if (card.Data is EquipmentData item && item.signature && item.requiredChampionId != target.Data.championId)
             Say(item.displayName + " belongs to another champion.");
-        else if (card.Data is EquipmentData) Say("That slot is already filled.");
+        else if (card.Data is EquipmentData) Say(target.Form.displayName + " can't hold more items.");
         else TryDeploy(card);
     }
 
@@ -412,9 +473,9 @@ public class PrototypeGame : MonoBehaviour {
 
     void Update() {
         if (Pointer.current == null) return;
-        // Your own cards report hovering themselves. This only looks after the opponent's champions.
+        // Your own cards report hovering themselves. This only looks after the opponent's cards.
         var point = Pointer.current.position.ReadValue();
-        var over = OpponentChampionAt(point);
+        var over = OpponentCardAt(point);
         if (over != hovered && (over || hovered && hovered.Card.Owner == Match.Opponent)) {
             hovered = over;
             Refresh();
@@ -432,16 +493,20 @@ public class PrototypeGame : MonoBehaviour {
     }
 
     // Uses the slot instead of the card, because the slot stays still while the card turns under the pointer.
-    CardMotion OpponentChampionAt(Vector2 screenPoint) {
+    CardMotion OpponentCardAt(Vector2 screenPoint) {
         if (striking || Match.Winner != null || selected && selected.Carried) return null;
         var field = Match.Opponent.Field;
         for (int i = 0; i < field.Count; i++)
             if (IsOver(opponent.slots[i], screenPoint)) return views[field[i].Card];
+        // Support cards are no targets, so they stay out of the way while something is selected.
+        for (int i = 0; i < Match.Opponent.Support.Count && !selected; i++)
+            if (IsOver(opponent.supportSlots[i], screenPoint)) return views[Match.Opponent.Support[i]];
         return null;
     }
 
     void Select(CardMotion view) {
         selected = view;
+        placed = null;
         Refresh();
     }
 
@@ -466,6 +531,11 @@ public class PrototypeGame : MonoBehaviour {
             details.ShowEquipment(item, owner ? owner.CardName : item.requiredChampionId);
             return;
         }
+        if (inspected.Data is SupportData support) {
+            var helped = inspected.Owner.Field.Find(c => c.Supports.Contains(inspected));
+            details.ShowSupport(support, helped != null ? "Used on " + helped.Form.displayName : "");
+            return;
+        }
         var champion = inspected.Owner.Field.Find(c => c.Card == inspected);
         details.ShowChampion(champion ?? new ChampionInPlay(inspected), champion != null, champion != null ? StatusOf(champion) : "");
     }
@@ -484,7 +554,8 @@ public class PrototypeGame : MonoBehaviour {
         if (Match.Human.Hand.Contains(card)) {
             bool deselect = selected == view;
             Select(deselect ? null : view);
-            if (!deselect) Say(card.Data is ChampionData ? "Click your board to play it, or the discard pile." : "Click a glowing champion, or the discard pile.");
+            if (!deselect) Say(card.Data is ChampionData ? "Click your board to play it, or the discard pile."
+                : card.Data is SupportData ? "Click your board to place it, then choose a champion." : "Click a glowing champion, or the discard pile.");
             return;
         }
         var champion = Match.Human.Field.Find(c => c.Card == card);
@@ -497,7 +568,7 @@ public class PrototypeGame : MonoBehaviour {
         bool Over(RectTransform rect) => IsOver(rect, e.position);
         if (PlayerCanAct && InBattle) {
             // The same slots the arrow snaps to, so what is highlighted is what gets hit.
-            var over = OpponentChampionAt(e.position);
+            var over = OpponentCardAt(e.position);
             var enemy = over ? Match.Opponent.Field.Find(c => c.Card == over.Card) : null;
             if (enemy != null || Over(opponent.life.Rect)) TryAttack(AttackerOf(view), enemy);
             else Say(BattleHint);
@@ -532,6 +603,10 @@ public class PrototypeGame : MonoBehaviour {
             var face = Instantiate(championPrefab, cardLayer);
             face.Show(new ChampionInPlay(card));
             view = face.gameObject;
+        } else if (card.Data is SupportData support) {
+            var face = Instantiate(supportPrefab, cardLayer);
+            face.Show(support);
+            view = face.gameObject;
         } else {
             var item = Instantiate(equipmentPrefab, cardLayer);
             item.Show((EquipmentData)card.Data);
@@ -565,6 +640,9 @@ public class PrototypeGame : MonoBehaviour {
         bool canPlace = selected && Match.CanDeploy(selected.Card);
         for (int i = 0; i < player.slots.Length; i++)
             player.slots[i].GetComponent<Image>().color = canPlace && i >= Match.Human.Field.Count ? Target : slotColors[i];
+        canPlace = selected && !Placing && Match.CanPlaceSupport(selected.Card);
+        for (int i = 0; i < player.supportSlots.Length; i++)
+            player.supportSlots[i].GetComponent<Image>().color = canPlace && i >= Match.Human.Support.Count ? Target : supportColors[i];
         discardGlow.enabled = selected && Match.CanDiscard(selected.Card);
 
         for (int i = 0; i < actionPips.Length; i++)
@@ -583,11 +661,14 @@ public class PrototypeGame : MonoBehaviour {
 
     Color FieldGlow(ChampionInPlay champion, CardMotion view) {
         if (view == selected) return Selected;
-        if (selected && Match.CanEquip(selected.Card, champion)) return Target;
+        if (selected && (Match.CanEquip(selected.Card, champion) || Match.CanPlaySupport(selected.Card, champion))) return Target;
         if (!PlayerCanAct || !InBattle) return Color.clear;
         if (selected && Match.CanAttack(AttackerOf(selected), champion)) return view == hovered ? AttackTarget : PossibleTarget;
         return !selected && Match.CanAttackWith(champion) ? CanAttack : Color.clear;
     }
+
+    // A support card without a champion to use it on doesn't light up.
+    bool CanUse(Card card) => card.Data is SupportData ? Match.CanPlaceSupport(card) : Match.Actions > 0;
 
     void LayoutSide(PlayerState state, Side side, int direction) {
         bool human = state == Match.Human;
@@ -612,8 +693,28 @@ public class PrototypeGame : MonoBehaviour {
             view.MoveTo(PositionOf(side.slots[i]), HoverScaleOf(view, human), view == hovered ? 0 : facing);
         }
 
+        for (int i = 0; i < state.Support.Count; i++) {
+            var view = views[state.Support[i]];
+            view.transform.SetAsLastSibling();
+            view.CanDrag = false;
+            view.SetGlow(Color.clear);
+            if (striking) continue;
+            bool enlarged = view == hovered && !selected;
+            var position = PositionOf(side.supportSlots[i]);
+            // The row is close to the edge of the screen, so an enlarged card moves inward.
+            float edge = cardLayer.rect.height / 2 - 160 * hoverScale;
+            if (enlarged) position.y = Mathf.Clamp(position.y, -edge, edge);
+            view.MoveTo(position, enlarged ? hoverScale : supportScale, enlarged ? 0 : facing);
+        }
+        if (human && Placing) {
+            placed.CanDrag = PlayerCanAct;
+            placed.SetGlow(Selected);
+            placed.MoveTo(PositionOf(side.supportSlots[state.Support.Count]), supportScale * 1.15f);
+        }
+
         // Fan the hand out. While dealing, only the cards that have left the deck are counted.
-        var hand = state.Hand.Where(views.ContainsKey).Select(c => views[c]).ToList();
+        int undealt = state.Hand.Count(c => !views.ContainsKey(c));
+        var hand = state.Hand.Where(views.ContainsKey).Select(c => views[c]).Where(v => !Placing || v != placed).ToList();
         var center = PositionOf(side.hand);
         float spacing = Mathf.Min(human ? 118 : 60, side.hand.rect.width / Mathf.Max(1, hand.Count));
         for (int i = 0; i < hand.Count; i++) {
@@ -622,7 +723,7 @@ public class PrototypeGame : MonoBehaviour {
             var position = center + new Vector2(offset * spacing, -offset * offset * 4 * direction);
             view.transform.SetAsLastSibling();
             view.CanDrag = human && PlayerCanAct && !InBattle;
-            view.SetGlow(view == selected ? Selected : human && PlayerCanAct && !InBattle && Match.Actions > 0 ? Playable : Color.clear);
+            view.SetGlow(view == selected ? Selected : human && PlayerCanAct && !InBattle && CanUse(view.Card) ? Playable : Color.clear);
             if (view.Carried) continue;
             // Raised cards keep their bottom edge at the bottom of the screen, so the pointer never falls off them.
             bool raised = human && (view == selected || view == hovered && !selected);
@@ -630,7 +731,6 @@ public class PrototypeGame : MonoBehaviour {
             else view.MoveTo(position, human ? handScale : pileScale, facing - offset * 3 * direction);
         }
 
-        int undealt = state.Hand.Count - hand.Count;
         side.deckCount.text = (state.Deck.Count + undealt).ToString();
         // An empty deck fades out to show there is nothing left to draw.
         side.deck.GetComponent<Image>().color = new Color(1, 1, 1, state.Deck.Count + undealt > 0 ? 1 : .15f);

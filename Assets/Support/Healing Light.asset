@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 195ce87b1d42d7242b803f7f18600f1f, type: 3}
+  m_Name: Healing Light
+  m_EditorClassIdentifier: Assembly-CSharp::StatBoostSupport
+  displayName: Healing Light
+  faction: 
+  isField: 0
+  artwork: {fileID: -4170948628598044370, guid: ba5dbbd6412119e43b9d958c2f58f5dc, type: 3}
+  border: {fileID: 0}
+  nameplate: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanel: {fileID: 0}
+  effectDescription: Give one of your champions +5 defense. It lasts until that champion is defeated.
+  flavorText: Kneel, and rise again.
+  attackBonus: 0
+  defenseBonus: 5

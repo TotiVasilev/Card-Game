@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
+  m_Name: Shadow Cloak
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  displayName: Shadow Cloak
+  signature: 0
+  requiredChampionId: 
+  cardArtwork: {fileID: -4060975705125291895, guid: b7e19e4d1b0e45d41bb0246969330031, type: 3}
+  slotIcon: {fileID: -4060975705125291895, guid: b7e19e4d1b0e45d41bb0246969330031, type: 3}
+  artworkLayer: {fileID: 0}
+  borderLayer: {fileID: 0}
+  nameplateLayer: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanelLayer: {fileID: 0}
+  attackBadgeLayer: {fileID: 0}
+  defenseBadgeLayer: {fileID: 0}
+  faction: 
+  flavorText: Nobody remembers who wore it last.
+  attackBonus: 1
+  defenseBonus: 1
+  effect: 

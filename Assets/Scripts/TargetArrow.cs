@@ -3,11 +3,11 @@ using UnityEngine.UI;
 
 // The arrow from an attacking champion to the pointer. It is drawn as one small mesh, so it costs almost nothing.
 public class TargetArrow : MaskableGraphic {
-    public enum Aim { Searching, CanHit, Blocked }
+    public enum Aim { Searching, CanHit, CanHelp, Blocked }
 
     [Tooltip("What the attack would do, shown on the target and on the attacker.")]
     public Text targetLabel, attackerLabel;
-    public Color searching = new Color(1, .82f, .45f), canHit = new Color(1, .2f, .1f), blocked = new Color(.55f, .55f, .6f);
+    public Color searching = new Color(1, .82f, .45f), canHit = new Color(1, .2f, .1f), canHelp = new Color(.3f, 1, .5f), blocked = new Color(.55f, .55f, .6f);
 
     public Aim State { get; private set; }
     public bool Visible { get; private set; }
@@ -57,7 +57,7 @@ public class TargetArrow : MaskableGraphic {
         if (!Visible && alpha <= 0) { enabled = false; return; }
         tip = Vector2.Lerp(tip, to, 1 - Mathf.Exp(-32 * dt));
         lockOn = Mathf.MoveTowards(lockOn, State == Aim.Searching ? 0 : 1, dt * 8);
-        tint = Color.Lerp(tint, State == Aim.CanHit ? canHit : State == Aim.Blocked ? blocked : searching, 1 - Mathf.Exp(-18 * dt));
+        tint = Color.Lerp(tint, State == Aim.CanHit ? canHit : State == Aim.CanHelp ? canHelp : State == Aim.Blocked ? blocked : searching, 1 - Mathf.Exp(-18 * dt));
         targetLabel.rectTransform.anchoredPosition = to + LabelOffset;
         attackerLabel.rectTransform.anchoredPosition = from;
         SetVerticesDirty();

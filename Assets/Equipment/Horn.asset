@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
+  m_Name: Horn
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  displayName: Horn
+  signature: 0
+  requiredChampionId: 
+  cardArtwork: {fileID: 8080504193523864044, guid: 37874ef159b4b7d45b8a92ad34722434, type: 3}
+  slotIcon: {fileID: 8080504193523864044, guid: 37874ef159b4b7d45b8a92ad34722434, type: 3}
+  artworkLayer: {fileID: 0}
+  borderLayer: {fileID: 0}
+  nameplateLayer: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanelLayer: {fileID: 0}
+  attackBadgeLayer: {fileID: 0}
+  defenseBadgeLayer: {fileID: 0}
+  faction: 
+  flavorText: One note, and the whole valley rises.
+  attackBonus: 1
+  defenseBonus: 2
+  effect: 

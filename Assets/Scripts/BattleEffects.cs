@@ -28,14 +28,16 @@ public class BattleEffects : MonoBehaviour {
 
     static float EaseOut(float t) => 1 - (1 - t) * (1 - t) * (1 - t);
 
-    public void Number(Vector2 position, int amount) => StartCoroutine(NumberRoutine(position, amount));
+    // Damage. Bigger hits get bigger numbers.
+    public void Number(Vector2 position, int amount) =>
+        StartCoroutine(WordsRoutine(position, "-" + amount, numberTemplate.color, Mathf.Lerp(.85f, 1.5f, amount / 25f)));
 
-    IEnumerator NumberRoutine(Vector2 position, int amount) {
+    // Good news, such as "+5 defense".
+    public void Gain(Vector2 position, string words) => StartCoroutine(WordsRoutine(position, words, new Color(.55f, 1, .6f), .75f));
+
+    IEnumerator WordsRoutine(Vector2 position, string words, Color color, float size) {
         var text = Spawn(numberTemplate, position);
-        text.text = "-" + amount;
-        var color = text.color;
-        // Bigger hits get bigger numbers.
-        float size = Mathf.Lerp(.85f, 1.5f, amount / 25f);
+        text.text = words;
         for (float t = 0; t < 1; t += Time.deltaTime / 1.1f) {
             float pop = t < .15f ? Mathf.Lerp(.3f, 1.35f, t / .15f) : Mathf.Lerp(1.35f, 1, (t - .15f) / .15f);
             text.rectTransform.localScale = Vector3.one * (pop * size);

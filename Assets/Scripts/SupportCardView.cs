@@ -6,6 +6,8 @@ public class SupportCardView : MonoBehaviour {
     public SupportData data;
     public Image artwork, border, nameplate, factionEmblem, effectPanel;
     public Text title, faction, effectDescription;
+    [Tooltip("Visible area the artwork has to fill.")]
+    public Vector2 artworkWindow = new Vector2(190, 195);
 
     public void Show(SupportData card) {
         if (!card) return;
@@ -16,12 +18,13 @@ public class SupportCardView : MonoBehaviour {
             return;
         }
         Apply(artwork, card.artwork);
+        CardArt.Cover(artwork, artworkWindow);
         Apply(border, card.border);
         Apply(nameplate, card.nameplate);
         Apply(factionEmblem, card.factionEmblem);
         Apply(effectPanel, card.effectPanel);
         title.text = card.displayName;
-        faction.text = card.faction;
+        faction.text = string.IsNullOrEmpty(card.faction) ? card.isField ? "Field" : "Support" : card.faction;
         effectDescription.text = card.effectDescription;
     }
 

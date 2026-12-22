@@ -35,6 +35,13 @@ public class CardDetailView : MonoBehaviour {
             }
             text.AppendLine();
         }
+        if (inPlay && champion.Supports.Count > 0) {
+            foreach (var card in champion.Supports) {
+                var support = (SupportData)card.Data;
+                text.AppendLine(support.displayName + "  <color=" + Faded + ">" + support.Preview + "</color>");
+            }
+            text.AppendLine();
+        }
         text.AppendLine("<color=" + Gold + ">Forms</color>");
         AddForm(text, data.baseForm, "", form);
         AddForm(text, data.signatureForm, "signature item", form);
@@ -52,9 +59,22 @@ public class CardDetailView : MonoBehaviour {
         var text = new StringBuilder();
         text.AppendLine(item.signature
             ? "Only " + owner + " can use this. It evolves " + owner + " into the signature form."
-            : "Fits any champion. A champion that also has its signature item reaches the final form.");
+            : "Fits any champion with a free item slot. A champion that also has its signature item reaches the final form.");
         if (!string.IsNullOrEmpty(item.effect)) text.AppendLine().AppendLine(item.effect);
         if (!string.IsNullOrEmpty(item.flavorText)) text.AppendLine().AppendLine("<i>" + item.flavorText + "</i>");
+        body.text = text.ToString().TrimEnd();
+    }
+
+    public void ShowSupport(SupportData support, string status) {
+        ShowCommon(support.displayName, support.isField ? "Field card" : "Support card", support.faction, support.artwork, null);
+        var boost = support as StatBoostSupport;
+        attack.text = boost ? "+" + boost.attackBonus : "–";
+        defense.text = boost ? "+" + boost.defenseBonus : "–";
+
+        var text = new StringBuilder();
+        if (!string.IsNullOrEmpty(status)) text.AppendLine("<color=" + Gold + ">" + status + "</color>").AppendLine();
+        text.AppendLine(support.effectDescription);
+        if (!string.IsNullOrEmpty(support.flavorText)) text.AppendLine().AppendLine("<i>" + support.flavorText + "</i>");
         body.text = text.ToString().TrimEnd();
     }
 

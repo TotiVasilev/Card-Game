@@ -42,8 +42,10 @@ public class CardView : MonoBehaviour {
         factionEmblem.sprite = data.factionEmblem;
         factionEmblem.enabled = data.factionEmblem;
 
-        SetSlot(signatureSlot, signatureLabel, champion.Signature, "S");
-        SetSlot(universalSlot, universalLabel, champion.Universal, "U");
+        // A second universal item takes the signature item's place.
+        var items = champion.Universals;
+        SetSlot(signatureSlot, signatureLabel, champion.Signature ? champion.Signature : items.Count > 1 ? items[1] : null, "S");
+        SetSlot(universalSlot, universalLabel, items.Count > 0 ? items[0] : null, "U");
     }
 
     static void SetSlot(Image image, Text label, EquipmentData item, string empty) {

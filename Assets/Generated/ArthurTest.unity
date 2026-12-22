@@ -5630,6 +5630,7 @@ MonoBehaviour:
   opponentDeck: {fileID: 11400000, guid: 72f9fc7299d497745af7bb3c41057d8a, type: 2}
   championPrefab: {fileID: 9095068273421135106, guid: 67f61e7bd03c9b146858347780ebb1e3, type: 3}
   equipmentPrefab: {fileID: 899999999, guid: 5988344298f5a7d49bf2df2207c403ca, type: 3}
+  supportPrefab: {fileID: 8499703031627167735, guid: b6c0c9f7400d4bd2a60b7e9e6d8a6f23, type: 3}
   player:
     hand: {fileID: 1333924082}
     deck: {fileID: 1246396369}
@@ -5689,6 +5690,7 @@ MonoBehaviour:
   playAgain: {fileID: 1425673431}
   handScale: 0.62
   boardScale: 0.52
+  supportScale: 0.36
   pileScale: 0.5
   hoverScale: 1
   targetHoverScale: 0.62
@@ -7423,6 +7425,7 @@ MonoBehaviour:
   attackerLabel: {fileID: 71731050}
   searching: {r: 1, g: 0.82, b: 0.45, a: 1}
   canHit: {r: 1, g: 0.2, b: 0.1, a: 1}
+  canHelp: {r: 0.3, g: 1, b: 0.5, a: 1}
   blocked: {r: 0.55, g: 0.55, b: 0.6, a: 1}
 --- !u!1 &1768901184
 GameObject:
