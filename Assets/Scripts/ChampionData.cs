@@ -14,5 +14,11 @@ public class ChampionData : CardData {
     public Sprite factionEmblem;
     public Form baseForm = new Form(), signatureForm = new Form(), finalForm = new Form();
 
+    [Header("Effects")]
+    [Tooltip("Animates the final form's artwork. Leave empty for no effect.")]
+    public Material finalFormMaterial;
+    [Tooltip("Color of the glow, sparks and hits that belong to this champion.")]
+    public Color auraColor = new Color(1, .75f, .35f);
+
     public override string CardName => baseForm.displayName;
 }

@@ -18,7 +18,7 @@ public class BoardBackground : MonoBehaviour, IPointerClickHandler {
     static readonly Vector2 Area = new Vector2(1600, 960);
     Ember[] embers;
     Vector2 pointer;
-    float rippleAge = 1;
+    float rippleAge = 1, shake;
     Color rippleColor;
     Canvas canvas;
 
@@ -47,6 +47,9 @@ public class BoardBackground : MonoBehaviour, IPointerClickHandler {
 
     public void PulseAt(Transform target, Color color) => Pulse(transform.InverseTransformPoint(target.position), color);
 
+    // Rattles the table. 1 is a heavy hit.
+    public void Shake(float strength) => shake = Mathf.Max(shake, strength);
+
     void Pulse(Vector2 position, Color color) {
         ripple.rectTransform.anchoredPosition = position;
         rippleColor = color;
@@ -68,8 +71,10 @@ public class BoardBackground : MonoBehaviour, IPointerClickHandler {
         if (Pointer.current != null) pointer = Vector2.Lerp(pointer, ToLocal(Pointer.current.position.ReadValue()), 1 - Mathf.Exp(-8 * dt));
 
         var look = new Vector2(Mathf.Clamp(pointer.x / 700, -1, 1), Mathf.Clamp(pointer.y / 400, -1, 1));
-        backdrop.anchoredPosition = -look * backdropShift;
-        tableRing.anchoredPosition = -look * ringShift;
+        shake = Mathf.MoveTowards(shake, 0, dt * 2.5f);
+        var rattle = UnityEngine.Random.insideUnitCircle * (shake * shake * 22);
+        backdrop.anchoredPosition = -look * backdropShift + rattle;
+        tableRing.anchoredPosition = -look * ringShift + rattle;
         tableRing.Rotate(0, 0, ringSpin * dt);
         pointerGlow.rectTransform.anchoredPosition = pointer;
 

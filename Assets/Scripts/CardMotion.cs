@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -16,23 +17,27 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public Card Card { get; set; }
     public bool CanDrag { get; set; }
     public bool Dragging { get; private set; }
+    // While held, the card stays where it is instead of gliding to its place.
+    public bool Held { get; set; }
+    // Soft pulsing light around the card when nothing else is highlighting it.
+    public Color Aura { get; set; }
     public RectTransform Rect => (RectTransform)transform;
 
-    Vector2 targetPosition;
-    float targetScale = 1, targetAngle, flip = 1;
+    Vector2 position, targetPosition;
+    float targetScale = 1, targetAngle, flip = 1, shake;
     bool faceUp = true;
     Color targetGlow = Color.clear;
 
-    public void MoveTo(Vector2 position, float scale, float angle = 0) {
-        targetPosition = position;
+    public void MoveTo(Vector2 destination, float scale, float angle = 0) {
+        targetPosition = destination;
         targetScale = scale;
         targetAngle = angle;
     }
 
     // Places the card immediately, for cards that have just been created.
-    public void Place(Vector2 position, float scale, bool showFace) {
-        MoveTo(position, scale);
-        Rect.anchoredPosition = position;
+    public void Place(Vector2 destination, float scale, bool showFace) {
+        MoveTo(destination, scale);
+        Rect.anchoredPosition = position = destination;
         faceUp = showFace;
         back.SetActive(!showFace);
         glow.color = Color.clear;
@@ -42,14 +47,43 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public void SetFaceUp(bool value) => faceUp = value;
     public void SetGlow(Color color) => targetGlow = color;
 
+    public void Shake() => shake = 1;
+
+    // Pulls back, rushes at the target and calls hit on contact. The card glides home by itself afterwards.
+    public IEnumerator Strike(Vector2 target, Action hit) {
+        Held = true;
+        var start = position;
+        var direction = (target - start).normalized;
+        float scale = Rect.localScale.y;
+        for (float t = 0; t < 1; t += Time.deltaTime / .24f) {
+            float ease = 1 - (1 - t) * (1 - t);
+            position = start - direction * (45 * ease);
+            Rect.localScale = Vector3.one * (scale * (1 + .18f * ease));
+            yield return null;
+        }
+        var from = position;
+        var contact = target - direction * 45;
+        for (float t = 0; t < 1; t += Time.deltaTime / .13f) {
+            position = Vector2.Lerp(from, contact, t * t);
+            yield return null;
+        }
+        position = contact;
+        hit();
+        yield return new WaitForSeconds(.09f);
+        Held = false;
+    }
+
     void Update() {
         float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
         float t = 1 - Mathf.Exp(-(Dragging ? speed * 2.5f : speed) * dt);
-        var before = Rect.anchoredPosition;
-        Rect.anchoredPosition = Vector2.Lerp(before, targetPosition, t);
-
         // Lean into the direction of travel.
-        float lean = Mathf.Clamp((before.x - targetPosition.x) * .06f, -14, 14);
+        float lean = 0;
+        if (!Held) {
+            lean = Mathf.Clamp((position.x - targetPosition.x) * .06f, -14, 14);
+            position = Vector2.Lerp(position, targetPosition, t);
+        }
+        shake = Mathf.MoveTowards(shake, 0, dt * 2.5f);
+        Rect.anchoredPosition = position + UnityEngine.Random.insideUnitCircle * (shake * shake * 16);
         Rect.localRotation = Quaternion.Slerp(Rect.localRotation, Quaternion.Euler(0, 0, targetAngle + lean), t);
 
         // Turn over: squash to nothing, swap the side, open again.
@@ -57,9 +91,14 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         flip = Mathf.MoveTowards(flip, showingFace == faceUp ? 1 : 0, dt * 7);
         if (flip <= 0) back.SetActive(!faceUp);
 
-        float scale = Mathf.Lerp(Rect.localScale.y, targetScale, t);
+        float scale = Held ? Rect.localScale.y : Mathf.Lerp(Rect.localScale.y, targetScale, t);
         Rect.localScale = new Vector3(scale * Mathf.Max(flip, .02f), scale, 1);
-        glow.color = Color.Lerp(glow.color, targetGlow, t);
+        var light = targetGlow;
+        if (light.a <= 0) {
+            light = Aura;
+            light.a *= .6f + .25f * Mathf.Sin(Time.unscaledTime * 2.2f);
+        }
+        glow.color = Color.Lerp(glow.color, light, t);
     }
 
     public void OnPointerEnter(PointerEventData e) => HoverStarted?.Invoke(this);

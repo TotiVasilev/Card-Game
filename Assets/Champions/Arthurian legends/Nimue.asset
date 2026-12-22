@@ -33,3 +33,5 @@ MonoBehaviour:
     attack: 15
     defense: 15
     effect: 
+  finalFormMaterial: {fileID: 2100000, guid: 4179a43e06fa9c14bbec60ca981bcfcc, type: 2}
+  auraColor: {r: 0.35, g: 0.8, b: 1, a: 1}

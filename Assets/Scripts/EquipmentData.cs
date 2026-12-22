@@ -13,7 +13,6 @@ public class EquipmentData : CardData {
     public string faction;
     [TextArea] public string flavorText;
     public int attackBonus, defenseBonus;
-    public bool fireVisual;
     [TextArea] public string effect;
 
     public override string CardName => displayName;
