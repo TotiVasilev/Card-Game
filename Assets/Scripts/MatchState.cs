@@ -76,7 +76,12 @@ public class AttackResult {
 public class MatchState {
     public const int StartingHand = 4, ActionsPerTurn = 3, FieldSize = 4, StartingLife = 30;
 
+    // Going first is an advantage, so the other player starts with a bigger hand.
+    public const int SecondPlayerExtraCards = 1;
+
     public readonly PlayerState Human = new PlayerState(), Opponent = new PlayerState();
+    // Decided by a coin flip when the match is created.
+    public PlayerState First { get; }
     public PlayerState Active { get; private set; }
     public PlayerState Inactive => Active == Human ? Opponent : Human;
     public Phase Phase { get; private set; }
@@ -91,6 +96,9 @@ public class MatchState {
     public MatchState(IReadOnlyList<CardData> humanDeck, IReadOnlyList<CardData> opponentDeck, Random random) {
         Setup(Human, humanDeck, random);
         Setup(Opponent, opponentDeck, random);
+        First = random.Next(2) == 0 ? Human : Opponent;
+        var second = First == Human ? Opponent : Human;
+        for (int i = 0; i < SecondPlayerExtraCards; i++) second.Draw();
     }
 
     static void Setup(PlayerState player, IReadOnlyList<CardData> list, Random random) {
@@ -102,11 +110,11 @@ public class MatchState {
         for (int i = 0; i < StartingHand; i++) player.Draw();
     }
 
-    // Starts the next player's turn (the human goes first) and returns the card drawn, or null if the deck is empty.
+    // Starts the next player's turn and returns the card drawn, or null if the deck is empty.
     // Each draw from an empty deck costs one more life than the last, so a match always ends.
     public Card BeginNextTurn() {
-        Active = Active == Human ? Opponent : Human;
-        if (Active == Human) Round++;
+        Active = Active == null ? First : Inactive;
+        if (Active == First) Round++;
         Phase = Phase.Main;
         Actions = ActionsPerTurn;
         foreach (var champion in Active.Field) champion.Ready = true;

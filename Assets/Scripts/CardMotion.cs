@@ -11,7 +11,7 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public GameObject back;
     public float speed = 11f;
 
-    public event Action<CardMotion> Clicked, HoverStarted, HoverEnded, DragStarted;
+    public event Action<CardMotion> Clicked, HoverStarted, HoverEnded, DragStarted, Inspected;
     public event Action<CardMotion, PointerEventData> Dropped;
 
     public Card Card { get; set; }
@@ -35,8 +35,9 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     }
 
     // Places the card immediately, for cards that have just been created.
-    public void Place(Vector2 destination, float scale, bool showFace) {
-        MoveTo(destination, scale);
+    public void Place(Vector2 destination, float scale, bool showFace, float angle = 0) {
+        MoveTo(destination, scale, angle);
+        Rect.localRotation = Quaternion.Euler(0, 0, angle);
         Rect.anchoredPosition = position = destination;
         faceUp = showFace;
         back.SetActive(!showFace);
@@ -105,7 +106,9 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public void OnPointerExit(PointerEventData e) => HoverEnded?.Invoke(this);
 
     public void OnPointerClick(PointerEventData e) {
-        if (!e.dragging) Clicked?.Invoke(this);
+        if (e.dragging) return;
+        if (e.button == PointerEventData.InputButton.Left) Clicked?.Invoke(this);
+        else Inspected?.Invoke(this);
     }
 
     public void OnBeginDrag(PointerEventData e) {

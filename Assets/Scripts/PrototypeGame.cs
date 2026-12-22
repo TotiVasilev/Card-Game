@@ -32,13 +32,14 @@ public class PrototypeGame : MonoBehaviour {
     public Image discardGlow;
     public Image[] actionPips;
     public Text turnTitle, message;
+    public CardDetailView details;
     public GameObject endScreen;
     public Text endTitle, endMessage;
     public Button playAgain;
 
     [Header("Feel")]
     public float handScale = .72f;
-    public float boardScale = .62f, pileScale = .5f, hoverScale = 1f;
+    public float boardScale = .62f, pileScale = .5f, hoverScale = 1f, opponentHoverScale = .7f;
     public float opponentDelay = .9f, dealDelay = .12f;
 
     static readonly Color Playable = new Color(1, .78f, .35f, .3f), Selected = new Color(1, .85f, .4f, 1), Target = new Color(.35f, .9f, 1, 1),
@@ -48,6 +49,7 @@ public class PrototypeGame : MonoBehaviour {
 
     readonly Dictionary<Card, CardMotion> views = new Dictionary<Card, CardMotion>();
     CardMotion selected, hovered, striking;
+    Card inspected;
     bool dealing;
     Color[] slotColors;
 
@@ -62,7 +64,8 @@ public class PrototypeGame : MonoBehaviour {
         boardZone.onClick.AddListener(() => PlaySelected(TryDeploy));
         discardZone.onClick.AddListener(() => PlaySelected(TryDiscard));
         opponent.life.button.onClick.AddListener(AttackOpponentWithSelected);
-        background.Clicked += () => Select(null);
+        details.close.onClick.AddListener(() => Inspect(null));
+        background.Clicked += () => { inspected = null; Select(null); };
         slotColors = player.slots.Select(s => s.GetComponent<Image>().color).ToArray();
         NewGame();
     }
@@ -74,6 +77,7 @@ public class PrototypeGame : MonoBehaviour {
         effects.Clear();
         endScreen.SetActive(false);
         selected = hovered = striking = null;
+        inspected = null;
         Match = new MatchState(playerDeck.cards, opponentDeck.cards, new System.Random());
         player.life.ResetTo(Match.Human.Life);
         opponent.life.ResetTo(Match.Opponent.Life);
@@ -84,19 +88,25 @@ public class PrototypeGame : MonoBehaviour {
 
     IEnumerator Deal() {
         dealing = true;
-        turnTitle.text = "Dealing";
-        message.text = "";
-        Refresh();
-        for (int i = 0; i < MatchState.StartingHand; i++) {
+        bool humanFirst = Match.First == Match.Human;
+        turnTitle.text = "Coin flip";
+        Say("The coin decides who goes first.");
+        yield return new WaitForSeconds(.3f);
+        yield return effects.CoinFlip(humanFirst);
+        turnTitle.text = humanFirst ? "You go first" : "Opponent goes first";
+        Say((humanFirst ? "The opponent gets " : "You get ") + "an extra card.");
+
+        for (int i = 0; i < Mathf.Max(Match.Human.Hand.Count, Match.Opponent.Hand.Count); i++) {
             foreach (var side in new[] { Match.Human, Match.Opponent }) {
                 if (i < side.Hand.Count) CreateView(side.Hand[i]);
                 Refresh();
                 yield return new WaitForSeconds(dealDelay);
             }
         }
-        yield return new WaitForSeconds(.3f);
+        yield return new WaitForSeconds(.8f);
         dealing = false;
-        BeginPlayerTurn();
+        if (humanFirst) BeginPlayerTurn();
+        else StartCoroutine(OpponentTurn());
     }
 
     void BeginPlayerTurn() {
@@ -248,7 +258,7 @@ public class PrototypeGame : MonoBehaviour {
         view.Shake();
         foreach (var card in champion.Equipment) {
             CreateView(card);
-            views[card].Place(view.Rect.anchoredPosition, pileScale, true);
+            views[card].Place(view.Rect.anchoredPosition, pileScale, true, FacingOf(card.Owner));
             views[card].SetFaceUp(true);
             views[card].Held = true;
         }
@@ -301,6 +311,7 @@ public class PrototypeGame : MonoBehaviour {
         var item = views[card];
         var champion = views[target.Card];
         views.Remove(card);
+        if (inspected == card) inspected = target.Card;
         item.SetFaceUp(true);
         item.SetGlow(Selected);
         item.CanDrag = false;
@@ -312,7 +323,7 @@ public class PrototypeGame : MonoBehaviour {
 
     IEnumerator FinishEquip(CardMotion item, CardMotion champion, ChampionInPlay target) {
         item.transform.SetAsLastSibling();
-        item.MoveTo(champion.Rect.anchoredPosition, .3f);
+        item.MoveTo(champion.Rect.anchoredPosition, .3f, FacingOf(target.Card.Owner));
         yield return new WaitForSeconds(.35f);
         Destroy(item.gameObject);
         champion.GetComponent<CardView>().Show(target);
@@ -360,7 +371,31 @@ public class PrototypeGame : MonoBehaviour {
         Refresh();
     }
 
+    // Shows a card's description at the side of the screen. Null closes it.
+    void Inspect(Card card) {
+        inspected = card != null && IsHiddenCard(card) ? null : card;
+        Refresh();
+    }
+
+    void RefreshDetails() {
+        if (inspected == null || !views.ContainsKey(inspected)) { details.Hide(); return; }
+        if (inspected.Data is EquipmentData item) {
+            var owner = playerDeck.cards.Concat(opponentDeck.cards).OfType<ChampionData>().FirstOrDefault(c => c.championId == item.requiredChampionId);
+            details.ShowEquipment(item, owner ? owner.CardName : item.requiredChampionId);
+            return;
+        }
+        var champion = inspected.Owner.Field.Find(c => c.Card == inspected);
+        details.ShowChampion(champion ?? new ChampionInPlay(inspected), champion != null, champion != null ? StatusOf(champion) : "");
+    }
+
+    string StatusOf(ChampionInPlay champion) {
+        if (champion.Card.Owner != Match.Active) return "";
+        return champion.Ready ? "Ready to attack" : "Can't attack until next turn";
+    }
+
     void OnCardClicked(CardMotion view) {
+        // Clicking a card also describes it, unless the click is the target of a card or attack already chosen.
+        if (!selected || selected == view || Match.Human.Hand.Contains(view.Card)) Inspect(view.Card);
         if (!PlayerCanAct) return;
         if (InBattle) { ClickInBattle(view); return; }
         var card = view.Card;
@@ -396,6 +431,9 @@ public class PrototypeGame : MonoBehaviour {
 
     Side SideOf(PlayerState owner) => owner == Match.Human ? player : opponent;
 
+    // The opponent's cards are turned around to face the opponent, like on a real table.
+    float FacingOf(PlayerState owner) => owner == Match.Human ? 0 : 180;
+
     Vector2 PositionOf(RectTransform target) => cardLayer.InverseTransformPoint(target.position);
 
     void Say(string text) {
@@ -406,9 +444,9 @@ public class PrototypeGame : MonoBehaviour {
     void CreateView(Card card) {
         GameObject view;
         if (card.Data is ChampionData) {
-            var champion = Instantiate(championPrefab, cardLayer);
-            champion.Show(new ChampionInPlay(card));
-            view = champion.gameObject;
+            var face = Instantiate(championPrefab, cardLayer);
+            face.Show(new ChampionInPlay(card));
+            view = face.gameObject;
         } else {
             var item = Instantiate(equipmentPrefab, cardLayer);
             item.Show((EquipmentData)card.Data);
@@ -417,9 +455,11 @@ public class PrototypeGame : MonoBehaviour {
         view.name = card.Data.CardName;
         var motion = view.GetComponent<CardMotion>();
         motion.Card = card;
-        motion.Place(PositionOf(SideOf(card.Owner).deck), pileScale, false);
+        motion.Place(PositionOf(SideOf(card.Owner).deck), pileScale, false, FacingOf(card.Owner));
+        if (motion.TryGetComponent<CardView>(out var champion)) champion.KeepNumbersUpright(FacingOf(card.Owner));
         motion.SetFaceUp(card.Owner == Match.Human);
         motion.Clicked += OnCardClicked;
+        motion.Inspected += v => Inspect(v.Card);
         motion.HoverStarted += v => { hovered = v; Refresh(); };
         motion.HoverEnded += v => { if (hovered == v) { hovered = null; Refresh(); } };
         motion.DragStarted += v => { hovered = null; Select(v); };
@@ -434,6 +474,8 @@ public class PrototypeGame : MonoBehaviour {
         if (hovered && !selected && !IsHiddenCard(hovered.Card)) hovered.transform.SetAsLastSibling();
         if (selected) selected.transform.SetAsLastSibling();
         if (striking) striking.transform.SetAsLastSibling();
+
+        RefreshDetails();
 
         bool canPlace = selected && Match.CanDeploy(selected.Card);
         for (int i = 0; i < player.slots.Length; i++)
@@ -460,13 +502,14 @@ public class PrototypeGame : MonoBehaviour {
 
     void LayoutSide(PlayerState state, Side side, int direction) {
         bool human = state == Match.Human;
+        float facing = FacingOf(state);
 
         for (int i = 0; i < state.Discard.Count; i++) {
             var view = views[state.Discard[i]];
             view.transform.SetAsLastSibling();
             view.CanDrag = false;
             view.SetGlow(Color.clear);
-            view.MoveTo(PositionOf(side.discard), pileScale, i % 2 == 0 ? 3 : -4);
+            view.MoveTo(PositionOf(side.discard), pileScale, facing + (i % 2 == 0 ? 3 : -4));
         }
 
         for (int i = 0; i < state.Field.Count; i++) {
@@ -476,7 +519,7 @@ public class PrototypeGame : MonoBehaviour {
             view.SetGlow(FieldGlow(state.Field[i], view));
             // During an attack everyone keeps their place, so gaps only close once the fallen have left.
             if (view.Dragging || striking) continue;
-            view.MoveTo(PositionOf(side.slots[i]), view == hovered && !selected ? hoverScale : boardScale);
+            view.MoveTo(PositionOf(side.slots[i]), view == hovered && !selected ? (human ? hoverScale : opponentHoverScale) : boardScale, facing);
         }
 
         // Fan the hand out. While dealing, only the cards that have left the deck are counted.
@@ -494,7 +537,7 @@ public class PrototypeGame : MonoBehaviour {
             // Raised cards keep their bottom edge at the bottom of the screen, so the pointer never falls off them.
             bool raised = human && (view == selected || view == hovered && !selected);
             if (raised) view.MoveTo(new Vector2(position.x, cardLayer.rect.yMin + 150 * hoverScale), hoverScale);
-            else view.MoveTo(position, human ? handScale : pileScale, -offset * 3 * direction);
+            else view.MoveTo(position, human ? handScale : pileScale, facing - offset * 3 * direction);
         }
 
         int undealt = state.Hand.Count - hand.Count;

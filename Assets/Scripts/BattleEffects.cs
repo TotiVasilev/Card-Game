@@ -7,6 +7,9 @@ using UnityEngine.UI;
 public class BattleEffects : MonoBehaviour {
     public Image sparkTemplate, ringTemplate;
     public Text numberTemplate, bannerTemplate;
+    public Image coinTemplate;
+    [Tooltip("Sun: you go first. Moon: the opponent goes first.")]
+    public Sprite coinSun, coinMoon;
 
     // Removes every effect still playing. Templates stay because they are inactive.
     public void Clear() {
@@ -90,6 +93,32 @@ public class BattleEffects : MonoBehaviour {
         }
         Destroy(ring.gameObject);
         foreach (var spark in sparks) Destroy(spark.gameObject);
+    }
+
+    // Tosses a coin that lands on the given side. Wait for it to finish before going on.
+    public IEnumerator CoinFlip(bool sun) {
+        var center = coinTemplate.rectTransform.anchoredPosition;
+        var coin = Spawn(coinTemplate, center);
+        const float HalfTurns = 10;
+        for (float t = 0; t < 1; t += Time.deltaTime / 1.5f) {
+            // The coin slows down as it lands. An even number of half turns ends on the side it started with.
+            float turn = HalfTurns * (1 - (1 - t) * (1 - t)), width = Mathf.Cos(turn * Mathf.PI);
+            coin.sprite = width >= 0 == sun ? coinSun : coinMoon;
+            float height = Mathf.Sin(t * Mathf.PI);
+            coin.rectTransform.localScale = new Vector3(1, Mathf.Max(.04f, Mathf.Abs(width)), 1) * (1 + .5f * height);
+            coin.rectTransform.anchoredPosition = center + Vector2.up * (130 * height);
+            yield return null;
+        }
+        coin.sprite = sun ? coinSun : coinMoon;
+        coin.rectTransform.localScale = Vector3.one;
+        coin.rectTransform.anchoredPosition = center;
+        Burst(center, sun ? new Color(1, .8f, .4f) : new Color(.6f, .78f, 1), 24, 360);
+        yield return new WaitForSeconds(1);
+        for (float t = 0; t < 1; t += Time.deltaTime / .25f) {
+            coin.rectTransform.localScale = Vector3.one * (1 - t * t);
+            yield return null;
+        }
+        Destroy(coin.gameObject);
     }
 
     // Big words that sweep across the middle of the table.

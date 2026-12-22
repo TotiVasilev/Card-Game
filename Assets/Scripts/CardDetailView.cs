@@ -1,0 +1,78 @@
+using System.Text;
+using UnityEngine;
+using UnityEngine.UI;
+
+// The large description of one card at the side of the screen. Display only.
+public class CardDetailView : MonoBehaviour {
+    public Image artwork;
+    public Text title, subtitle, attack, defense, body;
+    public Button close;
+    [Tooltip("Visible area the artwork has to fill.")]
+    public Vector2 artworkWindow = new Vector2(244, 150);
+
+    const string Gold = "#FFD27A", Faded = "#A99C86", Red = "#FF7A66";
+
+    public void Hide() => gameObject.SetActive(false);
+
+    // A champion that is not in play is shown in its base form. Status is a line about what it can do right now.
+    public void ShowChampion(ChampionInPlay champion, bool inPlay, string status) {
+        var data = champion.Data;
+        var form = champion.Form;
+        string stage = champion.IsFinalForm ? "Final form" : champion.Signature ? "Signature form" : "Base form";
+        ShowCommon(form.displayName, "Champion  •  " + stage, data.faction, form.artwork, champion.IsFinalForm ? data.finalFormMaterial : null);
+        attack.text = champion.Attack.ToString();
+        defense.text = champion.Damage > 0 ? "<color=" + Red + ">" + champion.Health + "</color> / " + champion.Defense : champion.Defense.ToString();
+
+        var text = new StringBuilder();
+        if (!string.IsNullOrEmpty(status)) text.AppendLine("<color=" + Gold + ">" + status + "</color>");
+        if (!string.IsNullOrEmpty(form.effect)) text.AppendLine(form.effect);
+        if (text.Length > 0) text.AppendLine();
+
+        if (inPlay && champion.Equipment.Count > 0) {
+            foreach (var card in champion.Equipment) {
+                var item = (EquipmentData)card.Data;
+                text.AppendLine(item.displayName + "  <color=" + Faded + ">" + Bonus(item) + "</color>");
+            }
+            text.AppendLine();
+        }
+        text.AppendLine("<color=" + Gold + ">Forms</color>");
+        AddForm(text, data.baseForm, "", form);
+        AddForm(text, data.signatureForm, "signature item", form);
+        AddForm(text, data.finalForm, "+ universal item", form);
+        body.text = text.ToString().TrimEnd();
+    }
+
+    // Owner is the name of the champion a signature item belongs to.
+    public void ShowEquipment(EquipmentData item, string owner) {
+        var art = item.artworkLayer ? item.artworkLayer : item.cardArtwork;
+        ShowCommon(item.displayName, item.signature ? "Signature item" : "Universal item", item.faction, art, null);
+        attack.text = "+" + item.attackBonus;
+        defense.text = "+" + item.defenseBonus;
+
+        var text = new StringBuilder();
+        text.AppendLine(item.signature
+            ? "Only " + owner + " can use this. It evolves " + owner + " into the signature form."
+            : "Fits any champion. A champion that also has its signature item reaches the final form.");
+        if (!string.IsNullOrEmpty(item.effect)) text.AppendLine().AppendLine(item.effect);
+        if (!string.IsNullOrEmpty(item.flavorText)) text.AppendLine().AppendLine("<i>" + item.flavorText + "</i>");
+        body.text = text.ToString().TrimEnd();
+    }
+
+    void ShowCommon(string name, string kind, string faction, Sprite art, Material material) {
+        gameObject.SetActive(true);
+        title.text = name;
+        subtitle.text = string.IsNullOrEmpty(faction) ? kind : kind + "\n" + faction;
+        artwork.sprite = art;
+        artwork.color = art ? Color.white : new Color(.22f, .25f, .3f);
+        artwork.material = material;
+        CardArt.Cover(artwork, artworkWindow);
+    }
+
+    static string Bonus(EquipmentData item) => "+" + item.attackBonus + " attack, +" + item.defenseBonus + " defense";
+
+    static void AddForm(StringBuilder text, ChampionData.Form form, string needs, ChampionData.Form current) {
+        string line = form.displayName + "  " + form.attack + " / " + form.defense;
+        if (needs != "") line += "  (" + needs + ")";
+        text.AppendLine(form == current ? line : "<color=" + Faded + ">" + line + "</color>");
+    }
+}
