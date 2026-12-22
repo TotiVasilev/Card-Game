@@ -6,16 +6,21 @@ using UnityEngine.UI;
 
 // Makes a card glide to wherever the game wants it and reports clicks, hovers and drags.
 public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler,
+    IPointerDownHandler, IPointerUpHandler,
     IBeginDragHandler, IDragHandler, IEndDragHandler {
     public Image glow;
     public GameObject back;
     public float speed = 11f;
 
     public event Action<CardMotion> Clicked, HoverStarted, HoverEnded, DragStarted, Inspected;
+    // The left button went down on the card. Released also comes when the press turns into a drag.
+    public event Action<CardMotion> Pressed, Released;
     public event Action<CardMotion, PointerEventData> Dropped;
 
     public Card Card { get; set; }
     public bool CanDrag { get; set; }
+    // Set when a press was used for something else, so letting go is not a click.
+    public bool SkipClick { get; set; }
     public bool Dragging { get; private set; }
     // Dragging an attacker aims an arrow, so the card itself stays in its slot.
     public bool DragAims { get; set; }
@@ -112,13 +117,25 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public void OnPointerEnter(PointerEventData e) => HoverStarted?.Invoke(this);
     public void OnPointerExit(PointerEventData e) => HoverEnded?.Invoke(this);
 
+    public void OnPointerDown(PointerEventData e) {
+        if (e.button != PointerEventData.InputButton.Left) return;
+        SkipClick = false;
+        Pressed?.Invoke(this);
+    }
+
+    public void OnPointerUp(PointerEventData e) {
+        if (e.button == PointerEventData.InputButton.Left) Released?.Invoke(this);
+    }
+
     public void OnPointerClick(PointerEventData e) {
         if (e.dragging) return;
+        if (e.button == PointerEventData.InputButton.Left && SkipClick) { SkipClick = false; return; }
         if (e.button == PointerEventData.InputButton.Left) Clicked?.Invoke(this);
         else Inspected?.Invoke(this);
     }
 
     public void OnBeginDrag(PointerEventData e) {
+        Released?.Invoke(this);
         if (!CanDrag) return;
         Dragging = true;
         DragStarted?.Invoke(this);

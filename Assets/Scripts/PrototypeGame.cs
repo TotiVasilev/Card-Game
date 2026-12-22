@@ -39,6 +39,7 @@ public class PrototypeGame : MonoBehaviour {
     public Image[] actionPips;
     public Text turnTitle, message;
     public CardDetailView details;
+    public HoldRing holdRing;
     public GameObject endScreen;
     public Text endTitle, endMessage;
     public Button playAgain;
@@ -47,6 +48,8 @@ public class PrototypeGame : MonoBehaviour {
     public float handScale = .72f;
     public float boardScale = .62f, supportScale = .36f, pileScale = .5f, hoverScale = 1f, targetHoverScale = .7f;
     public float opponentDelay = .9f, dealDelay = .12f;
+    [Tooltip("Seconds to hold the left button on a card before its details open.")]
+    public float holdTime = .55f;
 
     static readonly Color Playable = new Color(1, .78f, .35f, .3f), Selected = new Color(1, .85f, .4f, 1), Target = new Color(.35f, .9f, 1, 1),
         CanAttack = new Color(1, .7f, .2f, .75f), AttackTarget = new Color(1, .25f, .15f, 1), PossibleTarget = new Color(1, .3f, .2f, .5f);
@@ -59,6 +62,8 @@ public class PrototypeGame : MonoBehaviour {
     CardMotion placed;
     bool Placing => placed && placed == selected;
     Card inspected;
+    CardMotion holding;
+    float held;
     bool dealing, opponentAims;
     // What the arrow points at: an enemy champion, the opponent's life, or nothing.
     object aimedAt;
@@ -68,6 +73,7 @@ public class PrototypeGame : MonoBehaviour {
     bool InBattle => Match.Phase == Phase.Battle;
 
     void Start() {
+        if (!holdRing) holdRing = HoldRing.Create(cardLayer.parent);
         endTurn.onClick.AddListener(() => { if (PlayerCanAct) StartCoroutine(OpponentTurn()); });
         battle.onClick.AddListener(BeginPlayerBattle);
         restart.onClick.AddListener(NewGame);
@@ -76,7 +82,7 @@ public class PrototypeGame : MonoBehaviour {
         discardZone.onClick.AddListener(() => PlaySelected(TryDiscard));
         opponent.life.button.onClick.AddListener(AttackOpponentWithSelected);
         details.close.onClick.AddListener(() => Inspect(null));
-        background.Clicked += () => { inspected = null; Select(null); };
+        background.Clicked += () => Select(null);
         slotColors = player.slots.Select(s => s.GetComponent<Image>().color).ToArray();
         supportColors = player.supportSlots.Select(s => s.GetComponent<Image>().color).ToArray();
         NewGame();
@@ -90,6 +96,7 @@ public class PrototypeGame : MonoBehaviour {
         endScreen.SetActive(false);
         selected = hovered = striking = null;
         inspected = null;
+        holding = null;
         opponentAims = false;
         Match = new MatchState(playerDeck.cards, opponentDeck.cards, new System.Random());
         player.life.ResetTo(Match.Human.Life);
@@ -481,6 +488,24 @@ public class PrototypeGame : MonoBehaviour {
             Refresh();
         }
         UpdateAim(point);
+        UpdateHold(point);
+    }
+
+    // Holding the left button on a card fills a circle and then opens its details. The next press closes them.
+    void UpdateHold(Vector2 screenPoint) {
+        const float Delay = .12f; // Ordinary clicks are over before the circle shows.
+        if (inspected != null && Pointer.current.press.wasPressedThisFrame && !IsOver((RectTransform)details.transform, screenPoint)) Inspect(null);
+        if (!holding) { holdRing.Progress = 0; return; }
+        held += Time.unscaledDeltaTime;
+        // Near the edge the circle moves inward, so it is never cut off.
+        var room = cardLayer.rect.size / 2 - Vector2.one * (holdRing.radius + holdRing.width * 2);
+        var position = PointerPosition(screenPoint);
+        holdRing.rectTransform.anchoredPosition = new Vector2(Mathf.Clamp(position.x, -room.x, room.x), Mathf.Clamp(position.y, -room.y, room.y));
+        holdRing.Progress = (held - Delay) / (holdTime - Delay);
+        if (held < holdTime) return;
+        holding.SkipClick = true;
+        Inspect(holding.Card);
+        holding = null;
     }
 
     Camera EventCamera => background.Canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : background.Canvas.worldCamera;
@@ -546,8 +571,6 @@ public class PrototypeGame : MonoBehaviour {
     }
 
     void OnCardClicked(CardMotion view) {
-        // Clicking a card also describes it, unless the click is the target of a card or attack already chosen.
-        if (!selected || selected == view || Match.Human.Hand.Contains(view.Card)) Inspect(view.Card);
         if (!PlayerCanAct) return;
         if (InBattle) { ClickInBattle(view); return; }
         var card = view.Card;
@@ -620,6 +643,8 @@ public class PrototypeGame : MonoBehaviour {
         motion.SetFaceUp(card.Owner == Match.Human);
         motion.Clicked += OnCardClicked;
         motion.Inspected += v => Inspect(v.Card);
+        motion.Pressed += v => { if (!IsHiddenCard(v.Card)) { holding = v; held = 0; } };
+        motion.Released += v => holding = null;
         motion.HoverStarted += v => { if (v.Card.Owner == Match.Human) { hovered = v; Refresh(); } };
         motion.HoverEnded += v => { if (hovered == v) { hovered = null; Refresh(); } };
         motion.DragStarted += v => { hovered = null; Select(v); };
