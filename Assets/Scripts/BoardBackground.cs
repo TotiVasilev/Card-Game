@@ -42,7 +42,7 @@ public class BoardBackground : MonoBehaviour, IPointerClickHandler {
 
     public void OnPointerClick(PointerEventData e) {
         if (e.dragging) return;
-        Pulse(ToLocal(e.position), new Color(1, .75f, .35f, .45f));
+        Pulse(ToLocal(e.position), new Color(1, .8f, .45f, .7f));
         Clicked?.Invoke();
     }
 

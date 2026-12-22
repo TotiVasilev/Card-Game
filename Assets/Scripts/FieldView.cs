@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Shows a player's field card on their half of the table, behind the slots.
+// Shows a player's field card on their half of the table, under everything the table draws on top of itself
+// (click ripples, the pointer glow and embers).
 public class FieldView : MonoBehaviour {
     static readonly int Aspect = Shader.PropertyToID("_Aspect"), FadeTop = Shader.PropertyToID("_FadeTop"),
         Reveal = Shader.PropertyToID("_Reveal"), PulseId = Shader.PropertyToID("_Pulse"), Origin = Shader.PropertyToID("_Origin");

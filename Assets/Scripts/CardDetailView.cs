@@ -35,15 +35,11 @@ public class CardDetailView : MonoBehaviour {
             }
             text.AppendLine();
         }
-        if (inPlay && champion.Supports.Count > 0) {
-            foreach (var card in champion.Supports) {
-                var support = (SupportData)card.Data;
-                text.AppendLine(support.displayName + "  <color=" + Faded + ">" + support.Preview + "</color>");
-            }
-            text.AppendLine();
+        if (inPlay) {
+            int before = text.Length;
+            foreach (var buff in champion.Buffs) text.AppendLine(buff.Source + "  <color=" + Faded + ">" + buff.Summary + "</color>");
+            if (text.Length > before) text.AppendLine();
         }
-        if (inPlay && champion.FieldAttack > 0)
-            text.AppendLine(champion.Card.Owner.FieldCard.Data.displayName + "  <color=" + Faded + ">+" + champion.FieldAttack + " attack</color>").AppendLine();
         text.AppendLine("<color=" + Gold + ">Forms</color>");
         AddForm(text, data.baseForm, "", form);
         AddForm(text, data.signatureForm, "signature item", form);

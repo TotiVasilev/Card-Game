@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public class TargetArrow : MaskableGraphic {
     public enum Aim { Searching, CanHit, CanHelp, Blocked }
 
-    [Tooltip("What the attack would do, shown on the target and on the attacker.")]
+    [Tooltip("Position and font of what the attack would do, shown on the target and on the attacker.")]
     public Text targetLabel, attackerLabel;
     public Color searching = new Color(1, .82f, .45f), canHit = new Color(1, .2f, .1f), canHelp = new Color(.3f, 1, .5f), blocked = new Color(.55f, .55f, .6f);
 
@@ -14,6 +14,7 @@ public class TargetArrow : MaskableGraphic {
     // Where the target's label is, seen from the target.
     public Vector2 LabelOffset { get; set; }
 
+    SignRow onTarget, onAttacker;
     Vector2 from, to, tip;
     float alpha, lockOn;
     Color tint;
@@ -39,16 +40,24 @@ public class TargetArrow : MaskableGraphic {
         State = aim;
     }
 
-    public void SetLabels(string onTarget, string onAttacker) {
-        targetLabel.text = onTarget;
-        attackerLabel.text = onAttacker;
+    // Unity doesn't call Awake on this object when Play starts without reloading the scene, so the rows are made when
+    // they are first needed.
+    void NeedRows() {
+        if (!onTarget) onTarget = SignRow.Create(targetLabel, 44);
+        if (!onAttacker) onAttacker = SignRow.Create(attackerLabel, 44);
+    }
+
+    public void SetSigns(Sign[] target, Sign[] attacker) {
+        NeedRows();
+        onTarget.Show(targetLabel.color, target);
+        onAttacker.Show(attackerLabel.color, attacker);
     }
 
     public void Hide() {
         if (!Visible && alpha <= 0) enabled = false;
         if (!Visible) return;
         Visible = false;
-        SetLabels("", "");
+        SetSigns(Sign.None, Sign.None);
     }
 
     void Update() {
@@ -58,8 +67,9 @@ public class TargetArrow : MaskableGraphic {
         tip = Vector2.Lerp(tip, to, 1 - Mathf.Exp(-32 * dt));
         lockOn = Mathf.MoveTowards(lockOn, State == Aim.Searching ? 0 : 1, dt * 8);
         tint = Color.Lerp(tint, State == Aim.CanHit ? canHit : State == Aim.CanHelp ? canHelp : State == Aim.Blocked ? blocked : searching, 1 - Mathf.Exp(-18 * dt));
-        targetLabel.rectTransform.anchoredPosition = to + LabelOffset;
-        attackerLabel.rectTransform.anchoredPosition = from;
+        NeedRows();
+        onTarget.Rect.anchoredPosition = to + LabelOffset;
+        onAttacker.Rect.anchoredPosition = from;
         SetVerticesDirty();
     }
 

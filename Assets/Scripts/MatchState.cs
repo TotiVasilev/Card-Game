@@ -14,6 +14,13 @@ public class Card {
     public Card(CardData data, PlayerState owner) { Data = data; Owner = owner; }
 }
 
+// An effect on a champion: the card it comes from, a sign for it and a few words.
+public readonly struct Buff {
+    public readonly string Source, Summary;
+    public readonly Sign Sign;
+    public Buff(string source, Sign sign, string summary) { Source = source; Sign = sign; Summary = summary; }
+}
+
 public class ChampionInPlay {
     public readonly Card Card;
     public readonly ChampionData Data;
@@ -25,7 +32,19 @@ public class ChampionInPlay {
 
     // Support cards used on this champion. They are discarded together with it.
     public readonly List<Card> Supports = new List<Card>();
+    // Cards that were discarded after use but still affect this champion, until the end of its owner's turn.
+    internal readonly List<SupportData> Temporary = new List<SupportData>();
     int bonusAttack, bonusDefense;
+
+    // Everything that cards other than items are doing to this champion right now.
+    public IEnumerable<Buff> Buffs {
+        get {
+            foreach (var support in Supports.Select(c => (SupportData)c.Data).Concat(Temporary))
+                if (support.StillAffects(this)) yield return new Buff(support.displayName, support.Signs(this)[0], support.Summary);
+            if (FieldAttack > 0)
+                yield return new Buff(Card.Owner.FieldCard.Data.displayName, new Sign("+" + FieldAttack, Icon.Attack), "+" + FieldAttack + " attack");
+        }
+    }
 
     // Changed by support cards. TurnAttack ends with the turn, Warded with the next damage,
     // and Frozen after a turn of its owner in which the champion couldn't attack.
@@ -181,6 +200,7 @@ public class MatchState {
             foreach (var champion in Active.Field) {
                 champion.TurnAttack = 0;
                 champion.Frozen = false;
+                champion.Temporary.Clear();
             }
         Active = Active == null ? First : Inactive;
         if (Active == First) Round++;
@@ -321,6 +341,7 @@ public class MatchState {
             target.Supports.Add(card);
         }
         support.Apply(this, Active, target, choice);
+        if (support.Lingers) target.Temporary.Add(support);
         if (!support.Stays) Active.Discard.Add(card);
         return true;
     }

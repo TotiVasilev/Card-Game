@@ -30,10 +30,12 @@ public class BattleEffects : MonoBehaviour {
 
     // Damage. Bigger hits get bigger numbers.
     public void Number(Vector2 position, int amount) =>
-        StartCoroutine(WordsRoutine(position, "-" + amount, numberTemplate.color, Mathf.Lerp(.85f, 1.5f, amount / 25f)));
+        StartCoroutine(SignsRoutine(position, numberTemplate.color, Mathf.Lerp(.85f, 1.5f, amount / 25f), new Sign("-" + amount)));
 
-    // Words that rise from a card, such as "+5 defense".
-    public void Words(Vector2 position, string words, Color color) => StartCoroutine(WordsRoutine(position, words, color, .75f));
+    // Signs that rise from a card, such as "+5" and a shield.
+    public void Signs(Vector2 position, Color color, params Sign[] signs) => StartCoroutine(SignsRoutine(position, color, .8f, signs));
+
+    public void Defeated(Vector2 position) => StartCoroutine(SignsRoutine(position, Color.white, 1.35f, new Sign("", Icon.Defeated)));
 
     // A bolt of light that flies from the source of an effect to the card it changes. It arrives after BeamTime.
     public const float BeamTime = .28f;
@@ -64,17 +66,18 @@ public class BattleEffects : MonoBehaviour {
         Destroy(trail.gameObject);
     }
 
-    IEnumerator WordsRoutine(Vector2 position, string words, Color color, float size) {
-        var text = Spawn(numberTemplate, position);
-        text.text = words;
+    IEnumerator SignsRoutine(Vector2 position, Color color, float size, params Sign[] signs) {
+        var row = SignRow.Create(numberTemplate, 66);
+        row.transform.SetAsLastSibling();
+        row.Show(color, signs);
         for (float t = 0; t < 1; t += Time.deltaTime / 1.1f) {
             float pop = t < .15f ? Mathf.Lerp(.3f, 1.35f, t / .15f) : Mathf.Lerp(1.35f, 1, (t - .15f) / .15f);
-            text.rectTransform.localScale = Vector3.one * (pop * size);
-            text.rectTransform.anchoredPosition = position + Vector2.up * (55 * EaseOut(t));
-            text.color = Fade(color, Mathf.Clamp01((1 - t) * 3));
+            row.Rect.localScale = Vector3.one * (pop * size);
+            row.Rect.anchoredPosition = position + Vector2.up * (55 * EaseOut(t));
+            row.Alpha = Mathf.Clamp01((1 - t) * 3);
             yield return null;
         }
-        Destroy(text.gameObject);
+        Destroy(row.gameObject);
     }
 
     // A flash, a cut across the card and flying sparks.

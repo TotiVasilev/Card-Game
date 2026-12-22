@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee040be6b6f49c740a71704263b549cb, type: 3}
+  m_Name: Icons
+  m_EditorClassIdentifier: Assembly-CSharp::Icons
+  attack: {fileID: 21300000, guid: 6e4516f77901afe45961eb47041b9e0e, type: 3}
+  defense: {fileID: 21300000, guid: 9c8cd0f0acbc6b1438db6ebe5b50007b, type: 3}
+  health: {fileID: 21300000, guid: 106df75aecd79da4c83d5260952b2c4e, type: 3}
+  defeated: {fileID: 21300000, guid: 722b85e9359f01a4188514950e348638, type: 3}
+  ward: {fileID: 21300000, guid: bbf92b68383a7a2498dba056bed22647, type: 3}
+  frozen: {fileID: 21300000, guid: 67535488dbca3fc40a98097232e54292, type: 3}
+  extraAttack: {fileID: 21300000, guid: f0f398d9bc3a9f745beb36f73734c23f, type: 3}
+  doubleItems: {fileID: 21300000, guid: c8aea99c21ec3f1429058eb9bd72762b, type: 3}
+  returnItem: {fileID: 21300000, guid: 2a1cc4a63d927f944b9eeb171b57c0c3, type: 3}
+  locked: {fileID: 21300000, guid: dd367fcc56b2f9f4f928b90fae6b2f8a, type: 3}
+  victory: {fileID: 21300000, guid: d8268cbb1f28fb44f99586ca443d989e, type: 3}

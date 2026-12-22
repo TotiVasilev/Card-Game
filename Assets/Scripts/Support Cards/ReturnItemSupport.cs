@@ -10,8 +10,7 @@ public class ReturnItemSupport : SupportData {
     public override List<Card> Choices(MatchState match, PlayerState user, ChampionInPlay target) => target.Equipment.ToList();
     public override string Question => "Which item goes back to its owner's hand?";
     public override void Apply(MatchState match, PlayerState user, ChampionInPlay target, Card choice) => match.ReturnItem(target, choice);
-    public override string Preview => "Disarmed";
-    public override string PreviewOn(ChampionInPlay champion) => "Remove item";
+    public override Sign[] Signs(ChampionInPlay champion) => new[] { new Sign("", Icon.ReturnItem) };
     public override string Requirement => "No champion on the field has an item.";
 
     public override float Value(MatchState match, PlayerState user, ChampionInPlay target, Card choice) {

@@ -31,6 +31,10 @@ public abstract class SupportData : CardData {
     // True for cards that stay in the support row with their champion. The others are discarded after use.
     public virtual bool Stays => false;
 
+    // True for discarded cards whose effect is still felt until the end of the champion's next own turn.
+    public virtual bool Lingers => false;
+    public virtual bool StillAffects(ChampionInPlay champion) => true;
+
     // For cards with a condition that has nothing to do with a target.
     public virtual bool CanUse(MatchState match, PlayerState user) => true;
 
@@ -40,9 +44,11 @@ public abstract class SupportData : CardData {
 
     public abstract void Apply(MatchState match, PlayerState user, ChampionInPlay target, Card choice);
 
-    // A few words shown on the champion.
-    public virtual string Preview => "";
-    public virtual string PreviewOn(ChampionInPlay champion) => Preview;
+    // What it does to a champion, shown while aiming and when it takes effect.
+    public virtual Sign[] Signs(ChampionInPlay champion) => Sign.None;
+
+    // The same in a few words, for cards that stay with a champion or linger on it.
+    public virtual string Summary => "";
 
     // Why the card can't be used at all right now.
     public virtual string Requirement =>

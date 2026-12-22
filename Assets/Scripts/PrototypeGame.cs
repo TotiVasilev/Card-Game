@@ -80,8 +80,8 @@ public class PrototypeGame : MonoBehaviour {
 
     void Start() {
         if (!holdRing) holdRing = HoldRing.Create(cardLayer.parent);
-        playerArena = FieldView.Create(background.transform, true);
-        opponentArena = FieldView.Create(background.transform, false);
+        playerArena = FieldView.Create(background.tableRing, true);
+        opponentArena = FieldView.Create(background.tableRing, false);
         choice = CardChoice.Create(cardLayer.parent, message.font);
         endTurn.onClick.AddListener(() => { if (PlayerCanAct) StartCoroutine(OpponentTurn()); });
         battle.onClick.AddListener(BeginPlayerBattle);
@@ -223,11 +223,11 @@ public class PrototypeGame : MonoBehaviour {
             var position = view.Rect.anchoredPosition;
             view.GetComponent<CardView>().Show(result.Champion);
             effects.Burst(position, color, 14, 220);
-            if (result.Blocked) effects.Words(position, "Blocked", WardColor);
+            if (result.Blocked) effects.Signs(position, Color.white, new Sign("", Icon.Ward));
             else if (result.Kind == EffectKind.Damage) {
                 effects.Number(position, result.Amount);
                 view.Shake();
-            } else effects.Words(position, "+" + result.Amount + (result.Kind == EffectKind.Heal ? "\n<size=30>health</size>" : "\n<size=30>attack</size>"), Good);
+            } else effects.Signs(position, Good, new Sign("+" + result.Amount, result.Kind == EffectKind.Heal ? Icon.Health : Icon.Attack));
         }
         if (results.Exists(r => r.Kind == EffectKind.Damage && !r.Blocked)) background.Shake(.4f);
         if (results.Exists(r => r.Defeated)) {
@@ -238,7 +238,7 @@ public class PrototypeGame : MonoBehaviour {
         Refresh();
     }
 
-    static readonly Color Good = new Color(.55f, 1, .6f), WardColor = new Color(1, .85f, .4f);
+    static readonly Color Good = new Color(.55f, 1, .6f);
 
     // Brings the numbers and status on every champion in play up to date.
     void ShowChampions() {
@@ -323,7 +323,7 @@ public class PrototypeGame : MonoBehaviour {
         if (champion != aimedAt) {
             aimedAt = champion;
             arrow.LabelOffset = new Vector2(0, 48);
-            arrow.SetLabels(champion != null ? ((SupportData)selected.Card.Data).PreviewOn(champion) : "", "");
+            arrow.SetSigns(champion != null ? ((SupportData)selected.Card.Data).Signs(champion) : Sign.None, Sign.None);
         }
         arrow.Show(selected.Rect.anchoredPosition, champion != null ? PositionOf(SlotOf(champion)) : PointerPosition(screenPoint),
             champion == null ? TargetArrow.Aim.Searching : enemy ? TargetArrow.Aim.CanHit : TargetArrow.Aim.CanHelp);
@@ -341,14 +341,11 @@ public class PrototypeGame : MonoBehaviour {
         // The life panel is at the edge of the screen, so its label goes beside it.
         arrow.LabelOffset = target is LifeView ? new Vector2(205, 0) : new Vector2(0, 48);
         opponent.life.SetAimed(target is LifeView && Match.CanAttackPlayer(attacker));
-        if (target is ChampionInPlay enemy) arrow.SetLabels(Preview(enemy, attacker.Attack), Preview(attacker, enemy.Attack));
-        else if (target == null) arrow.SetLabels("", "");
-        else if (!Match.CanAttackPlayer(attacker)) arrow.SetLabels("Protected", "");
-        else arrow.SetLabels("-" + attacker.Attack + (attacker.Attack >= Match.Opponent.Life ? "\nVictory" : ""), "");
+        if (target is ChampionInPlay enemy) arrow.SetSigns(Sign.ForDamage(enemy, attacker.Attack), Sign.ForDamage(attacker, enemy.Attack));
+        else if (target == null) arrow.SetSigns(Sign.None, Sign.None);
+        else if (!Match.CanAttackPlayer(attacker)) arrow.SetSigns(new[] { new Sign("", Icon.Protected) }, Sign.None);
+        else arrow.SetSigns(new[] { new Sign("-" + attacker.Attack, attacker.Attack >= Match.Opponent.Life ? Icon.Victory : Icon.None) }, Sign.None);
     }
-
-    static string Preview(ChampionInPlay champion, int damage) =>
-        damage <= 0 ? "" : champion.Warded ? "Blocked" : "-" + damage + (damage >= champion.Health ? "\nDefeated" : "");
 
     // Shows what the opponent is about to attack.
     IEnumerator ShowOpponentAim(ChampionInPlay attacker, ChampionInPlay target) {
@@ -402,6 +399,7 @@ public class PrototypeGame : MonoBehaviour {
         effects.Hit(point, direction, attacker.Data.auraColor);
         background.Shake(Mathf.Lerp(.35f, 1, result.DamageDealt / 25f));
 
+        view.GetComponent<CardView>().Show(attacker);
         if (target == null) {
             ShowLifeLost(SideOf(Match.Inactive), result.DamageDealt);
             Say(attacker.Form.displayName + " attacks directly for " + result.DamageDealt + ".");
@@ -409,11 +407,10 @@ public class PrototypeGame : MonoBehaviour {
         }
         views[target.Card].Shake();
         views[target.Card].GetComponent<CardView>().Show(target);
-        view.GetComponent<CardView>().Show(attacker);
         var back = view.Rect.anchoredPosition - direction.normalized * 70;
-        if (result.TargetBlocked) effects.Words(point, "Blocked", WardColor);
+        if (result.TargetBlocked) effects.Signs(point, Color.white, new Sign("", Icon.Ward));
         else effects.Number(point, result.DamageDealt);
-        if (result.AttackerBlocked) effects.Words(back, "Blocked", WardColor);
+        if (result.AttackerBlocked) effects.Signs(back, Color.white, new Sign("", Icon.Ward));
         else if (result.DamageTaken > 0) effects.Number(back, result.DamageTaken);
         if (result.TargetDefeated) HoldDefeated(target);
         if (result.AttackerDefeated) HoldDefeated(attacker);
@@ -439,6 +436,7 @@ public class PrototypeGame : MonoBehaviour {
     void Defeat(ChampionInPlay champion) {
         var view = views[champion.Card];
         effects.Burst(view.Rect.anchoredPosition, champion.Data.auraColor, 30, 380);
+        effects.Defeated(view.Rect.anchoredPosition);
         view.Aura = Color.clear;
         view.Held = false;
         // It returns to its base form in the discard pile.
@@ -555,7 +553,7 @@ public class PrototypeGame : MonoBehaviour {
             effects.Beam(source, position, support.light);
             yield return new WaitForSeconds(BattleEffects.BeamTime);
             effects.Burst(position, support.light, 22, 260);
-            effects.Words(position, support.Preview, support.light);
+            effects.Signs(position, support.light, support.Signs(target));
         } else if (target == null) effects.Burst(source, support.light, 26, 320);
 
         // Cards that came back to a hand: items need a new card on screen, champions already have one.
@@ -869,6 +867,7 @@ public class PrototypeGame : MonoBehaviour {
             view.CanDrag = human && PlayerCanAct && Match.CanAttackWith(state.Field[i]);
             view.DragAims = true;
             view.SetGlow(FieldGlow(state.Field[i], view));
+            view.GetComponent<CardView>().ExplainBuffs = view == hovered && !selected;
             // During an attack everyone keeps their place, so gaps only close once the fallen have left.
             if (striking || holdPlaces) continue;
             view.MoveTo(PositionOf(side.slots[i]), HoverScaleOf(view, human), view == hovered ? 0 : facing);

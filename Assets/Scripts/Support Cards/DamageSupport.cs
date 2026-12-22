@@ -8,9 +8,7 @@ public class DamageSupport : SupportData {
 
     public override SupportTarget Target => SupportTarget.EnemyChampion;
     public override void Apply(MatchState match, PlayerState user, ChampionInPlay target, Card choice) => match.DealDamage(target, damage);
-    public override string Preview => "-" + damage;
-    public override string PreviewOn(ChampionInPlay champion) =>
-        champion.Warded ? "Blocked" : "-" + damage + (damage >= champion.Health ? "\nDefeated" : "");
+    public override Sign[] Signs(ChampionInPlay champion) => Sign.ForDamage(champion, damage);
 
     public override float Value(MatchState match, PlayerState user, ChampionInPlay target, Card choice) =>
         target.Warded ? 0 : target.Attack + (damage >= target.Health ? 100 : 0);
