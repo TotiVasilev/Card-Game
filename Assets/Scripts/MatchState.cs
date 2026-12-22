@@ -43,6 +43,12 @@ public class ChampionInPlay {
                 if (support.StillAffects(this)) yield return new Buff(support.displayName, support.Signs(this)[0], support.Summary);
             if (FieldAttack > 0)
                 yield return new Buff(Card.Owner.FieldCard.Data.displayName, new Sign("+" + FieldAttack, Icon.Attack), "+" + FieldAttack + " attack");
+            foreach (var ally in Allies) {
+                int bonus = ally.Ability.AttackBonus(ally, this);
+                if (bonus > 0) yield return new Buff(ally.Ability.displayName, new Sign("+" + bonus, Icon.Attack), "+" + bonus + " attack from " + ally.Form.displayName);
+            }
+            var own = Ability && Card.Owner != null && Card.Owner.Field.Contains(this) ? Ability.Status(this) : default;
+            if (own.Sign.Icon != Icon.None) yield return own;
         }
     }
 
@@ -67,6 +73,17 @@ public class ChampionInPlay {
         !Signature ? Data.baseForm : Universals.Count == 0 ? Data.signatureForm : Data.finalForm;
     public bool IsFinalForm => Signature && Universals.Count > 0;
 
+    public ChampionAbility Ability => Data.ability;
+    // 0, 1 or 2 for the base, signature and final form.
+    public int Level => IsFinalForm ? 2 : Signature ? 1 : 0;
+    // How often it has taken a hit for another champion this turn, and the attack it has gained from the fallen.
+    public int GuardsThisTurn { get; internal set; }
+    public int Harvested { get; internal set; }
+
+    // The other champions with an ability on the same side of the board.
+    IEnumerable<ChampionInPlay> Allies =>
+        Card.Owner != null && Card.Owner.Field.Contains(this) ? Card.Owner.Field.Where(c => c != this && c.Ability) : Enumerable.Empty<ChampionInPlay>();
+
     IEnumerable<EquipmentData> Items => Equipment.Select(c => (EquipmentData)c.Data);
     int ItemFactor => ItemsDoubled ? 2 : 1;
 
@@ -78,7 +95,7 @@ public class ChampionInPlay {
         }
     }
 
-    public int Attack => Form.attack + Items.Sum(i => i.attackBonus) * ItemFactor + bonusAttack + TurnAttack + FieldAttack;
+    public int Attack => Form.attack + Items.Sum(i => i.attackBonus) * ItemFactor + bonusAttack + TurnAttack + FieldAttack + Allies.Sum(a => a.Ability.AttackBonus(a, this));
     public int Defense => Form.defense + Items.Sum(i => i.defenseBonus) * ItemFactor + bonusDefense;
     public int Health => Defense - Damage;
 
@@ -112,14 +129,24 @@ public class FieldInPlay {
     public FieldInPlay(Card card) { Card = card; Data = (FieldData)card.Data; }
 }
 
-public enum EffectKind { Damage, Heal, Attack }
+public enum EffectKind { Damage, Heal, Attack, Save }
 
-// One thing a support or field card did to a champion, so it can be shown on screen.
+// One thing a card or an ability did to a champion, so it can be shown on screen.
 public class EffectResult {
     public ChampionInPlay Champion;
     public EffectKind Kind;
     public int Amount;
     public bool Blocked, Defeated;
+}
+
+// One time a champion's ability did something.
+public class AbilityUse {
+    public ChampionInPlay Source;
+    public readonly List<EffectResult> Results = new List<EffectResult>();
+    public readonly List<Card> Drawn = new List<Card>();
+    public PlayerState LifeLostBy;
+    public int LifeLost;
+    public bool IsEmpty => Results.Count == 0 && Drawn.Count == 0 && LifeLost == 0;
 }
 
 public class PlayerState {
@@ -134,6 +161,10 @@ public class PlayerState {
     // How many times this player has had to draw from an empty deck.
     internal int EmptyDraws;
 
+    // Support cards used this turn, and whether the one rescue per match has happened.
+    internal int SupportsPlayed;
+    public bool SaveUsed { get; internal set; }
+
     internal Card Draw() {
         if (Deck.Count == 0) return null;
         var card = Deck[Deck.Count - 1];
@@ -143,7 +174,8 @@ public class PlayerState {
     }
 }
 
-// What happened in one attack. Target is null when the attack hit the player directly.
+// What happened in one attack. Target is the champion that was hit, which can be one that stepped in front of the
+// chosen one. It is null when the attack hit the player directly.
 public class AttackResult {
     public ChampionInPlay Attacker, Target;
     public int DamageDealt, DamageTaken;
@@ -170,13 +202,17 @@ public class MatchState {
 
     public readonly Random Random;
 
-    // What the last support or field card did.
+    // What the last support or field card did, and the abilities that answered the last thing that happened, in order.
     public readonly List<EffectResult> Effects = new List<EffectResult>();
+    public readonly List<AbilityUse> AbilityUses = new List<AbilityUse>();
+    // Where results are written at the moment: Effects or the results of an ability.
+    List<EffectResult> reports;
 
     public PlayerState Winner => Human.Life <= 0 ? Opponent : Opponent.Life <= 0 ? Human : null;
 
     public MatchState(IReadOnlyList<CardData> humanDeck, IReadOnlyList<CardData> opponentDeck, Random random) {
         Random = random;
+        reports = Effects;
         Setup(Human, humanDeck, random);
         Setup(Opponent, opponentDeck, random);
         First = random.Next(2) == 0 ? Human : Opponent;
@@ -196,6 +232,7 @@ public class MatchState {
     // Starts the next player's turn and returns the card drawn, or null if the deck is empty.
     // Each draw from an empty deck costs one more life than the last, so a match always ends.
     public Card BeginNextTurn() {
+        ClearResults();
         if (Active != null)
             foreach (var champion in Active.Field) {
                 champion.TurnAttack = 0;
@@ -206,6 +243,8 @@ public class MatchState {
         if (Active == First) Round++;
         Phase = Phase.Main;
         Actions = ActionsPerTurn;
+        Active.SupportsPlayed = 0;
+        foreach (var champion in Human.Field.Concat(Opponent.Field)) champion.GuardsThisTurn = 0;
         foreach (var champion in Active.Field) champion.AttacksLeft = champion.Frozen ? 0 : 1;
 
         var card = Active.Draw();
@@ -218,20 +257,55 @@ public class MatchState {
     public List<FieldInPlay> FieldsInPlay => new[] { Active.FieldCard, Inactive.FieldCard }.Where(f => f != null).ToList();
 
     public void TriggerField(FieldInPlay field) {
-        Effects.Clear();
+        ClearResults();
         field.Data.OnTurnStart(this, field);
     }
 
-    // ---------- What card effects can do ----------
+    // Call this once at the start of every turn, after the field cards.
+    public void TriggerTurnAbilities() {
+        ClearResults();
+        foreach (var champion in Active.Field.ToList()) Use(champion, (ability, use) => ability.OnTurnStart(this, champion, use));
+    }
+
+    void ClearResults() {
+        Effects.Clear();
+        AbilityUses.Clear();
+    }
+
+    // Lets an ability act and remembers what it did. Other abilities can answer in the middle of it.
+    void Use(ChampionInPlay champion, Action<ChampionAbility, AbilityUse> act) {
+        if (!champion.Ability) return;
+        var use = new AbilityUse { Source = champion };
+        AbilityUses.Add(use);
+        var outer = reports;
+        reports = use.Results;
+        act(champion.Ability, use);
+        reports = outer;
+        if (use.IsEmpty) AbilityUses.Remove(use);
+    }
+
+    public PlayerState EnemyOf(PlayerState player) => player == Human ? Opponent : Human;
+
+    // ---------- What card effects and abilities can do ----------
 
     public void Report(ChampionInPlay champion, EffectKind kind, int amount) =>
-        Effects.Add(new EffectResult { Champion = champion, Kind = kind, Amount = amount });
+        reports.Add(new EffectResult { Champion = champion, Kind = kind, Amount = amount });
 
     public void DealDamage(ChampionInPlay champion, int amount) {
         bool blocked = !TakeDamage(champion, amount);
         Report(champion, EffectKind.Damage, blocked ? 0 : amount);
-        Effects[Effects.Count - 1].Blocked = blocked;
-        Effects[Effects.Count - 1].Defeated = RemoveIfDefeated(champion);
+        var result = reports[reports.Count - 1];
+        result.Blocked = blocked;
+        if (!IsDefeated(champion)) return;
+        result.Defeated = true;
+        Remove(champion);
+        AnnounceDefeat(champion, null);
+    }
+
+    public void DamagePlayer(PlayerState player, int amount, AbilityUse use) {
+        use.LifeLostBy = player;
+        use.LifeLost = Math.Min(amount, player.Life);
+        LoseLife(player, amount);
     }
 
     public void Heal(ChampionInPlay champion, int amount) {
@@ -272,8 +346,8 @@ public class MatchState {
 
     // ---------- Main phase ----------
 
-    bool CanAct(Card card) =>
-        Winner == null && Phase == Phase.Main && Actions > 0 && card.Owner == Active && Active.Hand.Contains(card);
+    bool CanAct(Card card, int cost = 1) =>
+        Winner == null && Phase == Phase.Main && Actions >= cost && card.Owner == Active && Active.Hand.Contains(card);
 
     public bool CanDeploy(Card card) => CanAct(card) && card.Data is ChampionData && Active.Field.Count < FieldSize;
 
@@ -289,11 +363,15 @@ public class MatchState {
         return side.Where(support.CanTarget);
     }
 
+    // Actions it takes to use a support or field card.
+    public int CostOf(SupportData support) =>
+        !support.IsField && Active.SupportsPlayed == 0 && Active.Field.Exists(c => c.Ability && c.Ability.FreeFirstSupport(c)) ? 0 : 1;
+
     public bool HasFreePlace(SupportData support) => support.IsField || Active.Support.Count < SupportSize;
 
     // True when the card can be used in at least one way.
     public bool CanPlaceSupport(Card card) =>
-        CanAct(card) && card.Data is SupportData support && HasFreePlace(support) && support.CanUse(this, Active)
+        card.Data is SupportData support && CanAct(card, CostOf(support)) && HasFreePlace(support) && support.CanUse(this, Active)
         && (support.Target == SupportTarget.None || TargetsOf(support).Any());
 
     // The target is null for cards without one.
@@ -309,13 +387,18 @@ public class MatchState {
         Spend(card);
         var champion = new ChampionInPlay(card);
         Active.Field.Add(champion);
+        ClearResults();
+        Use(champion, (ability, use) => ability.OnGrown(this, champion, -1, use));
         return champion;
     }
 
     public bool Equip(Card card, ChampionInPlay target) {
         if (!CanEquip(card, target)) return false;
         Spend(card);
+        int before = target.Level;
         target.Equip(card);
+        ClearResults();
+        if (target.Level > before) Use(target, (ability, use) => ability.OnGrown(this, target, before, use));
         return true;
     }
 
@@ -327,8 +410,8 @@ public class MatchState {
         if (choice == null && choices.Count == 1) choice = choices[0];
         if (choices.Count > 0 && !choices.Contains(choice)) return false;
 
-        Spend(card);
-        Effects.Clear();
+        Spend(card, CostOf(support));
+        ClearResults();
         if (support.IsField) {
             // A player has one field card at a time.
             if (Active.FieldCard != null) Active.Discard.Add(Active.FieldCard.Card);
@@ -343,6 +426,8 @@ public class MatchState {
         support.Apply(this, Active, target, choice);
         if (support.Lingers) target.Temporary.Add(support);
         if (!support.Stays) Active.Discard.Add(card);
+        bool first = Active.SupportsPlayed++ == 0;
+        foreach (var champion in Active.Field.ToList()) Use(champion, (ability, use) => ability.OnSupportPlayed(this, champion, first, use));
         return true;
     }
 
@@ -353,7 +438,10 @@ public class MatchState {
         return true;
     }
 
-    void Spend(Card card) { Active.Hand.Remove(card); Actions--; }
+    void Spend(Card card, int cost = 1) {
+        Active.Hand.Remove(card);
+        Actions -= cost;
+    }
 
     // ---------- Battle phase ----------
 
@@ -374,38 +462,74 @@ public class MatchState {
     // Champions protect their player: a direct attack needs an empty enemy board.
     public bool CanAttackPlayer(ChampionInPlay attacker) => CanAttackWith(attacker) && Inactive.Field.Count == 0;
 
+    // The champion that will take the hit, and how hard. That is the target, or a champion that steps in front of it.
+    public ChampionInPlay DefenderOf(ChampionInPlay attacker, ChampionInPlay target, out int damage) {
+        damage = attacker.Attack;
+        // A ward stops the hit anyway.
+        if (target.Warded) return target;
+        var guard = target.Card.Owner.Field.Find(c => c != target && c.Ability && c.Ability.CanGuard(c));
+        if (guard == null) return target;
+        damage = Math.Max(0, damage - guard.Ability.GuardArmor(guard));
+        return guard;
+    }
+
     // Both champions hit each other. Only defense goes down; attack stays the same.
     public AttackResult Attack(ChampionInPlay attacker, ChampionInPlay target) {
         if (!CanAttack(attacker, target)) return null;
+        ClearResults();
         attacker.AttacksLeft--;
-        int dealt = attacker.Attack, taken = target.Attack;
+        var defender = DefenderOf(attacker, target, out int dealt);
+        if (defender != target) defender.GuardsThisTurn++;
+        target = defender;
+        int taken = target.Attack;
         var result = new AttackResult { Attacker = attacker, Target = target };
         result.TargetBlocked = !TakeDamage(target, dealt);
         result.AttackerBlocked = !TakeDamage(attacker, taken);
         result.DamageDealt = result.TargetBlocked ? 0 : dealt;
         result.DamageTaken = result.AttackerBlocked ? 0 : taken;
-        result.TargetDefeated = RemoveIfDefeated(target);
-        result.AttackerDefeated = RemoveIfDefeated(attacker);
+        result.TargetDefeated = IsDefeated(target);
+        result.AttackerDefeated = IsDefeated(attacker);
+        // Both leave before anyone answers, so champions that fall together don't profit from each other.
+        if (result.TargetDefeated) Remove(target);
+        if (result.AttackerDefeated) Remove(attacker);
+        if (result.TargetDefeated) AnnounceDefeat(target, attacker);
+        if (result.AttackerDefeated) AnnounceDefeat(attacker, target);
         return result;
     }
 
     public AttackResult AttackPlayer(ChampionInPlay attacker) {
         if (!CanAttackPlayer(attacker)) return null;
+        ClearResults();
         attacker.AttacksLeft--;
         LoseLife(Inactive, attacker.Attack);
         return new AttackResult { Attacker = attacker, DamageDealt = attacker.Attack };
     }
 
     // A defeated champion goes to its owner's discard pile together with its equipment and support cards.
-    static bool RemoveIfDefeated(ChampionInPlay champion) {
-        if (champion.Health > 0) return false;
+    static void Remove(ChampionInPlay champion) {
         var owner = champion.Card.Owner;
         owner.Field.Remove(champion);
         owner.Discard.AddRange(champion.Equipment);
         owner.Support.RemoveAll(champion.Supports.Contains);
         owner.Discard.AddRange(champion.Supports);
         owner.Discard.Add(champion.Card);
-        return true;
+    }
+
+    // Another champion can prevent it at the last moment.
+    bool IsDefeated(ChampionInPlay champion) {
+        if (champion.Health > 0) return false;
+        var owner = champion.Card.Owner;
+        var savior = owner.Field.Find(c => c != champion && c.Health > 0 && c.Ability && c.Ability.CanSave(c));
+        if (savior == null) return true;
+        owner.SaveUsed = true;
+        champion.Damage = champion.Defense - 1;
+        Use(savior, (ability, use) => Report(champion, EffectKind.Save, 1));
+        return false;
+    }
+
+    void AnnounceDefeat(ChampionInPlay fallen, ChampionInPlay killer) {
+        foreach (var champion in Active.Field.Concat(Inactive.Field).ToList())
+            Use(champion, (ability, use) => ability.OnDefeated(this, champion, fallen, killer, use));
     }
 
     static void LoseLife(PlayerState player, int amount) => player.Life = Math.Max(0, player.Life - amount);

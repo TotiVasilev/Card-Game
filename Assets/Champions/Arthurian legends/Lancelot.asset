@@ -20,18 +20,19 @@ MonoBehaviour:
     artwork: {fileID: 9122865118674271085, guid: 961d1b56558f39d4caf01b20fdd78fe9, type: 3}
     attack: 3
     defense: 6
-    effect: 
+    effect: Once per enemy turn, takes a hit for another of your champions.
   signatureForm:
     displayName: Lancelot
     artwork: {fileID: -1043248910938562411, guid: 88d77888a235047429b5809b8ae0cf40, type: 3}
     attack: 8
     defense: 16
-    effect: 
+    effect: Once per enemy turn, takes a hit for another of your champions, with 3 less damage.
   finalForm:
     displayName: Lancelot
     artwork: {fileID: -7247204612420863403, guid: 614c403ff50835d43996beccd0a5b9e2, type: 3}
     attack: 13
     defense: 30
-    effect: 
+    effect: Takes every hit for your other champions, with 3 less damage.
+  ability: {fileID: 11400000, guid: 2bdd645e89df13b4c868d3e0f4160494, type: 2}
   finalFormMaterial: {fileID: 2100000, guid: 95b85fa0194a60b478d15ddaa8787e0a, type: 2}
   auraColor: {r: 0.25, g: 1, b: 0.8, a: 1}

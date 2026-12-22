@@ -20,18 +20,19 @@ MonoBehaviour:
     artwork: {fileID: 7184979195099474546, guid: ba4ab882924bb7944a9c321777cab91e, type: 3}
     attack: 3
     defense: 4
-    effect: 
+    effect: Your first support card each turn also draws a card.
   signatureForm:
     displayName: Merlin
     artwork: {fileID: -9000273970460535197, guid: 09f29ed6617ef6040941e98bc0074880, type: 3}
     attack: 8
     defense: 8
-    effect: 
+    effect: Your first support card each turn is free and draws a card.
   finalForm:
     displayName: Merlin
     artwork: {fileID: 933017565746149656, guid: 2a330d92f1015b8439f4093f0eee6c1e, type: 3}
     attack: 18
     defense: 20
-    effect: 
+    effect: 'First support each turn: free, draws a card. Every support: 3 damage to a random enemy.'
+  ability: {fileID: 11400000, guid: 6c4e343ff58325d4b8a228ace75d6f67, type: 2}
   finalFormMaterial: {fileID: 2100000, guid: a53b138a4af71d1498da75c7efaf2476, type: 2}
   auraColor: {r: 0.8, g: 0.35, b: 1, a: 1}

@@ -14,6 +14,9 @@ public class ChampionData : CardData {
     public Sprite factionEmblem;
     public Form baseForm = new Form(), signatureForm = new Form(), finalForm = new Form();
 
+    [Tooltip("What it does while it is on the board. The effect texts above describe it.")]
+    public ChampionAbility ability;
+
     [Header("Effects")]
     [Tooltip("Animates the final form's artwork. Leave empty for no effect.")]
     public Material finalFormMaterial;

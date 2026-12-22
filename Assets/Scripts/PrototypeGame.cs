@@ -57,7 +57,8 @@ public class PrototypeGame : MonoBehaviour {
     public MatchState Match { get; private set; }
 
     readonly Dictionary<Card, CardMotion> views = new Dictionary<Card, CardMotion>();
-    CardMotion selected, hovered, striking;
+    // Guarding: a champion that has stepped in front of another one to take a hit.
+    CardMotion selected, hovered, striking, guarding;
     // A support card lying on the table while the player chooses its champion. It is only played once that is done.
     CardMotion placed;
     // A support or field card that is taking effect right now, shown large so both players see it.
@@ -103,7 +104,7 @@ public class PrototypeGame : MonoBehaviour {
         views.Clear();
         effects.Clear();
         endScreen.SetActive(false);
-        selected = hovered = striking = null;
+        selected = hovered = striking = guarding = null;
         inspected = null;
         holding = null;
         opponentAims = resolving = holdPlaces = false;
@@ -197,8 +198,8 @@ public class PrototypeGame : MonoBehaviour {
             Match.TriggerField(field);
             if (Match.Effects.Count == 0) continue;
             var results = Match.Effects.ToList();
-            holdPlaces = true;
-            foreach (var result in results) if (result.Defeated) HoldDefeated(result.Champion);
+            var abilities = Match.AbilityUses.ToList();
+            HoldFallen(results, abilities);
 
             var view = views[field.Card];
             shown = view;
@@ -209,14 +210,66 @@ public class PrototypeGame : MonoBehaviour {
             yield return new WaitForSeconds(.75f);
             yield return ShowEffects(results, view.Rect.anchoredPosition, field.Data.light);
             shown = null;
+            yield return ShowAbilities(abilities);
+            holdPlaces = false;
             Refresh();
             yield return new WaitForSeconds(.6f);
         }
+        Match.TriggerTurnAbilities();
+        yield return ShowAbilities(Match.AbilityUses.ToList());
+    }
+
+    // Everyone keeps their place until all effects have been shown. Set holdPlaces back to false after that.
+    void HoldFallen(List<EffectResult> results, List<AbilityUse> abilities) {
+        holdPlaces = true;
+        foreach (var result in results.Concat(abilities.SelectMany(a => a.Results)))
+            if (result.Defeated) HoldDefeated(result.Champion);
+    }
+
+    // Names each ability in the middle of the table and shows what it did.
+    IEnumerator ShowAbilities(List<AbilityUse> abilities) {
+        foreach (var use in abilities) {
+            var view = views[use.Source.Card];
+            var position = view.Rect.anchoredPosition;
+            var color = use.Source.Data.auraColor;
+            string ability = use.Source.Ability.displayName;
+            effects.Banner(ability.ToUpper(), color);
+            effects.Burst(position, color, 20, 260);
+            Say(use.Source.Form.displayName + (use.Source.Card.Owner == Match.Human ? " (yours): " : " (opponent's): ") + ability + ".");
+            yield return new WaitForSeconds(.45f);
+            if (use.Drawn.Count > 0) {
+                foreach (var card in use.Drawn) CreateView(card);
+                effects.Signs(position, Good, new Sign("+" + use.Drawn.Count, Icon.Draw));
+                Refresh();
+            }
+            if (use.Results.Count > 0) yield return ShowEffects(use.Results, position, color);
+            if (use.LifeLost > 0) {
+                var side = SideOf(use.LifeLostBy);
+                effects.Beam(position, PositionOf(side.life.Rect), color);
+                yield return new WaitForSeconds(BattleEffects.BeamTime);
+                ShowLifeLost(side, use.LifeLost);
+            }
+            yield return new WaitForSeconds(.5f);
+        }
+        ShowChampions();
+        Refresh();
+    }
+
+    // After a champion was played or has evolved.
+    IEnumerator AnswerWithAbilities(List<AbilityUse> abilities, float delay) {
+        resolving = true;
+        yield return new WaitForSeconds(delay);
+        yield return ShowAbilities(abilities);
+        resolving = false;
+        Refresh();
     }
 
     // Beams from the source to every champion that changed, then the numbers, then the defeated leave.
     IEnumerator ShowEffects(List<EffectResult> results, Vector2 source, Color color) {
-        foreach (var result in results) effects.Beam(source, views[result.Champion.Card].Rect.anchoredPosition, color);
+        foreach (var result in results) {
+            var end = views[result.Champion.Card].Rect.anchoredPosition;
+            if ((end - source).sqrMagnitude > 100) effects.Beam(source, end, color);
+        }
         yield return new WaitForSeconds(BattleEffects.BeamTime);
         foreach (var result in results) {
             var view = views[result.Champion.Card];
@@ -227,15 +280,14 @@ public class PrototypeGame : MonoBehaviour {
             else if (result.Kind == EffectKind.Damage) {
                 effects.Number(position, result.Amount);
                 view.Shake();
-            } else effects.Signs(position, Good, new Sign("+" + result.Amount, result.Kind == EffectKind.Heal ? Icon.Health : Icon.Attack));
+            } else if (result.Kind == EffectKind.Save) effects.Signs(position, Good, new Sign("", Icon.Health));
+            else effects.Signs(position, Good, new Sign("+" + result.Amount, result.Kind == EffectKind.Heal ? Icon.Health : Icon.Attack));
         }
         if (results.Exists(r => r.Kind == EffectKind.Damage && !r.Blocked)) background.Shake(.4f);
         if (results.Exists(r => r.Defeated)) {
             yield return new WaitForSeconds(.45f);
-            foreach (var result in results) if (result.Defeated) Defeat(result.Champion);
+            yield return Defeat(results.Where(r => r.Defeated).Select(r => r.Champion));
         }
-        holdPlaces = false;
-        Refresh();
     }
 
     static readonly Color Good = new Color(.55f, 1, .6f);
@@ -341,7 +393,10 @@ public class PrototypeGame : MonoBehaviour {
         // The life panel is at the edge of the screen, so its label goes beside it.
         arrow.LabelOffset = target is LifeView ? new Vector2(205, 0) : new Vector2(0, 48);
         opponent.life.SetAimed(target is LifeView && Match.CanAttackPlayer(attacker));
-        if (target is ChampionInPlay enemy) arrow.SetSigns(Sign.ForDamage(enemy, attacker.Attack), Sign.ForDamage(attacker, enemy.Attack));
+        if (target is ChampionInPlay enemy) {
+            var defender = Match.DefenderOf(attacker, enemy, out int damage);
+            arrow.SetSigns(defender != enemy ? new[] { new Sign("", Icon.Guard) } : Sign.ForDamage(enemy, damage), Sign.ForDamage(attacker, defender.Attack));
+        }
         else if (target == null) arrow.SetSigns(Sign.None, Sign.None);
         else if (!Match.CanAttackPlayer(attacker)) arrow.SetSigns(new[] { new Sign("", Icon.Protected) }, Sign.None);
         else arrow.SetSigns(new[] { new Sign("-" + attacker.Attack, attacker.Attack >= Match.Opponent.Life ? Icon.Victory : Icon.None) }, Sign.None);
@@ -378,17 +433,45 @@ public class PrototypeGame : MonoBehaviour {
         striking = view;
         Refresh();
         var defender = SideOf(Match.Inactive);
-        var end = target != null ? PositionOf((RectTransform)views[target.Card].transform) : PositionOf(defender.life.Rect);
+        if (target != null) {
+            var hit = Match.DefenderOf(attacker, target, out _);
+            if (hit != target) yield return StepIn(hit, target);
+        }
+        var end = guarding ? guarding.Rect.anchoredPosition : target != null ? views[target.Card].Rect.anchoredPosition : PositionOf(defender.life.Rect);
         AttackResult result = null;
-        yield return view.Strike(end, () => result = Impact(attacker, target, end));
+        List<AbilityUse> abilities = null;
+        yield return view.Strike(end, () => {
+            result = Impact(attacker, target, end);
+            abilities = Match.AbilityUses.ToList();
+        });
 
         // Let the hit sink in before defeated champions leave the board.
-        if (result.TargetDefeated || result.AttackerDefeated) yield return new WaitForSeconds(.4f);
-        if (result.TargetDefeated) Defeat(target);
-        if (result.AttackerDefeated) Defeat(attacker);
-        striking = null;
+        var fallen = new List<ChampionInPlay>();
+        if (result.TargetDefeated) fallen.Add(result.Target);
+        if (result.AttackerDefeated) fallen.Add(attacker);
+        if (fallen.Count > 0) {
+            yield return new WaitForSeconds(.3f);
+            yield return Defeat(fallen);
+        } else if (guarding) yield return new WaitForSeconds(.5f); // The guard stays with its damage until that has been seen.
+        yield return ShowAbilities(abilities);
+        striking = guarding = null;
+        ShowChampions();
         Refresh();
         CheckForEnd();
+    }
+
+    // The guard moves in front of the champion that was chosen.
+    IEnumerator StepIn(ChampionInPlay guard, ChampionInPlay target) {
+        var color = guard.Data.auraColor;
+        guarding = views[guard.Card];
+        Refresh();
+        guarding.SetGlow(color);
+        var towardMiddle = new Vector2(0, guard.Card.Owner == Match.Human ? 26 : -26);
+        guarding.MoveTo(views[target.Card].Rect.anchoredPosition + towardMiddle, boardScale * 1.08f, FacingOf(guard.Card.Owner));
+        effects.Banner(guard.Ability.displayName.ToUpper(), color);
+        Say(guard.Form.displayName + " protects " + target.Form.displayName + ".");
+        yield return new WaitForSeconds(.6f);
+        effects.Burst(guarding.Rect.anchoredPosition, color, 20, 260);
     }
 
     // The moment of contact: the rules are applied and both sides show their damage.
@@ -405,11 +488,12 @@ public class PrototypeGame : MonoBehaviour {
             Say(attacker.Form.displayName + " attacks directly for " + result.DamageDealt + ".");
             return result;
         }
+        target = result.Target;
         views[target.Card].Shake();
         views[target.Card].GetComponent<CardView>().Show(target);
         var back = view.Rect.anchoredPosition - direction.normalized * 70;
         if (result.TargetBlocked) effects.Signs(point, Color.white, new Sign("", Icon.Ward));
-        else effects.Number(point, result.DamageDealt);
+        else if (result.DamageDealt > 0) effects.Number(point, result.DamageDealt);
         if (result.AttackerBlocked) effects.Signs(back, Color.white, new Sign("", Icon.Ward));
         else if (result.DamageTaken > 0) effects.Number(back, result.DamageTaken);
         if (result.TargetDefeated) HoldDefeated(target);
@@ -431,17 +515,33 @@ public class PrototypeGame : MonoBehaviour {
             views[card].Held = true;
         }
         foreach (var card in champion.Supports) views[card].Held = true;
+        // The new cards wait underneath.
+        view.transform.SetAsLastSibling();
     }
 
-    void Defeat(ChampionInPlay champion) {
+    // The fallen crumble to ash at the same time. Finishes when they are gone.
+    IEnumerator Defeat(IEnumerable<ChampionInPlay> fallen) {
+        var running = fallen.Select(c => StartCoroutine(Crumble(c))).ToList();
+        foreach (var one in running) yield return one;
+    }
+
+    IEnumerator Crumble(ChampionInPlay champion) {
+        const float Seconds = 1.1f;
         var view = views[champion.Card];
-        effects.Burst(view.Rect.anchoredPosition, champion.Data.auraColor, 30, 380);
-        effects.Defeated(view.Rect.anchoredPosition);
+        var dissolve = CardDissolve.On(view, champion.Data.auraColor);
         view.Aura = Color.clear;
-        view.Held = false;
-        // It returns to its base form in the discard pile.
-        view.GetComponent<CardView>().Show(new ChampionInPlay(champion.Card));
+        // Its items and support cards slide away from under it.
         foreach (var card in champion.Equipment.Concat(champion.Supports)) views[card].Held = false;
+        Refresh();
+        effects.Ashes(view.Rect.anchoredPosition, view.Rect.rect.size * boardScale, champion.Data.auraColor, Seconds);
+        yield return dissolve.Run(0, 1, Seconds);
+
+        // It appears again on the discard pile, in its base form.
+        view.GetComponent<CardView>().Show(new ChampionInPlay(champion.Card));
+        view.Held = false;
+        Refresh();
+        view.Arrive();
+        StartCoroutine(dissolve.Run(1, 0, .5f));
     }
 
     void ShowLifeLost(Side side, int amount) {
@@ -474,6 +574,10 @@ public class PrototypeGame : MonoBehaviour {
         view.SetFaceUp(true);
         Say((card.Owner == Match.Human ? "You play " : "The opponent plays ") + card.Data.CardName + ".");
         background.PulseAt(SideOf(card.Owner).slots[card.Owner.Field.IndexOf(champion)], new Color(1, .75f, .35f, .5f));
+        var abilities = Match.AbilityUses.ToList();
+        // With an ability to show, the numbers change when its light arrives.
+        if (abilities.Count > 0) StartCoroutine(AnswerWithAbilities(abilities, .5f));
+        else ShowChampions();
         return true;
     }
 
@@ -488,19 +592,26 @@ public class PrototypeGame : MonoBehaviour {
         item.SetGlow(Selected);
         item.CanDrag = false;
         item.GetComponent<Image>().raycastTarget = false;
-        StartCoroutine(FinishEquip(item, champion, target, !wasFinalForm && target.IsFinalForm));
+        var abilities = Match.AbilityUses.ToList();
+        if (abilities.Count > 0) resolving = true;
+        StartCoroutine(FinishEquip(item, champion, target, !wasFinalForm && target.IsFinalForm, abilities));
         Say(card.Data.CardName + " equipped to " + target.Data.CardName + ".");
         return true;
     }
 
-    IEnumerator FinishEquip(CardMotion item, CardMotion champion, ChampionInPlay target, bool reachedFinalForm) {
+    IEnumerator FinishEquip(CardMotion item, CardMotion champion, ChampionInPlay target, bool reachedFinalForm, List<AbilityUse> abilities) {
         item.transform.SetAsLastSibling();
         item.MoveTo(champion.Rect.anchoredPosition, .3f, FacingOf(target.Card.Owner));
         yield return new WaitForSeconds(.35f);
         Destroy(item.gameObject);
         champion.GetComponent<CardView>().Show(target);
         background.PulseAt(champion.transform, new Color(.35f, .9f, 1, .5f));
-        if (!reachedFinalForm) yield break;
+        if (reachedFinalForm) ShowFinalForm(champion, target);
+        // The two announcements follow each other.
+        if (abilities.Count > 0) yield return AnswerWithAbilities(abilities, reachedFinalForm ? 1.1f : .2f);
+    }
+
+    void ShowFinalForm(CardMotion champion, ChampionInPlay target) {
         var color = target.Data.auraColor;
         champion.Aura = color;
         effects.Burst(champion.Rect.anchoredPosition, color, 40, 460);
@@ -535,8 +646,8 @@ public class PrototypeGame : MonoBehaviour {
 
         Match.PlaySupport(card, target, picked);
         var results = Match.Effects.ToList();
-        holdPlaces = true;
-        foreach (var result in results) if (result.Defeated) HoldDefeated(result.Champion);
+        var abilities = Match.AbilityUses.ToList();
+        HoldFallen(results, abilities);
         var source = view.Rect.anchoredPosition;
 
         if (support is FieldData field) {
@@ -559,6 +670,7 @@ public class PrototypeGame : MonoBehaviour {
         // Cards that came back to a hand: items need a new card on screen, champions already have one.
         foreach (var owner in new[] { Match.Human, Match.Opponent })
             foreach (var held in owner.Hand) {
+                if (abilities.Exists(a => a.Drawn.Contains(held))) continue; // These appear with the ability.
                 if (!views.ContainsKey(held)) {
                     CreateView(held);
                     if (held == picked) views[held].Place(views[target.Card].Rect.anchoredPosition, boardScale, true, FacingOf(owner));
@@ -569,7 +681,8 @@ public class PrototypeGame : MonoBehaviour {
         yield return ShowEffects(results, source, support.light);
         yield return new WaitForSeconds(.35f);
         shown = null;
-        resolving = false;
+        yield return ShowAbilities(abilities);
+        holdPlaces = resolving = false;
         Refresh();
     }
 
@@ -583,7 +696,7 @@ public class PrototypeGame : MonoBehaviour {
     }
 
     string WhyNoSupport(SupportData support) =>
-        Match.Actions == 0 ? "No actions left. End your turn."
+        Match.Actions < Match.CostOf(support) ? "No actions left. End your turn."
         : !Match.HasFreePlace(support) ? "Your support row is full."
         : support.Requirement;
 
@@ -721,8 +834,9 @@ public class PrototypeGame : MonoBehaviour {
         if (Match.Human.Hand.Contains(card)) {
             bool deselect = selected == view;
             Select(deselect ? null : view);
+            string free = card.Data is SupportData s && Match.CostOf(s) == 0 ? " It's free this time." : "";
             if (!deselect) Say(card.Data is ChampionData ? "Click your board to play it, or the discard pile."
-                : card.Data is SupportData support ? (support.Target == SupportTarget.None ? "Click your board to use it." : "Click your board to place it, then choose a champion.")
+                : card.Data is SupportData support ? (support.Target == SupportTarget.None ? "Click your board to use it." : "Click your board to place it, then choose a champion.") + free
                  : "Click a glowing champion, or the discard pile.");
             return;
         }
@@ -808,6 +922,7 @@ public class PrototypeGame : MonoBehaviour {
         // Keep the card being looked at or moved on top.
         if (hovered && !selected && !IsHiddenCard(hovered.Card)) hovered.transform.SetAsLastSibling();
         if (selected) selected.transform.SetAsLastSibling();
+        if (guarding) guarding.transform.SetAsLastSibling();
         if (striking) striking.transform.SetAsLastSibling();
         if (shown) shown.transform.SetAsLastSibling();
 

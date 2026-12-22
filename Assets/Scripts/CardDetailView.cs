@@ -25,6 +25,7 @@ public class CardDetailView : MonoBehaviour {
 
         var text = new StringBuilder();
         if (!string.IsNullOrEmpty(status)) text.AppendLine("<color=" + Gold + ">" + status + "</color>");
+        if (data.ability) text.AppendLine("<b>" + data.ability.displayName + "</b>");
         if (!string.IsNullOrEmpty(form.effect)) text.AppendLine(form.effect);
         if (text.Length > 0) text.AppendLine();
 
@@ -41,9 +42,9 @@ public class CardDetailView : MonoBehaviour {
             if (text.Length > before) text.AppendLine();
         }
         text.AppendLine("<color=" + Gold + ">Forms</color>");
-        AddForm(text, data.baseForm, "", form);
-        AddForm(text, data.signatureForm, "signature item", form);
-        AddForm(text, data.finalForm, "+ universal item", form);
+        AddForm(text, data.baseForm, "", form, false);
+        AddForm(text, data.signatureForm, "signature item", form, champion.Level < 1);
+        AddForm(text, data.finalForm, "+ universal item", form, champion.Level < 2);
         body.text = text.ToString().TrimEnd();
     }
 
@@ -88,9 +89,11 @@ public class CardDetailView : MonoBehaviour {
 
     static string Bonus(EquipmentData item) => "+" + item.attackBonus + " attack, +" + item.defenseBonus + " defense";
 
-    static void AddForm(StringBuilder text, ChampionData.Form form, string needs, ChampionData.Form current) {
+    static void AddForm(StringBuilder text, ChampionData.Form form, string needs, ChampionData.Form current, bool upcoming) {
         string line = form.displayName + "  " + form.attack + " / " + form.defense;
         if (needs != "") line += "  (" + needs + ")";
+        // The forms that are still to come also say what their ability will do.
+        if (upcoming && !string.IsNullOrEmpty(form.effect)) line += "\n" + form.effect;
         text.AppendLine(form == current ? line : "<color=" + Faded + ">" + line + "</color>");
     }
 }

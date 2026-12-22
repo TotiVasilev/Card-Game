@@ -14,7 +14,7 @@ public static class OpponentBrain {
             }
             foreach (var enemy in match.Inactive.Field) {
                 if (!match.CanAttack(candidate, enemy)) continue;
-                float score = Score(candidate, enemy);
+                float score = Score(match, candidate, enemy);
                 if (score <= best) continue;
                 best = score;
                 attacker = candidate;
@@ -60,12 +60,15 @@ public static class OpponentBrain {
         return best > 0;
     }
 
-    static float Score(ChampionInPlay attacker, ChampionInPlay target) {
+    static float Score(MatchState match, ChampionInPlay attacker, ChampionInPlay target) {
         // A defeat is worth the whole champion. Damage that does not defeat is worth half of the share it removes.
         float Harm(ChampionInPlay victim, int damage) =>
             victim.Warded ? 0 : Worth(victim) * (damage >= victim.Health ? 1 : .5f * damage / victim.Health);
-        return Harm(target, attacker.Attack) - .9f * Harm(attacker, target.Attack);
+        // Somebody else may step in front of the target.
+        target = match.DefenderOf(attacker, target, out int dealt);
+        return Harm(target, dealt) - .9f * Harm(attacker, target.Attack);
     }
 
-    static float Worth(ChampionInPlay champion) => champion.Attack + champion.Health;
+    // Abilities grow with every form, so evolved champions are worth more than their numbers.
+    static float Worth(ChampionInPlay champion) => champion.Attack + champion.Health + (champion.Ability ? 3 * (champion.Level + 1) : 0);
 }

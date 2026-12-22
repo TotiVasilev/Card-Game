@@ -20,18 +20,19 @@ MonoBehaviour:
     artwork: {fileID: -9074548599303178234, guid: bf6a17f042fd79848b0ed5d74b0cdbb0, type: 3}
     attack: 3
     defense: 4
-    effect: 
+    effect: 'When another champion is defeated: +1 attack.'
   signatureForm:
     displayName: Morgan
     artwork: {fileID: -1857051871643081984, guid: 03ca127a2fa53c74f877c8e1f7a6450b, type: 3}
-    attack: 14
-    defense: 20
-    effect: "\t\t\t"
+    attack: 9
+    defense: 11
+    effect: 'When another champion is defeated: +2 attack and heals 2.'
   finalForm:
     displayName: Morgan
     artwork: {fileID: 2590736188152831746, guid: edc7828bb83e21248884fc5c0564695c, type: 3}
-    attack: 20
-    defense: 34
-    effect: 
+    attack: 17
+    defense: 22
+    effect: 'Another champion defeated: +2 attack, heals 2. Defeated by her: enemy loses 3 life.'
+  ability: {fileID: 11400000, guid: 1b339bcd8acfa4847a91037ce2881bbe, type: 2}
   finalFormMaterial: {fileID: 2100000, guid: f77468c8210bcba4eb9991dfddd0f239, type: 2}
   auraColor: {r: 0.3, g: 1, b: 0.35, a: 1}

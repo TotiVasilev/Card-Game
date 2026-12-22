@@ -55,6 +55,9 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         Rect.localScale = new Vector3(scale, scale, 1);
     }
 
+    // Skips the rest of the way to where it is going.
+    public void Arrive() => Place(targetPosition, targetScale, faceUp, targetAngle);
+
     public void SetFaceUp(bool value) => faceUp = value;
     public void SetGlow(Color color) => targetGlow = color;
 

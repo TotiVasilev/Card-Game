@@ -5,7 +5,8 @@ using UnityEngine.UI;
 public class CardView : MonoBehaviour {
     public Image artwork, factionEmblem, signatureSlot, universalSlot;
     public Text title, faction, attack, defense, effect, signatureLabel, universalLabel;
-    [Header("Support effects")]
+    public Image attackBadge, defenseBadge;
+    [Tooltip("Covers the artwork of a frozen champion.")]
     public Image tint;
     [Tooltip("Visible area the artwork has to fill.")]
     public Vector2 artworkWindow = new Vector2(190, 180);
@@ -19,7 +20,7 @@ public class CardView : MonoBehaviour {
         buffs = BuffColumn.Create(transform, GetComponent<CardMotion>().back.transform, attack.font);
     }
 
-    // On cards that face the other player the numbers stay readable, even while turning. Otherwise a 6 would look like a 9.
+    // On cards that face the other player the numbers and their badges stay readable, even while turning. Otherwise a 6 would look like a 9.
     public bool KeepNumbersUpright { get; set; }
     float numberAngle;
 
@@ -28,7 +29,9 @@ public class CardView : MonoBehaviour {
         float angle = -transform.localEulerAngles.z;
         if (Mathf.Abs(angle - numberAngle) < .01f) return;
         numberAngle = angle;
-        attack.rectTransform.localRotation = defense.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
+        var upright = Quaternion.Euler(0, 0, angle);
+        attack.rectTransform.localRotation = defense.rectTransform.localRotation = upright;
+        attackBadge.rectTransform.localRotation = defenseBadge.rectTransform.localRotation = upright;
         buffs.SetCardAngle(-angle);
     }
 
@@ -40,9 +43,9 @@ public class CardView : MonoBehaviour {
         var form = champion.Form;
         title.text = form.displayName;
         faction.text = data.faction;
-        effect.text = form.effect;
+        effect.text = data.ability ? "<b><color=#FFD27A>" + data.ability.displayName + "</color></b>\n" + form.effect : form.effect;
         attack.text = champion.Attack.ToString();
-        defense.text = champion.Health.ToString();
+        defense.text = Mathf.Max(0, champion.Health).ToString();
         defense.color = champion.Damage > 0 ? Hurt : defenseColor;
 
         artwork.sprite = form.artwork;
@@ -54,7 +57,7 @@ public class CardView : MonoBehaviour {
 
         // A second universal item takes the signature item's place.
         var items = champion.Universals;
-        tint.color = champion.Frozen ? new Color(.4f, .75f, 1, .5f) : champion.Warded ? new Color(1, .8f, .25f, .28f) : Color.clear;
+        tint.color = champion.Frozen ? new Color(.4f, .75f, 1, .5f) : Color.clear;
         buffs.Show(champion.Buffs);
         buffs.SetCardAngle(-numberAngle);
         SetSlot(signatureSlot, signatureLabel, champion.Signature ? champion.Signature : items.Count > 1 ? items[1] : null, "S");

@@ -35,7 +35,34 @@ public class BattleEffects : MonoBehaviour {
     // Signs that rise from a card, such as "+5" and a shield.
     public void Signs(Vector2 position, Color color, params Sign[] signs) => StartCoroutine(SignsRoutine(position, color, .8f, signs));
 
-    public void Defeated(Vector2 position) => StartCoroutine(SignsRoutine(position, Color.white, 1.35f, new Sign("", Icon.Defeated)));
+    // Ash and embers that blow off a card of the given size while it dissolves.
+    public void Ashes(Vector2 position, Vector2 size, Color ember, float seconds) => StartCoroutine(AshesRoutine(position, size, ember, seconds));
+
+    IEnumerator AshesRoutine(Vector2 position, Vector2 size, Color ember, float seconds) {
+        const int Count = 60;
+        const float Life = .9f;
+        var ash = new Color(.62f, .58f, .54f, .75f);
+        var flakes = new Image[Count];
+        var starts = new Vector2[Count];
+        var drifts = new Vector2[Count];
+        for (int i = 0; i < Count; i++) {
+            starts[i] = position + new Vector2((Random.value - .5f) * size.x, (Random.value - .5f) * size.y);
+            drifts[i] = new Vector2(Random.Range(10f, 90f), Random.Range(30f, 130f));
+            flakes[i] = Spawn(sparkTemplate, starts[i]);
+            flakes[i].rectTransform.sizeDelta = Vector2.one * Random.Range(5f, 15f);
+            flakes[i].color = Color.clear;
+        }
+        for (float time = 0; time < seconds + Life; time += Time.deltaTime) {
+            for (int i = 0; i < Count; i++) {
+                float t = (time - seconds * i / Count) / Life;
+                if (t < 0 || t > 1) { flakes[i].color = Color.clear; continue; }
+                flakes[i].rectTransform.anchoredPosition = starts[i] + drifts[i] * t + Vector2.right * (12 * Mathf.Sin(t * 7 + i));
+                flakes[i].color = Fade(i % 3 == 0 ? Color.Lerp(Color.white, ember, t * 3) : ash, Mathf.Min(t * 6, 1 - t));
+            }
+            yield return null;
+        }
+        foreach (var flake in flakes) Destroy(flake.gameObject);
+    }
 
     // A bolt of light that flies from the source of an effect to the card it changes. It arrives after BeamTime.
     public const float BeamTime = .28f;
