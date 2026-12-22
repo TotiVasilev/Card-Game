@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
+  m_Name: Morgan Signature
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  displayName: Morgan's Deathbook
+  signature: 1
+  requiredChampionId: morgan
+  cardArtwork: {fileID: -5725524718961486944, guid: aa541f5f0224d094a9393337812a0506, type: 3}
+  slotIcon: {fileID: -5725524718961486944, guid: aa541f5f0224d094a9393337812a0506, type: 3}
+  artworkLayer: {fileID: 0}
+  borderLayer: {fileID: 0}
+  nameplateLayer: {fileID: 0}
+  factionEmblem: {fileID: 0}
+  effectPanelLayer: {fileID: 0}
+  attackBadgeLayer: {fileID: 0}
+  defenseBadgeLayer: {fileID: 0}
+  faction: Arthurian Legends
+  flavorText: 
+  attackBonus: 2
+  defenseBonus: 5
+  effect: 

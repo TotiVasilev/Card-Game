@@ -4,9 +4,11 @@ Shader "Cards/Final Form" {
     Properties {
         [PerRendererData] _MainTex ("Artwork", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
-        [Enum(Holy Fire,0,Spirit Flame,1,Arcane Circle,2,Tide,3)] _Style ("Style", Float) = 0
+        [Enum(Holy Fire,0,Spirit Flame,1,Arcane Circle,2,Tide,3,Eclipse,4)] _Style ("Style", Float) = 0
         [HDR] _ColorA ("Main color", Color) = (1,.6,.15,1)
         [HDR] _ColorB ("Highlight color", Color) = (1,.95,.7,1)
+        [HDR] _ColorC ("Eclipse color (Eclipse only)", Color) = (1,.2,.04,1)
+        _Radius ("Eclipse radius (Eclipse only)", Range(0,1)) = .245
         _Center ("Center in the artwork (X, Y from 0 to 1)", Vector) = (.5,.8,0,0)
         _Strength ("Strength", Range(0,2)) = 1
         _Speed ("Speed", Range(0,3)) = 1
@@ -43,8 +45,8 @@ Shader "Cards/Final Form" {
             sampler2D _MainTex;
             float4 _MainTex_TexelSize, _Center;
             fixed4 _Color;
-            half4 _ColorA, _ColorB;
-            float _Style, _Strength, _Speed;
+            half4 _ColorA, _ColorB, _ColorC;
+            float _Style, _Strength, _Speed, _Radius;
 
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
@@ -126,6 +128,7 @@ Shader "Cards/Final Form" {
                 float2 bend = 0;
                 if (_Style < .5) bend = float2(noise(uv * float2(14, 9) - float2(0, t * 2.2)) - .5, 0) * .008 * saturate(1.1 - uv.y);
                 else if (_Style < 1.5) bend = (float2(noise(uv * 6 + t * .7), noise(uv * 6 - t * .6 + 9)) - .5) * .014 * smoothstep(.15, .5, r);
+                else if (_Style > 3.5) bend = (float2(noise(uv * 7 - float2(0, t * .9)), noise(uv * 7 + float2(9, t * .5))) - .5) * .012 * smoothstep(.14, .4, r);
                 else if (_Style > 2.5) bend = float2(sin(uv.y * 26 + t * 2), cos(uv.x * 20 + t * 1.6)) * .0045 * smoothstep(.12, .45, r);
 
                 fixed4 art = tex2D(_MainTex, uv + bend);
@@ -169,7 +172,7 @@ Shader "Cards/Final Form" {
                     float pillar = smoothstep(.13, 0, abs(p.x)) * smoothstep(.45, 0, uv.y);
                     glow += _ColorA.rgb * pillar * (.5 + .5 * noise(float2(uv.x * 40, uv.y * 5 - t * 3)));
                     glow += _ColorB.rgb * (sparks(uv * scale, 8, .16, t) + sparks(uv * scale + 2.7, 12, .09, t)) * 1.1;
-                } else {
+                } else if (_Style < 3.5) {
                     // Sunlight through water, rings spreading from the star, rising bubbles.
                     float2 q = uv * scale * 7;
                     float2 w = q;
@@ -192,6 +195,25 @@ Shader "Cards/Final Form" {
                     float size = lerp(.07, .2, hash(cell + 2.4));
                     float d = length(frac(b) - .5 - (float2(hash(cell + 5.5), hash(cell + 8.8)) - .5) * .5);
                     glow += _ColorB.rgb * step(.6, hash(cell)) * (smoothstep(.05, 0, abs(d - size)) * .7 + smoothstep(size, 0, d) * .15);
+                } else {
+                    // A burning eclipse behind the champion, with witchfire in everything painted green.
+                    float2 dir = p / max(r, .001);
+                    float lick = fbm(rotate(dir, t * .08) * 3.5 + r * 5 - t * .7);
+                    float outside = r - _Radius;
+                    // The champion stands in front of the lower part of the eclipse.
+                    float visible = smoothstep(-.17, -.07, p.y);
+                    float corona = saturate(1 - outside / (.03 + .3 * lick * lick)) * smoothstep(-.012, .004, outside);
+                    float warm = saturate((art.r - max(art.g, art.b)) * 4);
+                    glow += _ColorC.rgb * corona * corona * visible * lerp(.25, 1, max(warm, behind));
+                    glow += lerp(_ColorC.rgb, float3(1, .8, .5), .5) * ring(r, _Radius, .022) * warm * visible * (.6 + .25 * sin(t * 1.3));
+
+                    float2 q = float2(uv.x * scale.x * 7, uv.y * 4 - t * 1.1);
+                    float flame = fbm(q + fbm(q * 1.5 - t * .3) * .9);
+                    float green = saturate((art.g - max(art.r, art.b)) * 5);
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, smoothstep(.5, .85, flame)) * green * (.15 + 1.3 * smoothstep(.4, .8, flame));
+                    float ground = saturate((flame - .32) * 2.4 - uv.y * 2.3);
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, smoothstep(.4, .9, ground)) * smoothstep(0, .3, ground) * lerp(.35, .9, behind);
+                    glow += _ColorB.rgb * (sparks(uv * scale, 8, .14, t) + sparks(uv * scale + 5.1, 13, .22, t)) * .9;
                 }
 
                 // Screen blend keeps the painting visible under strong light.
