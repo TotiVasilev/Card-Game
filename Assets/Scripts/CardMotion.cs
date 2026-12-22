@@ -24,7 +24,7 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public RectTransform Rect => (RectTransform)transform;
 
     Vector2 position, targetPosition;
-    float targetScale = 1, targetAngle, flip = 1, shake;
+    float targetScale = 1, targetAngle, flip = 1, shake, angle, turnSpeed;
     bool faceUp = true;
     Color targetGlow = Color.clear;
 
@@ -35,9 +35,11 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     }
 
     // Places the card immediately, for cards that have just been created.
-    public void Place(Vector2 destination, float scale, bool showFace, float angle = 0) {
-        MoveTo(destination, scale, angle);
-        Rect.localRotation = Quaternion.Euler(0, 0, angle);
+    public void Place(Vector2 destination, float scale, bool showFace, float facing = 0) {
+        MoveTo(destination, scale, facing);
+        angle = facing;
+        turnSpeed = 0;
+        Rect.localRotation = Quaternion.Euler(0, 0, facing);
         Rect.anchoredPosition = position = destination;
         faceUp = showFace;
         back.SetActive(!showFace);
@@ -85,7 +87,9 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         }
         shake = Mathf.MoveTowards(shake, 0, dt * 2.5f);
         Rect.anchoredPosition = position + UnityEngine.Random.insideUnitCircle * (shake * shake * 16);
-        Rect.localRotation = Quaternion.Slerp(Rect.localRotation, Quaternion.Euler(0, 0, targetAngle + lean), t);
+        // Turns start and stop gently, which matters most when a card turns all the way around.
+        angle = Mathf.SmoothDamp(angle, targetAngle + lean, ref turnSpeed, .09f, Mathf.Infinity, Mathf.Max(dt, .0001f));
+        Rect.localRotation = Quaternion.Euler(0, 0, angle);
 
         // Turn over: squash to nothing, swap the side, open again.
         bool showingFace = !back.activeSelf;

@@ -21,6 +21,7 @@ public class BoardBackground : MonoBehaviour, IPointerClickHandler {
     float rippleAge = 1, shake;
     Color rippleColor;
     Canvas canvas;
+    public Canvas Canvas => canvas;
 
     void Awake() {
         canvas = GetComponentInParent<Canvas>().rootCanvas;

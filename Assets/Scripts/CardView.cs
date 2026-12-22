@@ -13,9 +13,17 @@ public class CardView : MonoBehaviour {
 
     void Awake() => defenseColor = defense.color;
 
-    // On cards that face the other player the numbers stay readable. Otherwise a 6 would look like a 9.
-    public void KeepNumbersUpright(float cardAngle) =>
-        attack.rectTransform.localRotation = defense.rectTransform.localRotation = Quaternion.Euler(0, 0, -cardAngle);
+    // On cards that face the other player the numbers stay readable, even while turning. Otherwise a 6 would look like a 9.
+    public bool KeepNumbersUpright { get; set; }
+    float numberAngle;
+
+    void LateUpdate() {
+        if (!KeepNumbersUpright) return;
+        float angle = -transform.localEulerAngles.z;
+        if (Mathf.Abs(angle - numberAngle) < .01f) return;
+        numberAngle = angle;
+        attack.rectTransform.localRotation = defense.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
+    }
 
     public void Show(ChampionInPlay champion) {
         var data = champion.Data;

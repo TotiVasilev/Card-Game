@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Connects the rules in MatchState to the cards and buttons in the scene.
@@ -39,7 +40,7 @@ public class PrototypeGame : MonoBehaviour {
 
     [Header("Feel")]
     public float handScale = .72f;
-    public float boardScale = .62f, pileScale = .5f, hoverScale = 1f, opponentHoverScale = .7f;
+    public float boardScale = .62f, pileScale = .5f, hoverScale = 1f, targetHoverScale = .7f;
     public float opponentDelay = .9f, dealDelay = .12f;
 
     static readonly Color Playable = new Color(1, .78f, .35f, .3f), Selected = new Color(1, .85f, .4f, 1), Target = new Color(.35f, .9f, 1, 1),
@@ -358,6 +359,26 @@ public class PrototypeGame : MonoBehaviour {
 
     // ---------- Input ----------
 
+    void Update() {
+        if (Pointer.current == null) return;
+        // Your own cards report hovering themselves. This only looks after the opponent's champions.
+        var over = OpponentChampionAt(Pointer.current.position.ReadValue());
+        if (over == hovered || !over && (!hovered || hovered.Card.Owner == Match.Human)) return;
+        hovered = over;
+        Refresh();
+    }
+
+    // Uses the slot instead of the card, because the slot stays still while the card turns under the pointer.
+    CardMotion OpponentChampionAt(Vector2 screenPoint) {
+        if (striking || Match.Winner != null || selected && selected.Dragging) return null;
+        var canvas = background.Canvas;
+        var eventCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        var field = Match.Opponent.Field;
+        for (int i = 0; i < field.Count; i++)
+            if (RectTransformUtility.RectangleContainsScreenPoint(opponent.slots[i], screenPoint, eventCamera)) return views[field[i].Card];
+        return null;
+    }
+
     void Select(CardMotion view) {
         selected = view;
         Refresh();
@@ -431,7 +452,7 @@ public class PrototypeGame : MonoBehaviour {
 
     Side SideOf(PlayerState owner) => owner == Match.Human ? player : opponent;
 
-    // The opponent's cards are turned around to face the opponent, like on a real table.
+    // The opponent's cards are turned around to face the opponent, like on a real table. Hovering turns them to you.
     float FacingOf(PlayerState owner) => owner == Match.Human ? 0 : 180;
 
     Vector2 PositionOf(RectTransform target) => cardLayer.InverseTransformPoint(target.position);
@@ -456,11 +477,11 @@ public class PrototypeGame : MonoBehaviour {
         var motion = view.GetComponent<CardMotion>();
         motion.Card = card;
         motion.Place(PositionOf(SideOf(card.Owner).deck), pileScale, false, FacingOf(card.Owner));
-        if (motion.TryGetComponent<CardView>(out var champion)) champion.KeepNumbersUpright(FacingOf(card.Owner));
+        if (motion.TryGetComponent<CardView>(out var champion)) champion.KeepNumbersUpright = card.Owner == Match.Opponent;
         motion.SetFaceUp(card.Owner == Match.Human);
         motion.Clicked += OnCardClicked;
         motion.Inspected += v => Inspect(v.Card);
-        motion.HoverStarted += v => { hovered = v; Refresh(); };
+        motion.HoverStarted += v => { if (v.Card.Owner == Match.Human) { hovered = v; Refresh(); } };
         motion.HoverEnded += v => { if (hovered == v) { hovered = null; Refresh(); } };
         motion.DragStarted += v => { hovered = null; Select(v); };
         motion.Dropped += OnDropped;
@@ -492,6 +513,10 @@ public class PrototypeGame : MonoBehaviour {
 
     bool IsHiddenCard(Card card) => Match.Opponent.Hand.Contains(card);
 
+    // While choosing a target, an opponent's card turns but stays small so it doesn't cover the other targets.
+    float HoverScaleOf(CardMotion view, bool human) =>
+        view != hovered ? boardScale : !selected ? hoverScale : human ? boardScale : targetHoverScale;
+
     Color FieldGlow(ChampionInPlay champion, CardMotion view) {
         if (view == selected) return Selected;
         if (selected && Match.CanEquip(selected.Card, champion)) return Target;
@@ -519,7 +544,7 @@ public class PrototypeGame : MonoBehaviour {
             view.SetGlow(FieldGlow(state.Field[i], view));
             // During an attack everyone keeps their place, so gaps only close once the fallen have left.
             if (view.Dragging || striking) continue;
-            view.MoveTo(PositionOf(side.slots[i]), view == hovered && !selected ? (human ? hoverScale : opponentHoverScale) : boardScale, facing);
+            view.MoveTo(PositionOf(side.slots[i]), HoverScaleOf(view, human), view == hovered ? 0 : facing);
         }
 
         // Fan the hand out. While dealing, only the cards that have left the deck are counted.
