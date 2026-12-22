@@ -13,6 +13,9 @@ public class PrototypeGame : MonoBehaviour {
     public class Side {
         public RectTransform hand, deck, discard;
         public RectTransform[] slots;
+        [Tooltip("Places for support and field cards. Nothing can be played there yet.")]
+        public RectTransform[] supportSlots;
+        public RectTransform fieldSlot;
         public Text deckCount, discardCount;
         public LifeView life;
     }
@@ -29,6 +32,7 @@ public class PrototypeGame : MonoBehaviour {
     public RectTransform cardLayer;
     public BoardBackground background;
     public BattleEffects effects;
+    public TargetArrow arrow;
     public Button battle, endTurn, restart, boardZone, discardZone;
     public Image discardGlow;
     public Image[] actionPips;
@@ -44,14 +48,16 @@ public class PrototypeGame : MonoBehaviour {
     public float opponentDelay = .9f, dealDelay = .12f;
 
     static readonly Color Playable = new Color(1, .78f, .35f, .3f), Selected = new Color(1, .85f, .4f, 1), Target = new Color(.35f, .9f, 1, 1),
-        CanAttack = new Color(1, .7f, .2f, .75f), AttackTarget = new Color(1, .25f, .15f, 1);
+        CanAttack = new Color(1, .7f, .2f, .75f), AttackTarget = new Color(1, .25f, .15f, 1), PossibleTarget = new Color(1, .3f, .2f, .5f);
 
     public MatchState Match { get; private set; }
 
     readonly Dictionary<Card, CardMotion> views = new Dictionary<Card, CardMotion>();
     CardMotion selected, hovered, striking;
     Card inspected;
-    bool dealing;
+    bool dealing, opponentAims;
+    // What the arrow points at: an enemy champion, the opponent's life, or nothing.
+    object aimedAt;
     Color[] slotColors;
 
     bool PlayerCanAct => !dealing && !striking && Match.Winner == null && Match.Active == Match.Human;
@@ -79,6 +85,7 @@ public class PrototypeGame : MonoBehaviour {
         endScreen.SetActive(false);
         selected = hovered = striking = null;
         inspected = null;
+        opponentAims = false;
         Match = new MatchState(playerDeck.cards, opponentDeck.cards, new System.Random());
         player.life.ResetTo(Match.Human.Life);
         opponent.life.ResetTo(Match.Opponent.Life);
@@ -138,6 +145,7 @@ public class PrototypeGame : MonoBehaviour {
                 AnnounceBattle("Opponent's battle");
                 yield return new WaitForSeconds(1);
             }
+            yield return ShowOpponentAim(attacker, target);
             yield return Strike(attacker, target);
             if (Match.Winner != null) yield break;
             yield return new WaitForSeconds(opponentDelay * .6f);
@@ -173,7 +181,7 @@ public class PrototypeGame : MonoBehaviour {
         if (!PlayerCanAct || !Match.BeginBattle()) return;
         selected = null;
         AnnounceBattle("Your battle");
-        Say("Choose a glowing champion, then a target.");
+        Say(BattleHint);
     }
 
     void AnnounceBattle(string title) {
@@ -192,6 +200,49 @@ public class PrototypeGame : MonoBehaviour {
             if (selected) TryAttack(AttackerOf(selected), enemy);
             else Say("Choose one of your champions first.");
         } else if (Match.Human.Hand.Contains(view.Card)) Say("Cards can't be played during battle.");
+    }
+
+    const string BattleHint = "Click or drag a glowing champion to aim its attack.";
+
+    // Points the arrow from the chosen champion to the pointer, and previews the result on a valid target.
+    void UpdateAim(Vector2 screenPoint) {
+        if (opponentAims) return;
+        var attacker = selected && InBattle && PlayerCanAct ? AttackerOf(selected) : null;
+        var enemy = attacker != null && hovered ? Match.Opponent.Field.Find(c => c.Card == hovered.Card) : null;
+        bool overLife = attacker != null && enemy == null && IsOver(opponent.life.Rect, screenPoint);
+        SetAimedAt(attacker, enemy != null ? enemy : overLife ? opponent.life : (object)null);
+        if (attacker == null) { arrow.Hide(); return; }
+
+        var end = enemy != null ? PositionOf(opponent.slots[Match.Opponent.Field.IndexOf(enemy)])
+            : overLife ? PositionOf(opponent.life.Rect) : PointerPosition(screenPoint);
+        arrow.Show(selected.Rect.anchoredPosition, end, enemy != null || overLife && Match.CanAttackPlayer(attacker) ? TargetArrow.Aim.CanHit
+            : overLife ? TargetArrow.Aim.Blocked : TargetArrow.Aim.Searching);
+    }
+
+    void SetAimedAt(ChampionInPlay attacker, object target) {
+        if (target == aimedAt) return;
+        aimedAt = target;
+        // The life panel is at the edge of the screen, so its label goes beside it.
+        arrow.LabelOffset = target is LifeView ? new Vector2(205, 0) : new Vector2(0, 48);
+        opponent.life.SetAimed(target is LifeView && Match.CanAttackPlayer(attacker));
+        if (target is ChampionInPlay enemy) arrow.SetLabels(Preview(enemy, attacker.Attack), Preview(attacker, enemy.Attack));
+        else if (target == null) arrow.SetLabels("", "");
+        else if (!Match.CanAttackPlayer(attacker)) arrow.SetLabels("Protected", "");
+        else arrow.SetLabels("-" + attacker.Attack + (attacker.Attack >= Match.Opponent.Life ? "\nVictory" : ""), "");
+    }
+
+    static string Preview(ChampionInPlay champion, int damage) =>
+        damage <= 0 ? "" : "-" + damage + (damage >= champion.Health ? "\nDefeated" : "");
+
+    // Shows what the opponent is about to attack.
+    IEnumerator ShowOpponentAim(ChampionInPlay attacker, ChampionInPlay target) {
+        opponentAims = true;
+        var start = views[attacker.Card].Rect.anchoredPosition;
+        var end = target != null ? views[target.Card].Rect.anchoredPosition : PositionOf(player.life.Rect);
+        arrow.Show(start, end, TargetArrow.Aim.CanHit);
+        yield return new WaitForSeconds(.55f);
+        arrow.Hide();
+        opponentAims = false;
     }
 
     void AttackOpponentWithSelected() {
@@ -362,20 +413,30 @@ public class PrototypeGame : MonoBehaviour {
     void Update() {
         if (Pointer.current == null) return;
         // Your own cards report hovering themselves. This only looks after the opponent's champions.
-        var over = OpponentChampionAt(Pointer.current.position.ReadValue());
-        if (over == hovered || !over && (!hovered || hovered.Card.Owner == Match.Human)) return;
-        hovered = over;
-        Refresh();
+        var point = Pointer.current.position.ReadValue();
+        var over = OpponentChampionAt(point);
+        if (over != hovered && (over || hovered && hovered.Card.Owner == Match.Opponent)) {
+            hovered = over;
+            Refresh();
+        }
+        UpdateAim(point);
+    }
+
+    Camera EventCamera => background.Canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : background.Canvas.worldCamera;
+
+    bool IsOver(RectTransform rect, Vector2 screenPoint) => RectTransformUtility.RectangleContainsScreenPoint(rect, screenPoint, EventCamera);
+
+    Vector2 PointerPosition(Vector2 screenPoint) {
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(cardLayer, screenPoint, EventCamera, out var point);
+        return point;
     }
 
     // Uses the slot instead of the card, because the slot stays still while the card turns under the pointer.
     CardMotion OpponentChampionAt(Vector2 screenPoint) {
-        if (striking || Match.Winner != null || selected && selected.Dragging) return null;
-        var canvas = background.Canvas;
-        var eventCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        if (striking || Match.Winner != null || selected && selected.Carried) return null;
         var field = Match.Opponent.Field;
         for (int i = 0; i < field.Count; i++)
-            if (RectTransformUtility.RectangleContainsScreenPoint(opponent.slots[i], screenPoint, eventCamera)) return views[field[i].Card];
+            if (IsOver(opponent.slots[i], screenPoint)) return views[field[i].Card];
         return null;
     }
 
@@ -433,10 +494,13 @@ public class PrototypeGame : MonoBehaviour {
 
     void OnDropped(CardMotion view, PointerEventData e) {
         selected = null;
-        bool Over(RectTransform rect) => RectTransformUtility.RectangleContainsScreenPoint(rect, e.position, e.pressEventCamera);
+        bool Over(RectTransform rect) => IsOver(rect, e.position);
         if (PlayerCanAct && InBattle) {
-            var enemy = Match.Opponent.Field.Find(c => Over(views[c.Card].Rect));
+            // The same slots the arrow snaps to, so what is highlighted is what gets hit.
+            var over = OpponentChampionAt(e.position);
+            var enemy = over ? Match.Opponent.Field.Find(c => c.Card == over.Card) : null;
             if (enemy != null || Over(opponent.life.Rect)) TryAttack(AttackerOf(view), enemy);
+            else Say(BattleHint);
             Refresh();
             return;
         }
@@ -508,20 +572,20 @@ public class PrototypeGame : MonoBehaviour {
         endTurn.interactable = PlayerCanAct;
         battle.interactable = PlayerCanAct && Match.CanBeginBattle;
         var attacker = InBattle && selected ? AttackerOf(selected) : null;
-        opponent.life.SetGlow(attacker != null && Match.CanAttackPlayer(attacker) ? AttackTarget : Color.clear);
+        opponent.life.SetGlow(attacker != null && Match.CanAttackPlayer(attacker) ? PossibleTarget : Color.clear);
     }
 
     bool IsHiddenCard(Card card) => Match.Opponent.Hand.Contains(card);
 
     // While choosing a target, an opponent's card turns but stays small so it doesn't cover the other targets.
     float HoverScaleOf(CardMotion view, bool human) =>
-        view != hovered ? boardScale : !selected ? hoverScale : human ? boardScale : targetHoverScale;
+        view == selected ? boardScale * 1.12f : view != hovered ? boardScale : !selected ? hoverScale : human ? boardScale : targetHoverScale;
 
     Color FieldGlow(ChampionInPlay champion, CardMotion view) {
         if (view == selected) return Selected;
         if (selected && Match.CanEquip(selected.Card, champion)) return Target;
         if (!PlayerCanAct || !InBattle) return Color.clear;
-        if (selected && Match.CanAttack(AttackerOf(selected), champion)) return AttackTarget;
+        if (selected && Match.CanAttack(AttackerOf(selected), champion)) return view == hovered ? AttackTarget : PossibleTarget;
         return !selected && Match.CanAttackWith(champion) ? CanAttack : Color.clear;
     }
 
@@ -541,9 +605,10 @@ public class PrototypeGame : MonoBehaviour {
             var view = views[state.Field[i].Card];
             view.transform.SetAsLastSibling();
             view.CanDrag = human && PlayerCanAct && Match.CanAttackWith(state.Field[i]);
+            view.DragAims = true;
             view.SetGlow(FieldGlow(state.Field[i], view));
             // During an attack everyone keeps their place, so gaps only close once the fallen have left.
-            if (view.Dragging || striking) continue;
+            if (striking) continue;
             view.MoveTo(PositionOf(side.slots[i]), HoverScaleOf(view, human), view == hovered ? 0 : facing);
         }
 
@@ -558,7 +623,7 @@ public class PrototypeGame : MonoBehaviour {
             view.transform.SetAsLastSibling();
             view.CanDrag = human && PlayerCanAct && !InBattle;
             view.SetGlow(view == selected ? Selected : human && PlayerCanAct && !InBattle && Match.Actions > 0 ? Playable : Color.clear);
-            if (view.Dragging) continue;
+            if (view.Carried) continue;
             // Raised cards keep their bottom edge at the bottom of the screen, so the pointer never falls off them.
             bool raised = human && (view == selected || view == hovered && !selected);
             if (raised) view.MoveTo(new Vector2(position.x, cardLayer.rect.yMin + 150 * hoverScale), hoverScale);

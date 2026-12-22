@@ -11,6 +11,7 @@ public class LifeView : MonoBehaviour {
     public RectTransform Rect => (RectTransform)transform;
 
     float shown, shake;
+    bool aimed;
     int life;
     Color targetGlow = Color.clear, numberColor;
     Vector2 home;
@@ -34,6 +35,9 @@ public class LifeView : MonoBehaviour {
 
     public void SetGlow(Color color) => targetGlow = color;
 
+    // Grows a little while an attack is pointed at this player.
+    public void SetAimed(bool value) => aimed = value;
+
     void Update() {
         float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
         shown = Mathf.MoveTowards(shown, life, dt * Mathf.Max(12, Mathf.Abs(shown - life) * 4));
@@ -45,6 +49,7 @@ public class LifeView : MonoBehaviour {
         bar.rectTransform.anchorMax = new Vector2(share, 1);
         bar.color = Color.Lerp(low, full, share);
         glow.color = Color.Lerp(glow.color, targetGlow, 1 - Mathf.Exp(-11 * dt));
+        Rect.localScale = Vector3.one * Mathf.Lerp(Rect.localScale.x, aimed ? 1.08f : 1, 1 - Mathf.Exp(-16 * dt));
         Rect.anchoredPosition = home + Random.insideUnitCircle * (shake * shake * 12);
     }
 }

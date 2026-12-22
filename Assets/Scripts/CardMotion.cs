@@ -17,6 +17,9 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public Card Card { get; set; }
     public bool CanDrag { get; set; }
     public bool Dragging { get; private set; }
+    // Dragging an attacker aims an arrow, so the card itself stays in its slot.
+    public bool DragAims { get; set; }
+    public bool Carried => Dragging && !DragAims;
     // While held, the card stays where it is instead of gliding to its place.
     public bool Held { get; set; }
     // Soft pulsing light around the card when nothing else is highlighting it.
@@ -78,7 +81,7 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
     void Update() {
         float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
-        float t = 1 - Mathf.Exp(-(Dragging ? speed * 2.5f : speed) * dt);
+        float t = 1 - Mathf.Exp(-(Carried ? speed * 2.5f : speed) * dt);
         // Lean into the direction of travel.
         float lean = 0;
         if (!Held) {
@@ -123,7 +126,7 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     }
 
     public void OnDrag(PointerEventData e) {
-        if (!Dragging) return;
+        if (!Carried) return;
         RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)Rect.parent, e.position, e.pressEventCamera, out var point);
         MoveTo(point, .8f);
     }

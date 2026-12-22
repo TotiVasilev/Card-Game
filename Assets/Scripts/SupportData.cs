@@ -5,6 +5,8 @@ public class SupportData : ScriptableObject {
     [Header("Card Identity")]
     public string displayName = "New Support";
     public string faction;
+    [Tooltip("Field cards go in the field slot beside the champions instead of the support row.")]
+    public bool isField;
     [Header("Card Artwork")]
     public Sprite artwork;
     public Sprite border;
