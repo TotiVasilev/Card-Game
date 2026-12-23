@@ -888,7 +888,7 @@ public class PrototypeGame : MonoBehaviour {
             return face.gameObject;
         }
         if (card.Data is SupportData support) {
-            var face = Instantiate(supportPrefab, parent);
+            var face = Instantiate(support.IsField ? supportPrefab.fieldVersion : supportPrefab, parent);
             face.Show(support);
             return face.gameObject;
         }

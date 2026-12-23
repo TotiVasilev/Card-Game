@@ -10,6 +10,8 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     IBeginDragHandler, IDragHandler, IEndDragHandler {
     public Image glow;
     public GameObject back;
+    [Tooltip("Everything that is hidden while the back is showing.")]
+    public GameObject front;
     public float speed = 11f;
 
     public event Action<CardMotion> Clicked, HoverStarted, HoverEnded, DragStarted, Inspected;
@@ -50,9 +52,14 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         Rect.localRotation = Quaternion.Euler(0, 0, facing);
         Rect.anchoredPosition = position = destination;
         faceUp = showFace;
-        back.SetActive(!showFace);
+        Turn(showFace);
         glow.color = Color.clear;
         Rect.localScale = new Vector3(scale, scale, 1);
+    }
+
+    void Turn(bool showFace) {
+        back.SetActive(!showFace);
+        front.SetActive(showFace);
     }
 
     // Skips the rest of the way to where it is going.
@@ -105,7 +112,7 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         // Turn over: squash to nothing, swap the side, open again.
         bool showingFace = !back.activeSelf;
         flip = Mathf.MoveTowards(flip, showingFace == faceUp ? 1 : 0, dt * 7);
-        if (flip <= 0) back.SetActive(!faceUp);
+        if (flip <= 0) Turn(faceUp);
 
         float scale = Held ? Rect.localScale.y : Mathf.Lerp(Rect.localScale.y, targetScale, t);
         Rect.localScale = new Vector3(scale * Mathf.Max(flip, .02f), scale, 1);

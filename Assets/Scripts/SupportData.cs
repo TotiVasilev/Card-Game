@@ -11,10 +11,6 @@ public abstract class SupportData : CardData {
     public string faction;
     [Header("Card Artwork")]
     public Sprite artwork;
-    public Sprite border;
-    public Sprite nameplate;
-    public Sprite factionEmblem;
-    public Sprite effectPanel;
     [Tooltip("Color of the light when the card takes effect.")]
     public Color light = new Color(.5f, 1, .6f);
     [Header("Displayed Text")]

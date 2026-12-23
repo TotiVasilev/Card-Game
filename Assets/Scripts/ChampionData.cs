@@ -11,7 +11,6 @@ public class ChampionData : CardData {
     }
 
     public string championId, faction = "Arthurian Legends";
-    public Sprite factionEmblem;
     public Form baseForm = new Form(), signatureForm = new Form(), finalForm = new Form();
 
     [Tooltip("What it does while it is on the board. The effect texts above describe it.")]

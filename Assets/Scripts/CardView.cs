@@ -3,13 +3,25 @@ using UnityEngine.UI;
 
 // Display-only component for champion cards.
 public class CardView : MonoBehaviour {
-    public Image artwork, factionEmblem, signatureSlot, universalSlot;
+    public Image artwork, backdrop, signatureSlot, universalSlot;
     public Text title, faction, attack, defense, effect, signatureLabel, universalLabel;
     public Image attackBadge, defenseBadge;
     [Tooltip("Covers the artwork of a frozen champion.")]
     public Image tint;
-    [Tooltip("Visible area the artwork has to fill.")]
-    public Vector2 artworkWindow = new Vector2(190, 180);
+    [Tooltip("Space for the painting. All of it is always visible.")]
+    public Vector2 artworkWindow = new Vector2(182, 133);
+
+    [Header("Border")]
+    public Image border;
+    [Tooltip("For the base form, the signature form and the final form.")]
+    public Sprite[] borders;
+    [Tooltip("Lights along the border in the champion's color. The base form has none.")]
+    public Image edge;
+    public Material signatureEdge, finalEdge;
+    [Tooltip("One is lit for each form that has been reached.")]
+    public Image[] formGems;
+    [Tooltip("Lit from the signature form on.")]
+    public Image crest;
 
     static readonly Color Hurt = new Color(1, .42f, .35f);
     BuffColumn buffs;
@@ -17,7 +29,7 @@ public class CardView : MonoBehaviour {
 
     void Awake() {
         defenseColor = defense.color;
-        buffs = BuffColumn.Create(transform, GetComponent<CardMotion>().back.transform, attack.font);
+        buffs = BuffColumn.Create(transform, GetComponent<CardMotion>().back.transform, effect.font);
     }
 
     // On cards that face the other player the numbers and their badges stay readable, even while turning. Otherwise a 6 would look like a 9.
@@ -48,12 +60,19 @@ public class CardView : MonoBehaviour {
         defense.text = Mathf.Max(0, champion.Health).ToString();
         defense.color = champion.Damage > 0 ? Hurt : defenseColor;
 
-        artwork.sprite = form.artwork;
-        artwork.color = form.artwork ? Color.white : new Color(.22f, .25f, .3f);
+        CardArt.Show(form.artwork, artwork, backdrop, artworkWindow);
         artwork.material = champion.IsFinalForm ? data.finalFormMaterial : null;
-        CardArt.Cover(artwork, artworkWindow);
-        factionEmblem.sprite = data.factionEmblem;
-        factionEmblem.enabled = data.factionEmblem;
+
+        int level = champion.Level;
+        border.sprite = borders[level];
+        edge.enabled = level > 0;
+        edge.material = level > 1 ? finalEdge : signatureEdge;
+        edge.color = crest.color = data.auraColor;
+        crest.enabled = level > 0;
+        for (int i = 0; i < formGems.Length; i++) {
+            formGems[i].enabled = i <= level;
+            formGems[i].color = data.auraColor;
+        }
 
         // A second universal item takes the signature item's place.
         var items = champion.Universals;
@@ -66,7 +85,8 @@ public class CardView : MonoBehaviour {
 
     static void SetSlot(Image image, Text label, EquipmentData item, string empty) {
         image.sprite = item ? item.slotIcon : null;
-        image.color = image.sprite ? Color.white : new Color(.10f, .09f, .07f);
+        image.color = image.sprite ? Color.white : new Color(.10f, .09f, .12f);
+        CardArt.Cover(image, ((RectTransform)image.transform.parent).rect.size);
         label.text = image.sprite ? "" : item ? item.displayName : empty;
     }
 }

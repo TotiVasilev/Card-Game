@@ -7,8 +7,10 @@ public class CardDetailView : MonoBehaviour {
     public Image artwork;
     public Text title, subtitle, attack, defense, body;
     public Button close;
-    [Tooltip("Visible area the artwork has to fill.")]
+    [Tooltip("Space for the painting. All of it is always visible.")]
     public Vector2 artworkWindow = new Vector2(244, 150);
+
+    Image backdrop;
 
     const string Gold = "#FFD27A", Faded = "#A99C86", Red = "#FF7A66";
 
@@ -50,8 +52,7 @@ public class CardDetailView : MonoBehaviour {
 
     // Owner is the name of the champion a signature item belongs to.
     public void ShowEquipment(EquipmentData item, string owner) {
-        var art = item.artworkLayer ? item.artworkLayer : item.cardArtwork;
-        ShowCommon(item.displayName, item.signature ? "Signature item" : "Universal item", item.faction, art, null);
+        ShowCommon(item.displayName, item.signature ? "Signature item" : "Universal item", item.faction, item.cardArtwork, null);
         attack.text = "+" + item.attackBonus;
         defense.text = "+" + item.defenseBonus;
 
@@ -84,7 +85,16 @@ public class CardDetailView : MonoBehaviour {
         artwork.sprite = art;
         artwork.color = art ? Color.white : new Color(.22f, .25f, .3f);
         artwork.material = material;
-        CardArt.Cover(artwork, artworkWindow);
+        CardArt.Fit(artwork, artworkWindow);
+        // The space beside the painting is filled with a blur of it.
+        if (!backdrop) {
+            backdrop = Instantiate(artwork, artwork.transform.parent);
+            backdrop.transform.SetSiblingIndex(artwork.transform.GetSiblingIndex());
+            backdrop.material = Resources.Load<Material>("Painting Blur");
+            backdrop.rectTransform.sizeDelta = artworkWindow;
+        }
+        backdrop.sprite = art;
+        backdrop.enabled = art;
     }
 
     static string Bonus(EquipmentData item) => "+" + item.attackBonus + " attack, +" + item.defenseBonus + " defense";

@@ -10,6 +10,8 @@ public class CardDissolve : MonoBehaviour {
 
     readonly List<Graphic> parts = new List<Graphic>();
     readonly List<Material> originals = new List<Material>();
+    // Lights and blurs. They fade out before the card itself burns.
+    readonly List<Graphic> lights = new List<Graphic>();
     Material material;
 
     public static CardDissolve On(Component card, Color edge) {
@@ -26,6 +28,9 @@ public class CardDissolve : MonoBehaviour {
     public IEnumerator Run(float from, float to, float seconds) {
         GetComponentsInChildren(parts);
         originals.Clear();
+        lights.Clear();
+        foreach (var part in parts) if (part.material.GetTag("CardEffect", false) != "") lights.Add(part);
+        parts.RemoveAll(lights.Contains);
         foreach (var part in parts) {
             originals.Add(part.material);
             part.material = material;
@@ -35,6 +40,7 @@ public class CardDissolve : MonoBehaviour {
             yield return null;
         }
         for (int i = 0; i < parts.Count; i++) parts[i].material = originals[i];
+        foreach (var light in lights) light.canvasRenderer.SetAlpha(to > 0 ? 0 : 1);
     }
 
     void SetAmount(float amount) {
@@ -46,6 +52,7 @@ public class CardDissolve : MonoBehaviour {
             used.SetFloat(Amount, amount);
             used.SetMatrix(ToCard, toCard);
         }
+        foreach (var light in lights) light.canvasRenderer.SetAlpha(Mathf.Clamp01(1 - amount * 5));
     }
 
     void OnDestroy() => Destroy(material);
