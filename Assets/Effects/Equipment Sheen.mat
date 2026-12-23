@@ -30,13 +30,16 @@ Material:
     m_Ints: []
     m_Floats:
     - _ColorMask: 15
-    - _Every: 7
+    - _Every: 2.6
+    - _Sparks: 1
     - _Stencil: 0
     - _StencilComp: 8
     - _StencilOp: 0
     - _StencilReadMask: 255
     - _StencilWriteMask: 255
+    - _Turn: 3.6
     m_Colors:
     - _Gleam: {r: 1, g: 0.85, b: 0.6, a: 1}
+    - _Runner: {r: 1, g: 0.6, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

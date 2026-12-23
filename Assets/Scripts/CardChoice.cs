@@ -35,7 +35,7 @@ public class CardChoice : MonoBehaviour {
         return choice;
     }
 
-    static void Fill(Transform child, Transform parent) {
+    public static void Fill(Transform child, Transform parent) {
         var rect = (RectTransform)child;
         rect.SetParent(parent, false);
         rect.anchorMin = Vector2.zero;

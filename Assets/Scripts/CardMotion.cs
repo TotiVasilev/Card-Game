@@ -29,6 +29,8 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public bool Carried => Dragging && !DragAims;
     // While held, the card stays where it is instead of gliding to its place.
     public bool Held { get; set; }
+    // Defeated, but still in its slot until it has crumbled.
+    public bool Fallen { get; set; }
     // Soft pulsing light around the card when nothing else is highlighting it.
     public Color Aura { get; set; }
     public RectTransform Rect => (RectTransform)transform;

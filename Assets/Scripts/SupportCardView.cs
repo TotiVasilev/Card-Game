@@ -7,8 +7,6 @@ public class SupportCardView : MonoBehaviour {
     public Text title, kind, effect;
     [Tooltip("Space for the painting. All of it is always visible.")]
     public Vector2 artworkWindow = new Vector2(164, 120);
-    [Tooltip("Only on the support card: the prefab that is used for field cards.")]
-    public SupportCardView fieldVersion;
 
     public void Show(SupportData card) {
         CardArt.Show(card.artwork, artwork, backdrop, artworkWindow);

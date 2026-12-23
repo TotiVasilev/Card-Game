@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,9 +11,71 @@ public class CardDetailView : MonoBehaviour {
     [Tooltip("Space for the painting. All of it is always visible.")]
     public Vector2 artworkWindow = new Vector2(244, 150);
 
-    Image backdrop;
+    Image backdrop, crest, attackGem, defenseGem;
+    Text attackLabel, defenseLabel;
+    ScreenLook look;
+    // Lower edge of the text about the card, and its upper edge with and without the row of numbers above it.
+    float bodyBottom, bodyTop, bodyTopAlone;
 
-    const string Gold = "#FFD27A", Faded = "#A99C86", Red = "#FF7A66";
+    const string Gold = "#FFD27A", Faded = "#A7A9B8", Red = "#FFA796";
+
+    // Gives the panel the look of the cards: the same lettering, and the numbers in the same gems.
+    public void Dress(ScreenLook screenLook) {
+        look = screenLook;
+        foreach (var old in new[] { "Attack icon", "Defense icon" }) {
+            var icon = transform.Find(old);
+            if (icon) icon.gameObject.SetActive(false);
+        }
+        attackGem = AddGem(look.attackGem, attack, -92, out attackLabel);
+        defenseGem = AddGem(look.defenseGem, defense, 22, out defenseLabel);
+        var mask = (RectTransform)artwork.transform.parent;
+        var frame = ScreenLook.Add((RectTransform)transform, "Frame", look.thinFrame, mask.anchoredPosition, mask.rect.size + Vector2.one * 4);
+        frame.type = Image.Type.Sliced;
+        crest = look.AddCrest((RectTransform)transform);
+
+        var rect = body.rectTransform;
+        bodyBottom = rect.anchoredPosition.y - rect.rect.height / 2;
+        bodyTop = rect.anchoredPosition.y + rect.rect.height / 2;
+        bodyTopAlone = mask.anchoredPosition.y - mask.rect.height / 2 - 10;
+    }
+
+    // Moves a number into a gem and writes its name beside it.
+    Image AddGem(Sprite sprite, Text number, float x, out Text label) {
+        float y = number.rectTransform.anchoredPosition.y;
+        var gem = ScreenLook.Add((RectTransform)transform, number.name + " gem", sprite, new Vector2(x, y), Vector2.one * 46);
+        label = Instantiate(number, transform);
+        label.name = number.name + " label";
+        label.font = look.body;
+        label.fontSize = 16;
+        label.alignment = TextAnchor.MiddleLeft;
+        label.color = subtitle.color;
+        label.rectTransform.anchoredPosition = new Vector2(x + 62, y);
+        label.rectTransform.sizeDelta = new Vector2(70, 40);
+        number.alignment = TextAnchor.MiddleCenter;
+        number.rectTransform.anchoredPosition = new Vector2(x, y + 1);
+        number.rectTransform.sizeDelta = new Vector2(46, 40);
+        number.transform.SetAsLastSibling();
+        number.gameObject.AddComponent<Outline>().effectColor = new Color(.02f, .015f, .03f, .9f);
+        return gem;
+    }
+
+    void ShowNumbers(bool visible) {
+        foreach (var part in new Graphic[] { attack, defense, attackLabel, defenseLabel, attackGem, defenseGem }) part.enabled = visible;
+        attackLabel.text = "Attack";
+        defenseLabel.text = "Defense";
+        float top = visible ? bodyTop : bodyTopAlone;
+        body.rectTransform.anchoredPosition = new Vector2(body.rectTransform.anchoredPosition.x, (top + bodyBottom) / 2);
+        body.rectTransform.sizeDelta = new Vector2(body.rectTransform.sizeDelta.x, top - bodyBottom);
+    }
+
+    // The sign on the upper edge says what kind of card this is, just like on the card.
+    void ShowCrest(Sprite sprite, Color color, float size) {
+        crest.sprite = sprite;
+        crest.color = color;
+        crest.rectTransform.sizeDelta = Vector2.one * size;
+        // Only the plain gem needs a rim: the seals have their own.
+        crest.transform.GetChild(0).gameObject.SetActive(sprite == look.gem);
+    }
 
     public void Hide() => gameObject.SetActive(false);
 
@@ -22,37 +85,41 @@ public class CardDetailView : MonoBehaviour {
         var form = champion.Form;
         string stage = champion.IsFinalForm ? "Final form" : champion.Signature ? "Signature form" : "Base form";
         ShowCommon(form.displayName, "Champion  •  " + stage, data.faction, form.artwork, champion.IsFinalForm ? data.finalFormMaterial : null);
+        ShowCrest(look.gem, data.auraColor, 26);
+        ShowNumbers(true);
         attack.text = champion.Attack.ToString();
-        defense.text = champion.Damage > 0 ? "<color=" + Red + ">" + champion.Health + "</color> / " + champion.Defense : champion.Defense.ToString();
+        defense.text = champion.Damage > 0 ? "<color=" + Red + ">" + champion.Health + "</color>" : champion.Defense.ToString();
+        if (champion.Damage > 0) defenseLabel.text += "\n<color=" + Faded + ">of " + champion.Defense + "</color>";
 
+        // Without forms to come there is room for empty lines.
+        bool roomy = champion.IsFinalForm;
         var text = new StringBuilder();
         if (!string.IsNullOrEmpty(status)) text.AppendLine("<color=" + Gold + ">" + status + "</color>");
-        if (data.ability) text.AppendLine("<b>" + data.ability.displayName + "</b>");
+        if (data.ability) text.Append("<color=" + Gold + ">" + data.ability.displayName + ":</color> ");
         if (!string.IsNullOrEmpty(form.effect)) text.AppendLine(form.effect);
-        if (text.Length > 0) text.AppendLine();
 
         if (inPlay && champion.Equipment.Count > 0) {
+            if (roomy) text.AppendLine();
             foreach (var card in champion.Equipment) {
                 var item = (EquipmentData)card.Data;
                 text.AppendLine(item.displayName + "  <color=" + Faded + ">" + Bonus(item) + (champion.ItemsDoubled ? ", doubled" : "") + "</color>");
             }
-            text.AppendLine();
         }
-        if (inPlay) {
-            int before = text.Length;
+        if (inPlay && champion.Buffs.Any()) {
+            if (roomy) text.AppendLine();
             foreach (var buff in champion.Buffs) text.AppendLine(buff.Source + "  <color=" + Faded + ">" + buff.Summary + "</color>");
-            if (text.Length > before) text.AppendLine();
         }
-        text.AppendLine("<color=" + Gold + ">Forms</color>");
-        AddForm(text, data.baseForm, "", form, false);
-        AddForm(text, data.signatureForm, "signature item", form, champion.Level < 1);
-        AddForm(text, data.finalForm, "+ universal item", form, champion.Level < 2);
+        if (champion.Level < 2) text.AppendLine("<color=" + Gold + ">Evolves into</color>");
+        if (champion.Level < 1) AddForm(text, data.signatureForm, "signature item");
+        if (champion.Level < 2) AddForm(text, data.finalForm, "+ universal item");
         body.text = text.ToString().TrimEnd();
     }
 
     // Owner is the name of the champion a signature item belongs to.
     public void ShowEquipment(EquipmentData item, string owner) {
         ShowCommon(item.displayName, item.signature ? "Signature item" : "Universal item", item.faction, item.cardArtwork, null);
+        ShowCrest(look.equipmentSeal, Color.white, 30);
+        ShowNumbers(true);
         attack.text = "+" + item.attackBonus;
         defense.text = "+" + item.defenseBonus;
 
@@ -67,9 +134,11 @@ public class CardDetailView : MonoBehaviour {
 
     public void ShowSupport(SupportData support, string status) {
         ShowCommon(support.displayName, support.IsField ? "Field card" : "Support card", support.faction, support.artwork, null);
+        ShowCrest(support.IsField ? look.fieldSeal : look.supportSeal, Color.white, 30);
         var boost = support as StatBoostSupport;
-        attack.text = boost ? "+" + boost.attackBonus : "–";
-        defense.text = boost ? "+" + boost.defenseBonus : "–";
+        ShowNumbers(boost);
+        attack.text = boost ? "+" + boost.attackBonus : "";
+        defense.text = boost ? "+" + boost.defenseBonus : "";
 
         var text = new StringBuilder();
         if (!string.IsNullOrEmpty(status)) text.AppendLine("<color=" + Gold + ">" + status + "</color>").AppendLine();
@@ -99,11 +168,10 @@ public class CardDetailView : MonoBehaviour {
 
     static string Bonus(EquipmentData item) => "+" + item.attackBonus + " attack, +" + item.defenseBonus + " defense";
 
-    static void AddForm(StringBuilder text, ChampionData.Form form, string needs, ChampionData.Form current, bool upcoming) {
-        string line = form.displayName + "  " + form.attack + " / " + form.defense;
-        if (needs != "") line += "  (" + needs + ")";
-        // The forms that are still to come also say what their ability will do.
-        if (upcoming && !string.IsNullOrEmpty(form.effect)) line += "\n" + form.effect;
-        text.AppendLine(form == current ? line : "<color=" + Faded + ">" + line + "</color>");
+    // A form that is still to come, with what its ability will do.
+    static void AddForm(StringBuilder text, ChampionData.Form form, string needs) {
+        text.Append(form.displayName + "  " + form.attack + " / " + form.defense + "  <color=" + Faded + ">(" + needs + ")");
+        if (!string.IsNullOrEmpty(form.effect)) text.Append("\n" + form.effect);
+        text.AppendLine("</color>");
     }
 }

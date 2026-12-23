@@ -29,7 +29,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Bottom: 0.5532258
+    - _Bottom: 0.533871
     - _ColorMask: 15
     - _Fade: 0.022
     - _Floor: 0.1
@@ -39,7 +39,7 @@ Material:
     - _StencilOp: 0
     - _StencilReadMask: 255
     - _StencilWriteMask: 255
-    - _Top: 0.9483871
+    - _Top: 0.92903227
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

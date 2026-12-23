@@ -55,7 +55,7 @@ public class CardView : MonoBehaviour {
         var form = champion.Form;
         title.text = form.displayName;
         faction.text = data.faction;
-        effect.text = data.ability ? "<b><color=#FFD27A>" + data.ability.displayName + "</color></b>\n" + form.effect : form.effect;
+        effect.text = data.ability ? "<color=#FFD27A>" + data.ability.displayName + "</color>\n" + form.effect : form.effect;
         attack.text = champion.Attack.ToString();
         defense.text = Mathf.Max(0, champion.Health).ToString();
         defense.color = champion.Damage > 0 ? Hurt : defenseColor;
@@ -76,7 +76,7 @@ public class CardView : MonoBehaviour {
 
         // A second universal item takes the signature item's place.
         var items = champion.Universals;
-        tint.color = champion.Frozen ? new Color(.4f, .75f, 1, .5f) : Color.clear;
+        tint.color = champion.Frozen ? new Color(.2f, .55f, 1, .32f) : Color.clear;
         buffs.Show(champion.Buffs);
         buffs.SetCardAngle(-numberAngle);
         SetSlot(signatureSlot, signatureLabel, champion.Signature ? champion.Signature : items.Count > 1 ? items[1] : null, "S");

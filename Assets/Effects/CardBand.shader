@@ -4,6 +4,9 @@ Shader "Cards/Card Band" {
         [PerRendererData] _MainTex ("Signs", 2D) = "white" {}
         _Speed ("Speed (repeats per second)", Range(-.2,.2)) = .012
         _Glow ("Passing light", Range(0,2)) = 1
+        // Set by CardLights: how long the signs have been moving, and 0 while they rest.
+        _Clock ("Time", Float) = 0
+        _Life ("Moving", Range(0,1)) = 0
         [HideInInspector] _StencilComp ("Stencil Comparison", Float) = 8
         [HideInInspector] _Stencil ("Stencil ID", Float) = 0
         [HideInInspector] _StencilOp ("Stencil Operation", Float) = 0
@@ -47,11 +50,11 @@ Shader "Cards/Card Band" {
                 return o;
             }
 
-            float _Speed, _Glow;
+            float _Speed, _Glow, _Clock, _Life;
 
             fixed4 frag(v2f i) : SV_Target {
-                float shape = tex2D(_MainTex, float2(i.uv.x - _Time.y * _Speed, i.uv.y)).a;
-                float light = pow(.5 + .5 * sin(i.uv.x * 6.28318 - _Time.y * .9), 6) * _Glow;
+                float shape = tex2D(_MainTex, float2(i.uv.x - _Clock * _Speed, i.uv.y)).a;
+                float light = pow(.5 + .5 * sin(i.uv.x * 6.28318 - _Clock * .9), 6) * _Glow * _Life;
                 return fixed4(lerp(i.color.rgb, 1, saturate(light * .7)), shape * i.color.a * saturate(.62 + light * .5));
             }
             ENDCG

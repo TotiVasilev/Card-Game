@@ -11,6 +11,8 @@ public enum Phase { Main, Battle }
 public class Card {
     public readonly CardData Data;
     public readonly PlayerState Owner;
+    // Its place in the champion or support row while it is in play. It never changes until the card leaves.
+    public int Slot { get; internal set; }
     public Card(CardData data, PlayerState owner) { Data = data; Owner = owner; }
 }
 
@@ -164,6 +166,19 @@ public class PlayerState {
     // Support cards used this turn, and whether the one rescue per match has happened.
     internal int SupportsPlayed;
     public bool SaveUsed { get; internal set; }
+
+    public bool IsFreeForChampion(int slot) => slot >= 0 && slot < MatchState.FieldSize && !Field.Exists(c => c.Card.Slot == slot);
+    public bool IsFreeForSupport(int slot) => slot >= 0 && slot < MatchState.SupportSize && !Support.Exists(c => c.Slot == slot);
+
+    // The wanted place, or the first free one if that is taken or none was chosen.
+    static int Place(int wanted, Predicate<int> isFree) {
+        if (isFree(wanted)) return wanted;
+        int slot = 0;
+        while (!isFree(slot)) slot++;
+        return slot;
+    }
+    internal int PlaceForChampion(int wanted) => Place(wanted, IsFreeForChampion);
+    internal int PlaceForSupport(int wanted) => Place(wanted, IsFreeForSupport);
 
     internal Card Draw() {
         if (Deck.Count == 0) return null;
@@ -382,8 +397,10 @@ public class MatchState {
 
     public bool CanDiscard(Card card) => CanAct(card);
 
-    public ChampionInPlay Deploy(Card card) {
+    // Without a free slot of its own choice the champion takes the first free one.
+    public ChampionInPlay Deploy(Card card, int slot = -1) {
         if (!CanDeploy(card)) return null;
+        card.Slot = Active.PlaceForChampion(slot);
         Spend(card);
         var champion = new ChampionInPlay(card);
         Active.Field.Add(champion);
@@ -402,8 +419,8 @@ public class MatchState {
         return true;
     }
 
-    // Choice is one of ChoicesFor. It can be left out when there is only one.
-    public bool PlaySupport(Card card, ChampionInPlay target, Card choice = null) {
+    // Choice is one of ChoicesFor. It can be left out when there is only one. Slot is for cards that stay on the table.
+    public bool PlaySupport(Card card, ChampionInPlay target, Card choice = null, int slot = -1) {
         if (!CanPlaySupport(card, target)) return false;
         var support = (SupportData)card.Data;
         var choices = ChoicesFor(card, target);
@@ -420,6 +437,7 @@ public class MatchState {
             return true;
         }
         if (support.Stays) {
+            card.Slot = Active.PlaceForSupport(slot);
             Active.Support.Add(card);
             target.Supports.Add(card);
         }

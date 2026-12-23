@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Turns a card to ash, or brings it back. It is added to a card the first time that is needed.
+// Turns a card to ash. It is added to a card the first time that is needed.
 public class CardDissolve : MonoBehaviour {
     static readonly int Amount = Shader.PropertyToID("_Amount"), Edge = Shader.PropertyToID("_Edge"),
         Seed = Shader.PropertyToID("_Seed"), ToCard = Shader.PropertyToID("_ToCard");
@@ -42,6 +42,9 @@ public class CardDissolve : MonoBehaviour {
         for (int i = 0; i < parts.Count; i++) parts[i].material = originals[i];
         foreach (var light in lights) light.canvasRenderer.SetAlpha(to > 0 ? 0 : 1);
     }
+
+    // Shows the card again after it was gone.
+    public void Restore() { foreach (var light in lights) light.canvasRenderer.SetAlpha(1); }
 
     void SetAmount(float amount) {
         var canvas = parts[0].canvas.rootCanvas.transform;

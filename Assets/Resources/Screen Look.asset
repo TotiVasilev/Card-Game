@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b60ef9c97333cd54387b386a365a8d48, type: 3}
+  m_Name: Screen Look
+  m_EditorClassIdentifier: Assembly-CSharp::ScreenLook
+  heading: {fileID: 12800000, guid: 8cb531adc7bca284d8bb3b14f7df5d4f, type: 3}
+  body: {fileID: 12800000, guid: fb2927f27ced3b547a7f14f3f309cf8d, type: 3}
+  headingFrom: 17
+  button: {fileID: 21300000, guid: 65c09f9e721d3564698921f182a2cafa, type: 3}
+  thinFrame: {fileID: 21300000, guid: 1a6b05888e823e84792ab596c6117009, type: 3}
+  attackGem: {fileID: 21300000, guid: 52f503765635d3f45accdd170239d361, type: 3}
+  defenseGem: {fileID: 21300000, guid: be53fd0e2d78f0f4cb3226a5340bab18, type: 3}
+  gem: {fileID: 21300000, guid: 6122be65bcaef1346b09c4ab9660fc12, type: 3}
+  gemRim: {fileID: 21300000, guid: df9e589eb8c22a14585cf4cead2540f3, type: 3}
+  supportSeal: {fileID: 21300000, guid: 1783bde0aa92f0e43b4bfc5dc5308a91, type: 3}
+  fieldSeal: {fileID: 21300000, guid: ad2d0739d63b26c43a12e523989462b2, type: 3}
+  equipmentSeal: {fileID: 21300000, guid: d7b7a9bd5029f0f40a66cafddb0b7a4a, type: 3}
+  runes: {fileID: 21300000, guid: a31f4007358d43649a7fc5c6d0f5619b, type: 3}
+  runesMaterial: {fileID: 2100000, guid: 530e894ae022a1542a94b7dac9c1e284, type: 2}
+  runesColor: {r: 0.7, g: 0.88, b: 1, a: 0.9}
