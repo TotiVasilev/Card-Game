@@ -8,7 +8,7 @@ public class RandomDamageField : FieldData {
     public int damage = 2;
 
     public override void OnTurnStart(MatchState match, FieldInPlay field) {
-        var everyone = match.Human.Field.Concat(match.Opponent.Field).ToList();
+        var everyone = match.Everyone.ToList();
         if (everyone.Count > 0) match.DealDamage(everyone[match.Random.Next(everyone.Count)], damage);
     }
 }

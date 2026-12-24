@@ -16,7 +16,7 @@ public class MainMenu : MonoBehaviour {
     }
 
     readonly List<Page> pages = new List<Page>();
-    Page home, decks, options, current;
+    Page home, decks, options, friends, current;
     ChampionShowcase showcase;
     CanvasGroup group;
     MenuButton play, solo, friend, deckButton, optionsButton, exit;
@@ -24,22 +24,27 @@ public class MainMenu : MonoBehaviour {
     float unfolded;
     bool choosing, open;
     Action startSolo;
+    FriendRoom room;
     Action refreshOptions;
 
     public bool IsOpen => open;
 
     // MakeFace creates the picture of a card under the given parent.
-    public static MainMenu Create(Transform parent, CardView championPrefab, Func<CardData, Transform, GameObject> makeFace, Action startSolo) {
+    public static MainMenu Create(Transform parent, CardView championPrefab, Func<CardData, Transform, GameObject> makeFace, Action startSolo, FriendRoom room) {
         var menu = new GameObject("Main menu", typeof(RectTransform)).AddComponent<MainMenu>();
         CardChoice.Fill(menu.transform, parent);
         var floor = menu.gameObject.AddComponent<Image>();
         floor.color = new Color(.02f, .025f, .05f);
         menu.group = menu.gameObject.AddComponent<CanvasGroup>();
         menu.startSolo = startSolo;
+        menu.room = room;
         menu.showcase = ChampionShowcase.Create(menu.transform, championPrefab, DeckList.Get.decks, new Vector2(-385, -4));
         menu.BuildHome();
         menu.BuildDecks(championPrefab, makeFace);
         menu.BuildOptions();
+        menu.friends = menu.AddPage("Friends");
+        menu.AddHeader(menu.friends, "Play with a friend");
+        FriendPage.Create(menu.friends.root, room);
         return menu;
     }
 
@@ -74,12 +79,15 @@ public class MainMenu : MonoBehaviour {
         var small = new Vector2(276, 56);
         play = MenuButton.Create(column, "Play", large, 30, () => choosing = !choosing);
         solo = MenuButton.Create(column, "Solo vs AI", small, 23, () => startSolo(), "");
-        friend = MenuButton.Create(column, "Invite a friend", small, 23, null, "Coming soon");
+        friend = MenuButton.Create(column, "Invite a friend", small, 23, () => Go(friends), "With a room code");
         deckButton = MenuButton.Create(column, "Decks", large, 30, () => Go(decks));
         optionsButton = MenuButton.Create(column, "Options", large, 30, () => Go(options));
         exit = MenuButton.Create(column, "Exit", large, 30, Quit);
         foreach (var button in new[] { solo, friend })
             if (!button.TryGetComponent<CanvasGroup>(out _)) button.gameObject.AddComponent<CanvasGroup>();
+        // Friends need the same version to play together, so everybody can see theirs.
+        var version = look.Write(home.root, "Version " + Application.version, 15, new Vector2(-92, 20), new Vector2(160, 24), TextAnchor.MiddleRight, new Color(.72f, .72f, .78f, .8f));
+        version.rectTransform.anchorMin = version.rectTransform.anchorMax = new Vector2(1, 0);
         ArrangeHome();
     }
 
@@ -99,7 +107,7 @@ public class MainMenu : MonoBehaviour {
         foreach (var button in new[] { solo, friend }) {
             button.gameObject.SetActive(strength > 0);
             var fade = button.GetComponent<CanvasGroup>();
-            fade.alpha = strength * (button == friend ? .55f : 1);
+            fade.alpha = strength;
             fade.blocksRaycasts = strength >= 1;
         }
     }
@@ -184,6 +192,8 @@ public class MainMenu : MonoBehaviour {
     public void Close() => open = false;
 
     void Go(Page page) {
+        // Nobody waits in a room that isn't on the screen.
+        if (page != friends) room.Close();
         current = page;
         solo.Note.text = "Your deck: " + DeckList.Get.Chosen.Title;
         refreshOptions();

@@ -11,7 +11,7 @@ public class BlastAbility : ChampionAbility {
     public override EffectLook Look => EffectLook.Blast;
 
     public override void OnFallen(MatchState match, ChampionInPlay self, AbilityUse use) {
-        match.DealDamage(match.Human.Field.Concat(match.Opponent.Field), damage[self.Level]);
+        match.DealDamage(match.Everyone, damage[self.Level]);
         if (lifeLoss[self.Level] > 0) match.DamagePlayer(match.EnemyOf(self.Card.Owner), lifeLoss[self.Level], use);
     }
 }

@@ -48,6 +48,8 @@ public class PrototypeGame : MonoBehaviour {
     public float opponentDelay = .9f, dealDelay = .12f;
     [Tooltip("Seconds to hold the left button on a card before its details open.")]
     public float holdTime = .55f;
+    [Tooltip("Seconds a player has to think in a turn. The time stands still while cards take effect.")]
+    public float turnSeconds = 45;
 
     static readonly Color Playable = new Color(1, .78f, .35f, .3f), Selected = new Color(1, .85f, .4f, 1), Target = new Color(.35f, .9f, 1, 1), FreeSlot = new Color(.35f, .9f, 1, .42f),
         CanAttack = new Color(1, .7f, .2f, .75f), AttackTarget = new Color(1, .25f, .15f, 1), PossibleTarget = new Color(1, .3f, .2f, .5f);
@@ -56,6 +58,14 @@ public class PrototypeGame : MonoBehaviour {
     public MatchState Match { get; private set; }
     DeckData playerDeck, opponentDeck;
     MainMenu menu;
+    TurnClock clock;
+    float timeLeft;
+    // The room for a match with a friend, and that match. It is null when playing against the computer.
+    readonly FriendRoom room = new FriendRoom();
+    OnlineMatch online;
+    Button leave;
+    // Until when a second click on that button really leaves an online match.
+    float leaveUntil;
 
     readonly Dictionary<Card, CardMotion> views = new Dictionary<Card, CardMotion>();
     // Guarding: a champion that has stepped in front of another one to take a hit.
@@ -89,10 +99,10 @@ public class PrototypeGame : MonoBehaviour {
         opponentArena = FieldView.Create(background.tableRing, false);
         choice = CardChoice.Create(cardLayer.parent, turnTitle.font);
         pile = PileView.Create(cardLayer.parent, turnTitle.font);
-        endTurn.onClick.AddListener(() => { if (PlayerCanAct) BeginOpponentTurn(); });
+        endTurn.onClick.AddListener(EndPlayerTurn);
         battle.onClick.AddListener(BeginPlayerBattle);
         restart.onClick.AddListener(NewGame);
-        playAgain.onClick.AddListener(NewGame);
+        playAgain.onClick.AddListener(PlayAgain);
         boardZone.onClick.AddListener(() => PlaySelected(card => TryDeploy(card, PointerOnScreen)));
         discardZone.onClick.AddListener(() => ClickDiscard(Match.Human));
         opponent.life.button.onClick.AddListener(AttackOpponentWithSelected);
@@ -100,12 +110,18 @@ public class PrototypeGame : MonoBehaviour {
         background.Clicked += () => Select(null);
         slotColors = player.slots.Select(s => s.GetComponent<Image>().color).ToArray();
         supportColors = player.supportSlots.Select(s => s.GetComponent<Image>().color).ToArray();
-        menu = MainMenu.Create(cardLayer.parent, championPrefab, CreatePicture, StartMatch);
+        menu = MainMenu.Create(cardLayer.parent, championPrefab, CreatePicture, StartMatch, room);
+        clock = TurnClock.Create((RectTransform)battle.transform, (RectTransform)endTurn.transform);
+        room.Started += StartOnlineMatch;
+        room.FriendGone += OnFriendGone;
         OpenMenu();
     }
 
+    void OnDestroy() => room.Close();
+
     void OpenMenu() {
         ClearTable();
+        online = null;
         menu.Open();
     }
 
@@ -114,7 +130,48 @@ public class PrototypeGame : MonoBehaviour {
         playerDeck = DeckList.Get.Chosen;
         opponentDeck = DeckList.Get.OpponentOf(playerDeck);
         menu.Close();
+        online = null;
         NewGame();
+    }
+
+    void StartOnlineMatch(OnlineMatch match) {
+        online = match;
+        playerDeck = match.Mine;
+        opponentDeck = match.Theirs;
+        menu.Close();
+        NewGame();
+    }
+
+    void PlayAgain() {
+        if (online == null) NewGame();
+        else room.AskAgain();
+    }
+
+    // Leaving a friend in the middle of a match takes two clicks.
+    void Leave() {
+        if (online != null && Match != null && Match.Winner == null && room.State == RoomState.Playing && Time.unscaledTime > leaveUntil) {
+            leaveUntil = Time.unscaledTime + 3;
+            return;
+        }
+        OpenMenu();
+    }
+
+    // The other player has left, or the connection broke. A match that isn't over ends here.
+    void OnFriendGone(bool left) {
+        if (Match == null || Match.Winner != null) return;
+        StopMatch(left ? "Victory" : "Connection lost", left ? "Your friend has left the match." : "The connection to your friend broke.", left);
+    }
+
+    void StopMatch(string title, string reason, bool won) {
+        StopAllCoroutines();
+        Select(null);
+        choice.Close();
+        arrow.Hide();
+        resolving = true;
+        turnTitle.text = title;
+        Say(reason);
+        ShowEnd(title, reason, won);
+        Run(OpenEndScreen());
     }
 
     // Gives the panels, buttons and card piles of the scene the look of the cards.
@@ -129,18 +186,19 @@ public class PrototypeGame : MonoBehaviour {
         }
         details.Dress(look);
         // The ways back to the main menu are copies of the buttons beside them.
-        AddMenuButton(restart, "Menu", new Vector2(-((RectTransform)restart.transform).rect.width - 14, 0));
+        leave = AddMenuButton(restart, "Menu", new Vector2(-((RectTransform)restart.transform).rect.width - 14, 0));
         AddMenuButton(playAgain, "Main menu", new Vector2(0, -((RectTransform)playAgain.transform).rect.height - 14));
     }
 
-    void AddMenuButton(Button beside, string words, Vector2 offset) {
+    Button AddMenuButton(Button beside, string words, Vector2 offset) {
         var button = Instantiate(beside, beside.transform.parent);
         button.name = words;
         // Behind everything that covers the button beside it.
         button.transform.SetSiblingIndex(beside.transform.GetSiblingIndex() + 1);
         ((RectTransform)button.transform).anchoredPosition += offset;
         button.GetComponentInChildren<Text>().text = words;
-        button.onClick.AddListener(OpenMenu);
+        button.onClick.AddListener(Leave);
+        return button;
     }
 
     // Ends whatever is happening and takes every card off the table.
@@ -162,12 +220,16 @@ public class PrototypeGame : MonoBehaviour {
         details.Hide();
         arrow.Hide();
         holdRing.Progress = 0;
+        clock.Hide();
+        leaveUntil = 0;
         Match = null;
     }
 
     void NewGame() {
         ClearTable();
-        Match = new MatchState(playerDeck.cards, opponentDeck.cards, new System.Random());
+        // With the same seed and the same order of the players, both computers of an online match play the same match.
+        Match = new MatchState(playerDeck.cards, opponentDeck.cards, online != null ? new System.Random(online.Seed) : new System.Random(), online != null && !online.Hosting);
+        restart.gameObject.SetActive(online == null);
         player.life.ResetTo(Match.Human.Life);
         opponent.life.ResetTo(Match.Opponent.Life);
         Run(Deal(), () => {
@@ -201,10 +263,41 @@ public class PrototypeGame : MonoBehaviour {
         else BeginOpponentTurn();
     }
 
-    void BeginPlayerTurn() => Run(PlayerTurn());
+    void BeginPlayerTurn() {
+        timeLeft = turnSeconds;
+        Run(PlayerTurn());
+    }
+
+    void EndPlayerTurn() {
+        if (!PlayerCanAct) return;
+        Tell(new Move(MoveKind.EndTurn));
+        BeginOpponentTurn();
+    }
+
+    // Runs while a player can think. The computer and a friend end their turns themselves.
+    void UpdateClock() {
+        bool stopped = online != null && room.State != RoomState.Playing;
+        if (stopped || Match.Winner != null || Match.Active == null || dealing) { clock.Hide(); return; }
+        bool mine = Match.Active == Match.Human, paused = resolving || striking || opponentAims;
+        if (!paused) timeLeft = Mathf.Max(0, timeLeft - Time.deltaTime);
+        clock.Show(timeLeft, turnSeconds, mine, paused);
+        if (timeLeft > 0 || !mine || !PlayerCanAct) return;
+        choice.Close();
+        effects.Banner("Time's up", new Color(1, .45f, .3f));
+        EndPlayerTurn();
+    }
 
     // If something goes wrong in the opponent's turn it ends there, so the match goes on.
-    void BeginOpponentTurn() => Run(OpponentTurn(), () => { if (Match.Winner == null && Match.Active == Match.Opponent) BeginPlayerTurn(); });
+    void BeginOpponentTurn() {
+        timeLeft = turnSeconds;
+        Run(OpponentTurn(), () => {
+            if (Match.Winner != null || Match.Active != Match.Opponent) return;
+            if (online != null) ContinueFriendTurn(); else BeginPlayerTurn();
+        });
+    }
+
+    // After an error in showing a friend's move, the rest of their turn still counts.
+    void ContinueFriendTurn() => Run(FriendMoves(), () => { if (Match.Winner == null && Match.Active == Match.Opponent) ContinueFriendTurn(); });
 
     // Like StartCoroutine, but an error doesn't leave the game waiting forever: it is logged, everything on the table
     // is put in order again, and then onError continues.
@@ -278,9 +371,14 @@ public class PrototypeGame : MonoBehaviour {
         ShowEmptyDeckDamage(opponent);
         ShowChampions();
         if (CheckForEnd()) yield break;
-        yield return new WaitForSeconds(opponentDelay * GameOptions.OpponentPace);
+        // The other player's computer is a little ahead already.
+        yield return new WaitForSeconds(online != null ? .3f : opponentDelay * GameOptions.OpponentPace);
         yield return TriggerFields();
         if (CheckForEnd()) yield break;
+        if (online != null) {
+            yield return FriendMoves();
+            yield break;
+        }
         while (PlayOpponentCard()) {
             while (resolving) yield return null;
             if (Match.Winner != null) yield break;
@@ -299,6 +397,64 @@ public class PrototypeGame : MonoBehaviour {
             yield return new WaitForSeconds(opponentDelay * GameOptions.OpponentPace * .6f);
         }
         BeginPlayerTurn();
+    }
+
+    // ---------- Playing with a friend ----------
+
+    // Tells the other player's computer what this player is about to do. Call it before the rules are applied.
+    void Tell(Move move) {
+        if (online == null) return;
+        move.Checksum = Match.Checksum();
+        room.Tell(move);
+    }
+
+    static int PlaceInHand(Card card) => card.Owner.Hand.IndexOf(card);
+
+    // Does what the other player does until their turn is over.
+    IEnumerator FriendMoves() {
+        while (Match.Winner == null) {
+            Move move;
+            while (resolving || !room.TryGetMove(out move)) yield return null;
+            if (move.Checksum != Match.Checksum()) { LoseTrack(); yield break; }
+            if (move.Kind == MoveKind.EndTurn) { BeginPlayerTurn(); yield break; }
+            if (move.Kind == MoveKind.Battle) {
+                if (!Match.BeginBattle()) { LoseTrack(); yield break; }
+                AnnounceBattle("Opponent's battle");
+                yield return new WaitForSeconds(.6f);
+                continue;
+            }
+            var enemies = move.TargetIsEnemy ? Match.Human.Field : Match.Opponent.Field;
+            var target = enemies.Find(c => c.Card.Slot == move.Target);
+            if (move.Kind == MoveKind.Attack) {
+                var attacker = Match.Opponent.Field.Find(c => c.Card.Slot == move.Slot);
+                if (attacker == null || !(target != null ? Match.CanAttack(attacker, target) : Match.CanAttackPlayer(attacker))) { LoseTrack(); yield break; }
+                yield return ShowOpponentAim(attacker, target);
+                yield return Strike(attacker, target);
+                continue;
+            }
+            var card = Match.Opponent.Hand.ElementAtOrDefault(move.Hand);
+            if (card == null || !PlayFriendCard(move, card, target)) { LoseTrack(); yield break; }
+            // Lets the card arrive before the next one moves.
+            yield return new WaitForSeconds(.45f);
+        }
+    }
+
+    bool PlayFriendCard(Move move, Card card, ChampionInPlay target) {
+        if (move.Kind == MoveKind.Deploy) return Deploy(card, move.Slot);
+        if (move.Kind == MoveKind.Equip) return target != null && Equip(card, target);
+        if (move.Kind == MoveKind.Discard) return Discard(card);
+        if (!(card.Data is SupportData) || !Match.CanPlaySupport(card, target)) return false;
+        var choices = Match.ChoicesFor(card, target);
+        if (choices.Count > 0 && (move.Choice < 0 || move.Choice >= choices.Count)) return false;
+        Run(UseSupport(card, target, choices.Count > 0 ? choices[move.Choice] : null, move.Slot));
+        return true;
+    }
+
+    // The two computers don't agree about the match any more, so it can't go on.
+    void LoseTrack() {
+        Debug.LogError("Online play: the two games are no longer the same.");
+        room.Close();
+        StopMatch("Match stopped", "The two games no longer agree with each other.", false);
     }
 
     FieldView ArenaOf(PlayerState owner) => owner == Match.Human ? playerArena : opponentArena;
@@ -453,12 +609,27 @@ public class PrototypeGame : MonoBehaviour {
         if (Match.Winner == null) return false;
         bool won = Match.Winner == Match.Human;
         turnTitle.text = won ? "Victory" : "Defeat";
-        endTitle.text = won ? "Victory" : "Defeat";
-        endTitle.color = won ? new Color(1, .82f, .4f) : new Color(.95f, .35f, .3f);
-        endMessage.text = won ? "Your legends stand triumphant." : "Your legends have fallen.";
+        ShowEnd(won ? "Victory" : "Defeat", won ? "Your legends stand triumphant." : "Your legends have fallen.", won);
         Run(OpenEndScreen());
         Refresh();
         return true;
+    }
+
+    string endReason;
+
+    void ShowEnd(string title, string reason, bool won) {
+        endTitle.text = title;
+        endTitle.color = won ? new Color(1, .82f, .4f) : new Color(.95f, .35f, .3f);
+        endMessage.text = endReason = reason;
+    }
+
+    // Another match with a friend needs both players.
+    void UpdateEndScreen() {
+        bool here = online == null || room.State == RoomState.Playing;
+        playAgain.interactable = here && !room.IWantMore;
+        playAgain.GetComponentInChildren<Text>().text = room.IWantMore ? "Waiting..." : "Play again";
+        endMessage.text = room.FriendWantsMore ? "Your friend wants to play again."
+            : !here && Match != null && Match.Winner != null ? "Your friend has left." : endReason;
     }
 
     IEnumerator OpenEndScreen() {
@@ -470,7 +641,9 @@ public class PrototypeGame : MonoBehaviour {
     // ---------- Battle ----------
 
     void BeginPlayerBattle() {
-        if (!PlayerCanAct || !Match.BeginBattle()) return;
+        if (!PlayerCanAct || !Match.CanBeginBattle) return;
+        Tell(new Move(MoveKind.Battle));
+        Match.BeginBattle();
         selected = null;
         AnnounceBattle("Your battle");
         Say(BattleHint);
@@ -569,7 +742,10 @@ public class PrototypeGame : MonoBehaviour {
     // A null target means the opponent.
     void TryAttack(ChampionInPlay attacker, ChampionInPlay target) {
         if (attacker == null) return;
-        if (target != null ? Match.CanAttack(attacker, target) : Match.CanAttackPlayer(attacker)) Run(Strike(attacker, target));
+        if (target != null ? Match.CanAttack(attacker, target) : Match.CanAttackPlayer(attacker)) {
+            Tell(new Move(MoveKind.Attack) { Slot = attacker.Card.Slot, Target = target != null ? target.Card.Slot : -1, TargetIsEnemy = true });
+            Run(Strike(attacker, target));
+        }
         else Say(target == null && Match.CanAttackWith(attacker) ? "Defeat the opponent's champions first." : "That attack isn't possible.");
     }
 
@@ -733,8 +909,9 @@ public class PrototypeGame : MonoBehaviour {
     // ---------- Playing cards ----------
 
     bool Deploy(Card card, int slot = -1) {
+        if (!Match.CanDeploy(card)) return false;
+        if (card.Owner == Match.Human) Tell(new Move(MoveKind.Deploy) { Hand = PlaceInHand(card), Slot = slot });
         var champion = Match.Deploy(card, slot);
-        if (champion == null) return false;
         var view = views[card];
         view.SetFaceUp(true);
         Say((card.Owner == Match.Human ? "You play " : "The opponent plays ") + card.Data.CardName + ".");
@@ -747,8 +924,10 @@ public class PrototypeGame : MonoBehaviour {
     }
 
     bool Equip(Card card, ChampionInPlay target) {
+        if (!Match.CanEquip(card, target)) return false;
+        if (card.Owner == Match.Human) Tell(new Move(MoveKind.Equip) { Hand = PlaceInHand(card), Target = target.Card.Slot });
         bool wasFinalForm = target.IsFinalForm;
-        if (!Match.Equip(card, target)) return false;
+        Match.Equip(card, target);
         var item = views[card];
         var champion = views[target.Card];
         views.Remove(card);
@@ -800,6 +979,10 @@ public class PrototypeGame : MonoBehaviour {
         resolving = true;
         var support = (SupportData)card.Data;
         bool human = card.Owner == Match.Human;
+        if (human) Tell(new Move(MoveKind.Support) {
+            Hand = PlaceInHand(card), Slot = slot, Target = target != null ? target.Card.Slot : -1,
+            TargetIsEnemy = target != null && target.Card.Owner == Match.Opponent, Choice = Match.ChoicesFor(card, target).IndexOf(picked)
+        });
         var view = views[card];
         selected = hovered = null;
         shown = view;
@@ -899,10 +1082,18 @@ public class PrototypeGame : MonoBehaviour {
     }
 
     void TryDiscard(Card card) {
-        if (!Match.Discard(card)) { Say("No actions left. End your turn."); return; }
+        if (!Discard(card)) Say("No actions left. End your turn.");
+    }
+
+    bool Discard(Card card) {
+        if (!Match.CanDiscard(card)) return false;
+        bool human = card.Owner == Match.Human;
+        if (human) Tell(new Move(MoveKind.Discard) { Hand = PlaceInHand(card) });
+        Match.Discard(card);
         views[card].SetFaceUp(true);
         ShowChampions();
-        Say("You discard " + card.Data.CardName + ".");
+        Say((human ? "You discard " : "The opponent discards ") + card.Data.CardName + ".");
+        return true;
     }
 
     // Uses an item or support card on a champion.
@@ -924,7 +1115,12 @@ public class PrototypeGame : MonoBehaviour {
     // ---------- Input ----------
 
     void Update() {
-        if (Match == null || Pointer.current == null) return;
+        room.Tick();
+        if (Match == null) return;
+        UpdateClock();
+        UpdateEndScreen();
+        leave.GetComponentInChildren<Text>().text = online == null ? "Menu" : Time.unscaledTime < leaveUntil ? "Sure?" : "Leave";
+        if (Pointer.current == null) return;
         // Your own cards report hovering themselves. This only looks after the opponent's cards.
         var point = Pointer.current.position.ReadValue();
         var over = pile.IsOpen ? null : OpponentCardAt(point);

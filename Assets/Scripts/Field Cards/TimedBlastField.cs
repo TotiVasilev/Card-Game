@@ -12,7 +12,7 @@ public class TimedBlastField : FieldData {
 
     public override void OnTurnStart(MatchState match, FieldInPlay field) {
         field.Turns++;
-        if (field.Turns % everyTurns == 0) match.DealDamage(match.Human.Field.Concat(match.Opponent.Field), damage);
+        if (field.Turns % everyTurns == 0) match.DealDamage(match.Everyone, damage);
     }
 
     public override EffectLook Look => EffectLook.Blast;

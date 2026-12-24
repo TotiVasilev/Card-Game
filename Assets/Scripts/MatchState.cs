@@ -227,14 +227,19 @@ public class MatchState {
     // Where results are written at the moment: Effects or the results of an ability.
     List<EffectResult> reports;
 
+    // The two players in an order that is the same on both computers of an online match, where each player is Human on
+    // their own. Whatever depends on an order or on chance goes by this one.
+    readonly PlayerState[] sides;
+    public IEnumerable<ChampionInPlay> Everyone => sides[0].Field.Concat(sides[1].Field);
+
     public PlayerState Winner => Human.Life <= 0 ? Opponent : Opponent.Life <= 0 ? Human : null;
 
-    public MatchState(IReadOnlyList<CardData> humanDeck, IReadOnlyList<CardData> opponentDeck, Random random) {
+    public MatchState(IReadOnlyList<CardData> humanDeck, IReadOnlyList<CardData> opponentDeck, Random random, bool opponentLeads = false) {
         Random = random;
         reports = Effects;
-        Setup(Human, humanDeck, random);
-        Setup(Opponent, opponentDeck, random);
-        First = random.Next(2) == 0 ? Human : Opponent;
+        sides = opponentLeads ? new[] { Opponent, Human } : new[] { Human, Opponent };
+        foreach (var side in sides) Setup(side, side == Human ? humanDeck : opponentDeck, random);
+        First = sides[random.Next(2)];
         var second = First == Human ? Opponent : Human;
         for (int i = 0; i < SecondPlayerExtraCards; i++) second.Draw();
     }
@@ -263,7 +268,7 @@ public class MatchState {
         Phase = Phase.Main;
         Actions = ActionsPerTurn;
         Active.SupportsPlayed = 0;
-        foreach (var champion in Human.Field.Concat(Opponent.Field)) champion.GuardsThisTurn = champion.UsesThisTurn = 0;
+        foreach (var champion in Everyone) champion.GuardsThisTurn = champion.UsesThisTurn = 0;
         foreach (var champion in Active.Field) champion.AttacksLeft = champion.Frozen ? 0 : 1;
 
         var card = Active.Draw();
@@ -602,4 +607,34 @@ public class MatchState {
     }
 
     static void LoseLife(PlayerState player, int amount) => player.Life = Math.Max(0, player.Life - amount);
+
+    // A number that stands for everything on the table. It is equal on both computers of an online match.
+    public int Checksum() {
+        uint sum = 2166136261;
+        void Add(int number) { unchecked { sum = (sum ^ (uint)number) * 16777619; } }
+        void AddCards(IEnumerable<Card> cards) {
+            foreach (var card in cards) foreach (char letter in card.Data.CardName) Add(letter);
+            Add(-1);
+        }
+        Add(Round);
+        Add((int)Phase);
+        Add(Actions);
+        foreach (var side in sides) {
+            Add(side == Active ? 1 : 0);
+            Add(side.Life);
+            AddCards(side.Deck);
+            AddCards(side.Hand);
+            AddCards(side.Discard);
+            AddCards(side.Support);
+            foreach (var champion in side.Field) {
+                AddCards(new[] { champion.Card });
+                AddCards(champion.Equipment);
+                foreach (int number in new[] { champion.Card.Slot, champion.Attack, champion.Health, champion.AttacksLeft, champion.Warded ? 1 : 0, champion.Frozen ? 1 : 0 }) Add(number);
+            }
+            if (side.FieldCard == null) continue;
+            AddCards(new[] { side.FieldCard.Card });
+            Add(side.FieldCard.Turns);
+        }
+        return unchecked((int)sum);
+    }
 }
