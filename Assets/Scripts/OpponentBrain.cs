@@ -67,7 +67,11 @@ public static class OpponentBrain {
             return !waiting.Exists(c => c.championId == item.requiredChampionId)
                 && !me.Field.Exists(c => c.Data.championId == item.requiredChampionId && !c.Signature && c.Equipment.Count < ChampionInPlay.ItemSlots);
         }
-        return me.Hand.Where(match.CanDiscard).Where(Useless).OrderBy(c => c.Data is FieldData ? 0 : 1).FirstOrDefault();
+        var useless = me.Hand.Where(match.CanDiscard).Where(Useless).OrderBy(c => c.Data is FieldData ? 0 : 1).FirstOrDefault();
+        if (useless != null || match.TradeCost > 0 || me.Hand.Count < 2) return useless;
+        // Trading for free can also lift everyone who attacks this turn. A plain item is the smallest loss.
+        bool lifts = me.Field.Exists(c => c.Ability && c.Level == 2 && c.Ability.FreeTrades(c) > 0) && me.Field.Exists(c => c.Ready);
+        return lifts ? me.Hand.FirstOrDefault(c => match.CanDiscard(c) && c.Data is EquipmentData { signature: false }) : null;
     }
 
     // Finds the best use of a support or field card. Returns false when there is none.
@@ -96,8 +100,9 @@ public static class OpponentBrain {
             victim.Warded ? 0 : Worth(victim) * (damage >= victim.Health ? 1 : .5f * damage / victim.Health);
         // Somebody else may step in front of the target.
         target = match.DefenderOf(attacker, target, out int dealt);
-        int taken = match.DamageBack(attacker, target);
-        return Harm(target, dealt) + Poisoning(attacker, target, dealt) - .9f * (Harm(attacker, taken) + Poisoning(target, attacker, taken));
+        int taken = match.DamageBack(attacker, target) + MatchState.Reflected(target);
+        float spread = MatchState.SplashTargets(attacker, target).Sum(c => Harm(c, attacker.Ability.Splash(attacker)));
+        return spread + Harm(target, dealt) + Poisoning(attacker, target, dealt) - .9f * (Harm(attacker, taken) + Poisoning(target, attacker, taken));
     }
 
     // Poison will take some turns of health from a victim that survives the hit.

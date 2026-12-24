@@ -175,6 +175,11 @@ public class MainMenu : MonoBehaviour {
         Row("Sounds", "Cards, fights and buttons", () => Volume(GameOptions.SoundVolume), GameOptions.NextSoundVolume);
         Row("Screen shake", "The table rattles when something hits hard", () => OnOff(GameOptions.ScreenShake), () => GameOptions.ScreenShake = !GameOptions.ScreenShake);
         Row("Opponent speed", "How long the computer waits between moves", () => GameOptions.OpponentPaceName, GameOptions.NextOpponentPace);
+        // Their licenses ask for this.
+        var credits = look.Write(options.root, "Music by Alexandr Zhelanov: Dark Lands, Inevitability, Dark Forest, Dark Quest, Darkness March, Intrigue, Magic of the North (CC BY 4.0), " +
+            "Caves of Sorrow (CC BY 3.0). Sounds, changed for this game: Fantasy SFX Pack Vol. 1 by JC Sounds (CC BY 4.0), Fantasy Sound Library by Little Robot Sound Factory (CC BY 3.0). " +
+            "All from opengameart.org, licenses at creativecommons.org", 14, new Vector2(0, -372), new Vector2(860, 90), TextAnchor.UpperCenter, new Color(.72f, .72f, .78f, .85f));
+        credits.lineSpacing = 1.1f;
     }
 
     static string OnOff(bool on) => on ? "On" : "Off";

@@ -1,24 +1,31 @@
-Everything in this folder may be used freely, also in games that are sold.
-The music and the recorded sounds are in the public domain (CC0). Thank you to the people who made them:
+Thank you to the people who made the music and recorded the sounds of this game.
+The works marked CC BY may be used freely, also in games that are sold, as long as their makers are named.
+The game does that on the Options page. Everything else is in the public domain (CC0).
+CC BY 4.0: creativecommons.org/licenses/by/4.0    CC BY 3.0: creativecommons.org/licenses/by/3.0
 
-Music
-  Rising Moon                 RandomMind      opengameart.org/content/fantasy-rising-moon
-  The Old Tower Inn           RandomMind      opengameart.org/content/medieval-the-old-tower-inn
-  Fantasy Orchestral Theme    Joth            opengameart.org/content/fantasy-orchestral-theme
-  Heartfelt Battle            request         opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn
-  Prepare Your Swords         bojidar-bg      opengameart.org/content/prepare-your-swords
-  Battle Theme A              cynicmusic      opengameart.org/content/battle-theme-a
-  War Theme                   Spring Spring   opengameart.org/content/war-theme
+Music by Alexandr Zhelanov
+  Magic of the North          CC BY 4.0       opengameart.org/content/ash
+  Caves of Sorrow             CC BY 3.0       opengameart.org/content/caves-of-sorrow
+  Dark Lands                  CC BY 4.0       opengameart.org/content/dark-lands
+  Inevitability               CC BY 4.0       opengameart.org/content/inevitability
+  Dark Forest                 CC BY 4.0       opengameart.org/content/dark-forest-1
+  Dark Quest                  CC BY 4.0       opengameart.org/content/dark-quest
+  Darkness March              CC BY 4.0       opengameart.org/content/darkness-march
+  Intrigue                    CC BY 4.0       opengameart.org/content/intrigue
+  Victory is the end of Dark Lands, and Defeat a moment of Inevitability. Both were cut and faded.
 
-Sounds, cut and brought to the same loudness
-  Cards                       Kenney          opengameart.org/content/54-casino-sound-effects-cards-dice-chips
-  Pages, books, chop          Kenney          opengameart.org/content/50-rpg-sound-effects
-  Hover, Denied               Kenney          opengameart.org/content/interface-sounds
-  Slam, metal, bell           rubberduck      opengameart.org/content/100-cc0-sfx
-  Blades, stones, coins,
-  chain, wood, slime          rubberduck      opengameart.org/content/80-cc0-rpg-sfx
-  Swords, chain mail, swings  artisticdude    opengameart.org/content/rpg-sound-pack
-
-Made for this game
-  Battle, Beam, Blast, Boost, Defeat, Evolve, Field, Final Form, Freeze, Heal, Heavy Hit, Life Lost, Lightning,
-  Support, Victory, Ward, Your Turn
+Sounds. They were cut, layered, slowed down and placed in a large room for this game.
+  Swords, fire, ice, lightning, shields, chant
+    Fantasy SFX Pack Vol. 1   JC Sounds       CC BY 4.0   opengameart.org/content/jc-sounds-fantasy-sfx-pack-vol-1
+  Growl, footsteps
+    Fantasy Sound Library     Little Robot Sound Factory   CC BY 3.0   opengameart.org/content/fantasy-sound-effects-library
+  Earth, wind, fire, water, plants
+    Spell Impacts             lentikula, collected by untamedpixels       CC0         opengameart.org/content/150-combat-sound-effects
+  Punches, knives, explosions, cards, pages
+    Impact, RPG, Sci-fi and Casino sounds     Kenney      CC0   kenney.nl, opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+  Wood, metal, stones, chain mail
+    100 CC0 metal and wood SFX, 80 CC0 RPG SFX   rubberduck   CC0   opengameart.org/content/100-cc0-metal-and-wood-sfx
+  Blades
+    Sword sounds              StarNinjas      CC0         opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+  Swings, chain mail
+    RPG Sound Pack            artisticdude    CC0         opengameart.org/content/rpg-sound-pack

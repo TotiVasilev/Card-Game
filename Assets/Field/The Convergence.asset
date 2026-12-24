@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d847a1bb2e543f04f896e6cd9a0f6832, type: 3}
+  m_Name: The Convergence
+  m_EditorClassIdentifier: Assembly-CSharp::ConvergenceField
+  displayName: The Convergence
+  faction: Elemental Souls
+  artwork: {fileID: 1348981682680240112, guid: aee536b2b61693e4488dc89fff17fd62, type: 3}
+  light: {r: 0.86, g: 0.5, b: 1, a: 1}
+  effectDescription: Your Souls have +1 attack and +1 defense for each different Soul you have in play, up to +4.
+  flavorText: Five roads, and all of them end here.
+  arenaMaterial: {fileID: 2100000, guid: 3ba243a143f39ee42939987a0151cc2d, type: 2}
+  forEach: 1
+  most: 4

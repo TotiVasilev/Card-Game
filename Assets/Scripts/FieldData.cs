@@ -31,6 +31,9 @@ public abstract class FieldData : SupportData {
     // True for champions this card works for: those of its own faction, or all of them when it has none.
     protected bool Includes(ChampionInPlay champion) => string.IsNullOrEmpty(faction) || champion.Data.faction == faction;
 
+    // Color of the light when it does something. Cards with changing effects can change it as well.
+    public virtual Color LightOf(FieldInPlay field) => light;
+
     // What it is doing right now, for the details panel.
     public virtual string Status(FieldInPlay field) => "";
 

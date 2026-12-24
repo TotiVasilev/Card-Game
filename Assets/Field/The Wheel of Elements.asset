@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89b7df0ac842ec8408b3c94f8df77b7d, type: 3}
+  m_Name: The Wheel of Elements
+  m_EditorClassIdentifier: Assembly-CSharp::ElementsField
+  displayName: The Wheel of Elements
+  faction: Elemental Souls
+  artwork: {fileID: -2930215001229040239, guid: 3332a16e7b8c90946bb00d62e8487011, type: 3}
+  light: {r: 1, g: 0.84, b: 0.5, a: 1}
+  effectDescription: 'At the start of each of your turns the next element acts: fire deals 2 damage to every enemy, water heals your Souls by 3, earth gives them +2 defense, wind draws a card.'
+  flavorText: It has never stopped. Nobody knows what happens if it does.
+  arenaMaterial: {fileID: 2100000, guid: 432ecdc0e1c43c84e8b27f0fcc1b69e8, type: 2}
+  fire: 2
+  water: 3
+  earth: 2
+  wind: 1
+  lights:
+  - {r: 1, g: 0.5, b: 0.16, a: 1}
+  - {r: 0.35, g: 0.75, b: 1, a: 1}
+  - {r: 0.5, g: 1, b: 0.4, a: 1}
+  - {r: 0.7, g: 1, b: 0.92, a: 1}

@@ -30,6 +30,25 @@ public abstract class ChampionAbility : ScriptableObject {
     // Called when it has been defeated itself. It has already left the board.
     public virtual void OnFallen(MatchState match, ChampionInPlay self, AbilityUse use) { }
 
+    // Called after it has attacked a champion. Target is the one that was hit, which may have been defeated by it.
+    public virtual void OnAttacked(MatchState match, ChampionInPlay self, AttackResult attack, AbilityUse use) { }
+
+    // Called after an enemy has attacked it or another champion beside it, while that enemy is still standing.
+    public virtual void OnAttackedBy(MatchState match, ChampionInPlay self, AttackResult attack, AbilityUse use) { }
+
+    // Damage that enemies take for attacking this champion of the same player, on top of being hit back.
+    public virtual int Reflects(ChampionInPlay self, ChampionInPlay attacked) => 0;
+
+    // Damage that its attacks do to champions next to the one that is hit, and whether that is on both sides.
+    public virtual int Splash(ChampionInPlay self) => 0;
+    public virtual bool SplashesBothSides(ChampionInPlay self) => false;
+
+    // Called when its owner has traded a card for a new one. Number counts the trades of this turn.
+    public virtual void OnTraded(MatchState match, ChampionInPlay self, int number, AbilityUse use) { }
+
+    // How many trades of its owner cost no action each turn.
+    public virtual int FreeTrades(ChampionInPlay self) => 0;
+
     // Called when another champion of either player has been defeated. The killer is null unless it was a fight.
     public virtual void OnDefeated(MatchState match, ChampionInPlay self, ChampionInPlay fallen, ChampionInPlay killer, AbilityUse use) { }
 

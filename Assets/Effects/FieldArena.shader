@@ -3,7 +3,7 @@
 Shader "Cards/Field Arena" {
     Properties {
         [PerRendererData] _MainTex ("Artwork", 2D) = "white" {}
-        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8)] _Style ("Style", Float) = 0
+        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11)] _Style ("Style", Float) = 0
         _ColorA ("Main color", Color) = (1,.7,.3,1)
         _ColorB ("Highlight color", Color) = (1,.9,.6,1)
         _Focus ("Height in the artwork to show (0 to 1)", Range(0,1)) = .5
@@ -104,7 +104,9 @@ Shader "Cards/Field Arena" {
                 float2 drift = float2(sin(t * .11), cos(t * .13)) * .012;
                 float2 uv = float2(.5 + (i.uv.x - .5) * .94, lerp(strip / 2 + .03, 1 - strip / 2 - .03, _Focus) + (i.uv.y - .5) * strip) + drift;
 
-                if (_Style > 7.5) uv.x += (noise(p * float2(9, 5) + float2(t * .8, 0)) - .5) * .003;
+                if (_Style > 10.5) uv += float2(sin(p.y * 15 + t * 1.1), cos(p.x * 12 + t * .9)) * .0024;
+                else if (_Style > 8.5) uv += 0;
+                else if (_Style > 7.5) uv.x += (noise(p * float2(9, 5) + float2(t * .8, 0)) - .5) * .003;
                 else if (_Style > 5.5) uv += (float2(noise(p * 3 + t * .25), noise(p * 3 - t * .22)) - .5) * .006;
                 else if (_Style > 3.5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.9)) - .5) * (.004 + .007 * _Heat);
                 else if (_Style > 2.5) uv += 0;
@@ -208,6 +210,59 @@ Shader "Cards/Field Arena" {
                     float fog = fbm(p * float2(1.4, 3) + float2(-t * .14, fbm(p * 2 + t * .07) * 1.4));
                     glow += _ColorA.rgb * smoothstep(.42, .88, fog) * (.12 + .22 * _Heat);
                     glow += _ColorB.rgb * (motes(p, 8, .06, t) + motes(p + 2.9, 13, .1, t)) * (.3 + .7 * _Heat);
+                } else if (_Style > 10.5) {
+                    // Souls rise out of the well like sparks from a fire, and light moves over the stone.
+                    float2 well = (p - float2(_Aspect * .5, .3)) * float2(.62, 1.5);
+                    float r = length(well);
+                    float breath = .5 + .5 * sin(t * .8);
+                    glow += _ColorA.rgb * smoothstep(1, .05, r) * (.12 + .08 * breath);
+                    float wave = frac(t * .14), second = frac(t * .14 + .5);
+                    glow += _ColorB.rgb * (smoothstep(.035, 0, abs(r - wave * 1.7)) * (1 - wave) + smoothstep(.035, 0, abs(r - second * 1.7)) * (1 - second)) * .16;
+                    float column = smoothstep(.3, 0, abs(p.x - _Aspect * .5));
+                    glow += _ColorB.rgb * column * fbm(float2(p.x * 7, p.y * 1.4 - t * .5)) * .3;
+                    float mist = fbm(p * float2(1.2, 3) + float2(t * .09, fbm(p * 2 - t * .06) * 1.4));
+                    glow += _ColorA.rgb * smoothstep(.44, .9, mist) * .24;
+                    for (int n = 0; n < 2; n++) {
+                        // Each soul has a tail that points down.
+                        float2 q = float2(p.x + sin(p.y * 4 + t * .5 + n * 2) * .05, p.y - t * (.07 + n * .035)) * (5 + n * 2.5) + n * 3.7;
+                        float2 cell = floor(q), local = frac(q) - .5 - (float2(hash(cell + 3.1), hash(cell + 7.7)) - .5) * .5;
+                        float body = smoothstep(.1, 0, length(local * float2(1, local.y < 0 ? .32 : 1)));
+                        glow += lerp(_ColorA.rgb, _ColorB.rgb, body) * body * step(.7, hash(cell + 9.4)) * (.5 + .4 * sin(t * 1.6 + hash(cell) * 30)) * .9;
+                    }
+                } else if (_Style > 9.5) {
+                    // The wheel glows where the next element waits, and the air is full of that element.
+                    float next = floor(_Heat * 3 + .5);
+                    float3 element = next < .5 ? float3(1, .42, .12) : next < 1.5 ? float3(.3, .7, 1) : next < 2.5 ? float3(.42, .9, .3) : float3(.7, 1, .92);
+                    float2 hub = uv - float2(.52, .585);
+                    float2 corner = next < .5 ? float2(-1, 1) : next < 1.5 ? float2(1, 1) : next < 2.5 ? float2(1, -1) : float2(-1, -1);
+                    float2 way = hub * corner;
+                    float d = length(hub * float2(artAspect, 1));
+                    float part = smoothstep(-.03, .03, way.x) * smoothstep(-.03, .03, way.y) * smoothstep(.41, .36, d);
+                    float breath = .5 + .5 * sin(t * 1.6);
+                    float churn = fbm(p * 5 + float2(0, next < .5 ? -t * 1.2 : t * .4));
+                    color *= .82 + .4 * smoothstep(.3, .7, fbm(p * 1.3 + float2(t * .08, 0)));
+                    glow += element * part * (.2 + .25 * breath + .5 * smoothstep(.45, .8, churn));
+                    float edge_ = atan2(hub.y, hub.x * artAspect) / 6.28318 + .5;
+                    glow += _ColorB.rgb * smoothstep(.016, 0, abs(d - .39)) * pow(frac(-edge_ - t * .06), 5) * .8;
+                    float2 q = next < .5 ? p : next < 1.5 ? float2(p.x, -p.y) : next < 2.5 ? float2(p.x + t * .03, -p.y) : float2(p.y, -p.x);
+                    glow += element * (motes(q, next > 2.5 ? 15 : 10, next > 2.5 ? .3 : .07, t) + motes(q + 4.7, next > 2.5 ? 22 : 15, next > 2.5 ? .45 : .12, t)) * .7;
+                    float haze = fbm(p * float2(1.3, 2.8) + float2(t * .12, fbm(p * 2) * 1.2));
+                    glow += element * smoothstep(.46, .9, haze) * .17;
+                } else if (_Style > 8.5) {
+                    // Every soul on this side makes the pillar of light stronger. The streams of the elements run toward it.
+                    float power = .35 + .65 * _Heat;
+                    float2 q = p - float2(_Aspect * .5, .32);
+                    float pillar = abs(q.x), breath = .5 + .5 * sin(t * 1.7);
+                    glow += _ColorB.rgb * smoothstep(.05 + .04 * _Heat, 0, pillar) * smoothstep(-.1, .1, q.y) * (.3 + .25 * breath) * power;
+                    glow += _ColorA.rgb * smoothstep(.55, 0, pillar) * (.14 + .1 * breath) * power;
+                    float saturated = max(art.r, max(art.g, art.b)) - min(art.r, min(art.g, art.b));
+                    float run = pow(.5 + .5 * sin(length(q * float2(1, 1.6)) * 11 + t * 3.2), 3);
+                    glow += art * smoothstep(.22, .55, saturated) * (.15 + .85 * run) * power * .8;
+                    float wave = frac(t * .2);
+                    glow += _ColorA.rgb * smoothstep(.05, 0, abs(length(q * float2(.7, 1.7)) - wave * 1.9)) * (1 - wave) * .35 * power;
+                    float cloud = fbm(p * float2(1.3, 2.4) + float2(-t * .1, fbm(p * 2 + t * .05) * 1.4));
+                    glow += _ColorA.rgb * smoothstep(.46, .9, cloud) * .18;
+                    glow += _ColorB.rgb * (motes(p, 8, .1, t) + motes(p + 2.9, 12, .17, t)) * (.35 + .65 * _Heat);
                 } else {
                     // The fire in the skull flickers over the bones while snow blows through the ribs.
                     float warm = saturate((art.r - art.b) * 2.2) * smoothstep(.25, .75, art.r);

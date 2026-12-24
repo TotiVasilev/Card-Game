@@ -2,19 +2,24 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Damage numbers, sparks, slashes and big announcements, drawn above the cards.
-// The templates are hidden objects in the scene, so their look can be changed there.
+// Damage numbers, fire, cuts and big announcements, drawn above the cards.
+// The texts and the coin are hidden objects in the scene. The fire, smoke and light come from the Battle Light shader.
 public class BattleEffects : MonoBehaviour {
-    public Image sparkTemplate, ringTemplate;
     public Text numberTemplate, bannerTemplate;
     public Image coinTemplate;
     [Tooltip("Sun: you go first. Moon: the opponent goes first.")]
     public Sprite coinSun, coinMoon;
 
+    EffectLayer lights;
+
+    void Start() => lights = EffectLayer.Create(transform);
+
     // Removes every effect still playing. Templates stay because they are inactive.
     public void Clear() {
         StopAllCoroutines();
-        foreach (Transform child in transform) if (child.gameObject.activeSelf) Destroy(child.gameObject);
+        if (lights == null) return;
+        lights.Clear();
+        foreach (Transform child in transform) if (child.gameObject.activeSelf && child != lights.transform) Destroy(child.gameObject);
     }
 
     T Spawn<T>(T template, Vector2 position) where T : Graphic {
@@ -28,13 +33,18 @@ public class BattleEffects : MonoBehaviour {
 
     static float EaseOut(float t) => 1 - (1 - t) * (1 - t) * (1 - t);
 
+    static readonly Color Blood = new Color(.93f, .34f, .24f), Bone = new Color(.97f, .92f, .82f);
+
+    static Vector2 Toward(float degrees, float length) =>
+        new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad)) * length;
+
     // Damage. Bigger hits get bigger numbers.
     public void Number(Vector2 position, int amount) =>
-        StartCoroutine(SignsRoutine(position, numberTemplate.color, Mathf.Lerp(.85f, 1.5f, amount / 25f), new Sign("-" + amount)));
+        StartCoroutine(SignsRoutine(position, Blood, Mathf.Lerp(.8f, 1.35f, amount / 25f), new Sign("-" + amount)));
 
     // Signs that rise from a card, such as "+5" and a shield.
     public void Signs(Vector2 position, Color color, params Sign[] signs) {
-        StartCoroutine(SignsRoutine(position, color, .8f, signs));
+        StartCoroutine(SignsRoutine(position, color, .74f, signs));
         foreach (var sign in signs) if (SoundOf(sign) is Sound sound) SoundPlayer.Play(sound);
     }
 
@@ -52,150 +62,97 @@ public class BattleEffects : MonoBehaviour {
     };
 
     // Ash and embers that blow off a card of the given size while it dissolves.
-    public void Ashes(Vector2 position, Vector2 size, Color ember, float seconds) => StartCoroutine(AshesRoutine(position, size, ember, seconds));
-
-    IEnumerator AshesRoutine(Vector2 position, Vector2 size, Color ember, float seconds) {
-        const int Count = 60;
-        const float Life = .9f;
-        var ash = new Color(.62f, .58f, .54f, .75f);
-        var flakes = new Image[Count];
-        var starts = new Vector2[Count];
-        var drifts = new Vector2[Count];
-        for (int i = 0; i < Count; i++) {
-            starts[i] = position + new Vector2((Random.value - .5f) * size.x, (Random.value - .5f) * size.y);
-            drifts[i] = new Vector2(Random.Range(10f, 90f), Random.Range(30f, 130f));
-            flakes[i] = Spawn(sparkTemplate, starts[i]);
-            flakes[i].rectTransform.sizeDelta = Vector2.one * Random.Range(5f, 15f);
-            flakes[i].color = Color.clear;
+    public void Ashes(Vector2 position, Vector2 size, Color ember, float seconds) {
+        for (int i = 0; i < 70; i++) {
+            float length = Random.Range(7f, 20f);
+            bool glowing = i % 4 == 0;
+            lights.Add(new EffectLayer.Particle {
+                Shape = glowing ? LightShape.Ember : LightShape.Ash, Along = glowing,
+                Position = position + new Vector2((Random.value - .5f) * size.x, (Random.value - .5f) * size.y),
+                Velocity = new Vector2(Random.Range(-10f, 70f), Random.Range(10f, 70f)), Pull = new Vector2(Random.Range(10f, 70f), Random.Range(20f, 90f)),
+                From = glowing ? new Vector2(34, 4) : new Vector2(length, length * Random.Range(.5f, .9f)), To = Vector2.one * 3,
+                Angle = Random.Range(0f, 360f), Turn = Random.Range(-160f, 160f),
+                Delay = seconds * i / 70, Life = Random.Range(.8f, 1.4f), Color = ember
+            });
         }
-        for (float time = 0; time < seconds + Life; time += Time.deltaTime) {
-            for (int i = 0; i < Count; i++) {
-                float t = (time - seconds * i / Count) / Life;
-                if (t < 0 || t > 1) { flakes[i].color = Color.clear; continue; }
-                flakes[i].rectTransform.anchoredPosition = starts[i] + drifts[i] * t + Vector2.right * (12 * Mathf.Sin(t * 7 + i));
-                flakes[i].color = Fade(i % 3 == 0 ? Color.Lerp(Color.white, ember, t * 3) : ash, Mathf.Min(t * 6, 1 - t));
-            }
-            yield return null;
-        }
-        foreach (var flake in flakes) Destroy(flake.gameObject);
+        for (int i = 0; i < 5; i++) Smoke(position + new Vector2((Random.value - .5f) * size.x, (Random.value - .5f) * size.y * .7f), 90, 190, ember, .4f, seconds * i / 5, 1.3f, Vector2.up * 45);
     }
 
-    // A bolt of light that flies from the source of an effect to the card it changes. It arrives after BeamTime.
+    void Smoke(Vector2 position, float from, float to, Color color, float strength, float delay, float life, Vector2 velocity) =>
+        lights.Add(new EffectLayer.Particle {
+            Shape = LightShape.Smoke, Position = position, Velocity = velocity, Drag = .8f, From = Vector2.one * from, To = Vector2.one * to,
+            Angle = Random.Range(0f, 360f), Turn = Random.Range(-12f, 12f), Delay = delay, Life = life, Color = Fade(color, strength)
+        });
+
+    // Embers that shoot out, slow down and fall.
+    void Embers(Vector2 position, Color color, int count, float speed, float angle = 0, float spread = 180) {
+        for (int i = 0; i < count; i++)
+            lights.Add(new EffectLayer.Particle {
+                Shape = LightShape.Ember, Along = true, Position = position + Random.insideUnitCircle * 12,
+                Velocity = Toward(angle + Random.Range(-spread, spread), speed * Random.Range(.5f, 2.6f)), Drag = 3.2f, Pull = Vector2.down * Random.Range(60f, 260f),
+                From = new Vector2(Random.Range(26f, 64f), Random.Range(3f, 6.5f)), To = new Vector2(12, 2),
+                Life = Random.Range(.45f, 1.05f), Color = color
+            });
+    }
+
+    void Light(LightShape shape, Vector2 position, Vector2 from, Vector2 to, Color color, float life, float angle = 0, float delay = 0) =>
+        lights.Add(new EffectLayer.Particle { Shape = shape, Position = position, From = from, To = to, Color = color, Life = life, Angle = angle, Delay = delay });
+
+    // A stream of light that flies from the source of an effect to the card it changes. It arrives after BeamTime.
     public const float BeamTime = .28f;
 
     public void Beam(Vector2 from, Vector2 to, Color color) {
         SoundPlayer.Play(Sound.Beam);
-        StartCoroutine(BeamRoutine(from, to, color));
-    }
-
-    IEnumerator BeamRoutine(Vector2 from, Vector2 to, Color color) {
-        var trail = Spawn(sparkTemplate, from);
-        var head = Spawn(sparkTemplate, from);
         var line = to - from;
-        trail.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg);
-        for (float t = 0; t < 1; t += Time.deltaTime / BeamTime) {
-            var tip = from + line * (t * t);
-            head.rectTransform.anchoredPosition = tip;
-            head.rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(50, 95, t);
-            head.color = Color.Lerp(Color.white, color, .3f);
-            trail.rectTransform.anchoredPosition = (from + tip) / 2;
-            trail.rectTransform.sizeDelta = new Vector2((tip - from).magnitude * 1.15f, 34);
-            trail.color = Fade(color, .85f);
-            yield return null;
+        float length = line.magnitude, angle = Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg;
+        if (length < 1) return;
+        float stream = Mathf.Min(length, 340);
+        var way = line / length;
+        Light(LightShape.Glow, from, Vector2.one * 190, Vector2.one * 120, color, .35f);
+        lights.Add(new EffectLayer.Particle {
+            // Its front reaches the card in time, and the tail follows.
+            Shape = LightShape.Stream, Position = from, Velocity = way * ((length - stream * .4f) / BeamTime),
+            From = new Vector2(stream * .3f, 46), To = new Vector2(stream, 58), Angle = angle, Life = BeamTime + .08f, Color = color
+        });
+        // It leaves embers on its way.
+        int count = Mathf.CeilToInt(length / 32);
+        for (int i = 0; i < count; i++) {
+            float at = (i + Random.value) / count;
+            lights.Add(new EffectLayer.Particle {
+                Shape = LightShape.Ember, Along = true, Position = from + line * at + Random.insideUnitCircle * 10,
+                Velocity = way * Random.Range(60f, 220f) + Random.insideUnitCircle * 50, Drag = 2, Pull = Vector2.down * 60,
+                From = new Vector2(34, 4), To = new Vector2(8, 2), Delay = BeamTime * at, Life = Random.Range(.35f, .75f), Color = color
+            });
         }
-        Destroy(head.gameObject);
-        for (float t = 0; t < 1; t += Time.deltaTime / .2f) {
-            trail.color = Fade(color, .85f * (1 - t));
-            trail.rectTransform.sizeDelta = new Vector2(line.magnitude * 1.15f, 34 * (1 - t));
-            yield return null;
-        }
-        Destroy(trail.gameObject);
     }
 
     // Lightning that jumps from the source of an effect to the card it changes. It arrives after BeamTime, like a beam.
     public void Bolt(Vector2 from, Vector2 to, Color color) {
         SoundPlayer.Play(Sound.Lightning);
-        StartCoroutine(BoltRoutine(from, to, color));
-    }
-
-    IEnumerator BoltRoutine(Vector2 from, Vector2 to, Color color) {
-        const int Parts = 9;
-        const float Flicker = .055f, After = .22f;
-        var glow = new Image[Parts];
-        var core = new Image[Parts];
-        for (int i = 0; i < Parts; i++) {
-            glow[i] = Spawn(sparkTemplate, from);
-            core[i] = Spawn(sparkTemplate, from);
-        }
         var line = to - from;
-        var aside = new Vector2(-line.y, line.x).normalized * Mathf.Min(46, line.magnitude * .16f);
-        var points = new Vector2[Parts + 1];
-        float next = 0;
-        for (float time = 0; time < BeamTime + After; time += Time.deltaTime) {
-            if (time >= next) {
-                // A new path every few frames makes it crackle.
-                next = time + Flicker;
-                for (int i = 0; i <= Parts; i++)
-                    points[i] = from + line * (i / (float)Parts) + (i == 0 || i == Parts ? Vector2.zero : aside * Random.Range(-1f, 1f));
-            }
-            float reach = Mathf.Clamp01(time / BeamTime) * Parts, fade = 1 - Mathf.Clamp01((time - BeamTime) / After);
-            for (int i = 0; i < Parts; i++) {
-                bool lit = i < reach;
-                Stretch(glow[i], points[i], points[i + 1], 40, lit ? Fade(color, .8f * fade) : Color.clear);
-                Stretch(core[i], points[i], points[i + 1], 13, lit ? Fade(Color.white, fade) : Color.clear);
-            }
-            yield return null;
-        }
-        foreach (var part in glow) Destroy(part.gameObject);
-        foreach (var part in core) Destroy(part.gameObject);
+        if (line.magnitude < 1) return;
+        var size = new Vector2(line.magnitude, Mathf.Min(170, line.magnitude * .55f));
+        Light(LightShape.Lightning, (from + to) / 2, size, size, color, BeamTime / .56f, Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg);
+        Light(LightShape.Glow, from, Vector2.one * 150, Vector2.one * 260, color, .3f);
+        Light(LightShape.Glow, to, Vector2.one * 340, Vector2.one * 260, color, .3f, 0, BeamTime);
     }
 
-    static void Stretch(Image image, Vector2 from, Vector2 to, float width, Color color) {
-        var line = to - from;
-        image.rectTransform.anchoredPosition = (from + to) / 2;
-        image.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg);
-        // The spark fades toward its ends, so the parts overlap.
-        image.rectTransform.sizeDelta = new Vector2(line.magnitude * 1.9f, width);
-        image.color = color;
-    }
-
-    // An explosion that reaches the whole table: a flash, a ball of fire and two waves. The first wave arrives after BeamTime.
+    // An explosion that reaches the whole table: fire, smoke and two waves of pressure.
     public void Blast(Vector2 position, Color color) {
         SoundPlayer.Play(Sound.Blast);
-        Burst(position, color, 46, 760);
-        StartCoroutine(BlastRoutine(position, color));
-    }
-
-    IEnumerator BlastRoutine(Vector2 position, Color color) {
-        const int Clouds = 14;
-        const float Seconds = 1.05f;
-        var flash = Spawn(sparkTemplate, position);
-        var waves = new[] { Spawn(ringTemplate, position), Spawn(ringTemplate, position) };
-        var clouds = new Image[Clouds];
-        var paths = new Vector2[Clouds];
-        for (int i = 0; i < Clouds; i++) {
-            clouds[i] = Spawn(sparkTemplate, position);
-            paths[i] = Quaternion.Euler(0, 0, 360f * i / Clouds + Random.Range(-12f, 12f)) * Vector2.right * Random.Range(70f, 210f);
+        for (int i = 0; i < 9; i++) Smoke(position + Toward(i * 40, 60), 260, 620, color, .7f, .06f + i * .02f, Random.Range(1.3f, 1.9f), Toward(i * 40 + Random.Range(-15f, 15f), 190) + Vector2.up * 40);
+        Light(LightShape.Wave, position, Vector2.one * 90, Vector2.one * 1900, color, 1.05f);
+        for (int i = 0; i < 11; i++) {
+            float angle = 360f * i / 11 + Random.Range(-14f, 14f);
+            lights.Add(new EffectLayer.Particle {
+                Shape = LightShape.Fire, Position = position, Velocity = Toward(angle, Random.Range(260f, 760f)), Drag = 3.4f, Pull = Vector2.up * 60,
+                From = Vector2.one * 130, To = Vector2.one * Random.Range(300f, 430f), Angle = Random.Range(0f, 360f), Turn = Random.Range(-30f, 30f),
+                Life = Random.Range(.7f, 1.15f), Color = color
+            });
         }
-        var hot = Color.Lerp(color, new Color(1, .95f, .75f), .65f);
-        for (float t = 0; t < 1; t += Time.deltaTime / Seconds) {
-            flash.rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(500, 1500, EaseOut(t));
-            flash.color = Fade(Color.Lerp(Color.white, color, t * 3), Mathf.Pow(1 - t, 3));
-            for (int i = 0; i < waves.Length; i++) {
-                float w = Mathf.Clamp01(t * 1.35f - i * .22f);
-                waves[i].rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(40, 1700, EaseOut(w));
-                waves[i].color = Fade(color, w <= 0 ? 0 : (1 - w) * .9f);
-            }
-            for (int i = 0; i < Clouds; i++) {
-                clouds[i].rectTransform.anchoredPosition = position + paths[i] * EaseOut(t) + Vector2.up * (40 * t * t);
-                clouds[i].rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(90, 300, EaseOut(t));
-                clouds[i].color = Fade(Color.Lerp(hot, color * new Color(.55f, .4f, .4f), t * 1.4f), .75f * (1 - t) * Mathf.Min(1, t * 12));
-            }
-            yield return null;
-        }
-        Destroy(flash.gameObject);
-        foreach (var wave in waves) Destroy(wave.gameObject);
-        foreach (var cloud in clouds) Destroy(cloud.gameObject);
+        Light(LightShape.Fire, position, Vector2.one * 260, Vector2.one * 560, color, .8f, Random.Range(0f, 360f));
+        Light(LightShape.Glow, position, Vector2.one * 1500, Vector2.one * 1900, color, .6f);
+        Embers(position, color, 60, 720);
     }
 
     IEnumerator SignsRoutine(Vector2 position, Color color, float size, params Sign[] signs) {
@@ -203,62 +160,63 @@ public class BattleEffects : MonoBehaviour {
         row.transform.SetAsLastSibling();
         row.Show(color, signs);
         for (float t = 0; t < 1; t += Time.deltaTime / 1.1f) {
-            float pop = t < .15f ? Mathf.Lerp(.3f, 1.35f, t / .15f) : Mathf.Lerp(1.35f, 1, (t - .15f) / .15f);
-            row.Rect.localScale = Vector3.one * (pop * size);
-            row.Rect.anchoredPosition = position + Vector2.up * (55 * EaseOut(t));
-            row.Alpha = Mathf.Clamp01((1 - t) * 3);
+            // It lands with weight and then rises slowly.
+            float settle = EaseOut(Mathf.Clamp01(t / .16f));
+            row.Rect.localScale = Vector3.one * (Mathf.Lerp(1.22f, 1, settle) * size);
+            row.Rect.anchoredPosition = position + Vector2.up * (46 * t);
+            row.Alpha = Mathf.Min(settle, Mathf.Clamp01((1 - t) * 3));
             yield return null;
         }
         Destroy(row.gameObject);
     }
 
-    // A flash, a cut across the card and flying sparks.
+    // A cut across the card, with fire and embers that fly on in the direction of the attack.
     public void Hit(Vector2 position, Vector2 direction, Color color) {
-        StartCoroutine(SlashRoutine(position, direction, color));
-        Burst(position, color, 16, 260);
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        Smoke(position, 120, 270, color, .5f, .04f, .9f, direction.normalized * 60);
+        Light(LightShape.Glow, position, Vector2.one * 360, Vector2.one * 420, color, .3f);
+        Light(LightShape.Fire, position, Vector2.one * 110, Vector2.one * 230, color, .5f, Random.Range(0f, 360f));
+        Light(LightShape.Cut, position, new Vector2(330, 96), new Vector2(400, 84), color, .5f, angle + 58 + Random.Range(-10f, 10f));
+        Embers(position, color, 22, 330, angle, 55);
+        Embers(position, color, 8, 160);
     }
 
-    IEnumerator SlashRoutine(Vector2 position, Vector2 direction, Color color) {
-        var flash = Spawn(sparkTemplate, position);
-        var slash = Spawn(sparkTemplate, position);
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + 55;
-        slash.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
-        for (float t = 0; t < 1; t += Time.deltaTime / .28f) {
-            flash.rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(120, 300, EaseOut(t));
-            flash.color = Fade(Color.Lerp(Color.white, color, t), (1 - t) * .9f);
-            slash.rectTransform.sizeDelta = new Vector2(Mathf.Lerp(60, 380, EaseOut(t)), Mathf.Lerp(46, 4, t));
-            slash.color = Fade(Color.Lerp(Color.white, color, t * .6f), 1 - t * t);
-            yield return null;
-        }
-        Destroy(flash.gameObject);
-        Destroy(slash.gameObject);
+    // Fire and embers fly out. Used when an ability takes effect.
+    public void Burst(Vector2 position, Color color, int count, float speed) {
+        Smoke(position, speed * .45f, speed * .95f, color, .45f, .05f, 1.1f, Vector2.up * 30);
+        Light(LightShape.Glow, position, Vector2.one * speed * 1.5f, Vector2.one * speed * 1.7f, color, .55f);
+        Light(LightShape.Fire, position, Vector2.one * speed * .4f, Vector2.one * speed * .85f, Fade(color, .8f), .6f, Random.Range(0f, 360f));
+        Embers(position, color, count, speed);
     }
 
-    // Sparks fly out while a ring spreads. Used for hits, defeats and reaching the final form.
-    public void Burst(Vector2 position, Color color, int count, float speed) =>
-        StartCoroutine(BurstRoutine(position, color, count, speed));
+    // A quiet light with rising embers, for everything that helps.
+    public void Glimmer(Vector2 position, Color color) {
+        var ground = position + Vector2.down * 80;
+        Light(LightShape.Glow, position, Vector2.one * 300, Vector2.one * 380, color, .8f);
+        Light(LightShape.Column, position + Vector2.up * 30, new Vector2(250, 270), new Vector2(270, 300), color, 1.1f);
+        for (int i = 0; i < 24; i++)
+            lights.Add(new EffectLayer.Particle {
+                Shape = LightShape.Ember, Along = true, Position = ground + new Vector2(Random.Range(-85f, 85f), Random.Range(0f, 60f)),
+                Velocity = new Vector2(Random.Range(-15f, 15f), Random.Range(40f, 150f)), Drag = .5f, Pull = Vector2.up * Random.Range(20f, 90f),
+                From = new Vector2(30, 3.8f), To = new Vector2(16, 2), Delay = Random.value * .35f, Life = Random.Range(.6f, 1.1f), Color = color
+            });
+    }
 
-    IEnumerator BurstRoutine(Vector2 position, Color color, int count, float speed) {
-        var ring = Spawn(ringTemplate, position);
-        var sparks = new Image[count];
-        var velocities = new Vector2[count];
-        for (int i = 0; i < count; i++) {
-            sparks[i] = Spawn(sparkTemplate, position);
-            sparks[i].rectTransform.sizeDelta = Vector2.one * Random.Range(10f, 30f);
-            velocities[i] = Random.insideUnitCircle.normalized * (speed * Random.Range(.35f, 1.2f));
-        }
-        for (float t = 0; t < 1; t += Time.deltaTime / .75f) {
-            ring.rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(50, speed * 1.3f, EaseOut(t));
-            ring.color = Fade(color, (1 - t) * (1 - t));
-            for (int i = 0; i < count; i++) {
-                sparks[i].rectTransform.anchoredPosition = position + velocities[i] * EaseOut(t) + Vector2.down * (50 * t * t);
-                sparks[i].rectTransform.localScale = Vector3.one * (1 - t * .7f);
-                sparks[i].color = Fade(Color.Lerp(Color.white, color, t * 3), 1 - t * t);
-            }
-            yield return null;
-        }
-        Destroy(ring.gameObject);
-        foreach (var spark in sparks) Destroy(spark.gameObject);
+    // Light rises around a champion that takes a new form.
+    public void Rise(Vector2 position, Vector2 size, Color color, bool final) {
+        float strength = final ? 1.35f : 1;
+        var ground = position + Vector2.down * (size.y * .5f);
+        for (int i = 0; i < 4; i++) Smoke(ground + Vector2.right * ((i - 1.5f) * size.x * .4f), 120, 260 * strength, color, .55f, i * .05f, 1.6f, new Vector2((i - 1.5f) * 50, 40));
+        Light(LightShape.Wave, position, Vector2.one * 80, Vector2.one * 620 * strength, color, 1.1f, Random.Range(0f, 360f));
+        var column = new Vector2(size.x * 1.7f, size.y * 1.9f) * strength;
+        Light(LightShape.Column, ground + Vector2.up * (column.y * .46f), column, column, color, final ? 1.9f : 1.4f);
+        Light(LightShape.Glow, position, Vector2.one * 640 * strength, Vector2.one * 760 * strength, color, 1);
+        for (int i = 0; i < (final ? 60 : 36); i++)
+            lights.Add(new EffectLayer.Particle {
+                Shape = LightShape.Ember, Along = true, Position = ground + new Vector2((Random.value - .5f) * size.x * 1.5f, Random.value * 30),
+                Velocity = new Vector2(Random.Range(-25f, 25f), Random.Range(60f, 240f)), Drag = .6f, Pull = Vector2.up * Random.Range(40f, 220f),
+                From = new Vector2(44, 4.5f), To = new Vector2(20, 2), Delay = Random.value * .7f, Life = Random.Range(.7f, 1.3f), Color = color
+            });
     }
 
     // Tosses a coin that lands on the given side. Wait for it to finish before going on.
@@ -289,24 +247,21 @@ public class BattleEffects : MonoBehaviour {
         Destroy(coin.gameObject);
     }
 
-    // Big words that sweep across the middle of the table.
+    // Big words in the middle of the table, on a dark band that keeps them readable.
     public void Banner(string words, Color color) => StartCoroutine(BannerRoutine(words, color));
 
     IEnumerator BannerRoutine(string words, Color color) {
+        const float Seconds = 1.35f;
         var center = bannerTemplate.rectTransform.anchoredPosition;
-        var streak = Spawn(sparkTemplate, center);
+        Light(LightShape.Band, center, new Vector2(1250, 170), new Vector2(1420, 170), color, Seconds);
         var text = Spawn(bannerTemplate, center);
         text.text = words;
-        for (float t = 0; t < 1; t += Time.deltaTime / 1.15f) {
-            float enter = EaseOut(Mathf.Clamp01(t / .25f)), leave = Mathf.Clamp01((t - .75f) / .25f);
-            var offset = Vector2.right * (Mathf.Lerp(-420, 0, enter) + leave * leave * 420 + (t - .5f) * 30);
-            text.rectTransform.anchoredPosition = center + offset;
-            text.color = Fade(color, enter * (1 - leave));
-            streak.rectTransform.sizeDelta = new Vector2(1500 * enter, 150 * (1 - leave));
-            streak.color = Fade(color, .4f * enter * (1 - leave));
+        var tone = Color.Lerp(color, Bone, .68f);
+        for (float t = 0; t < 1; t += Time.deltaTime / Seconds) {
+            text.rectTransform.localScale = Vector3.one * Mathf.Lerp(.9f, .95f, t);
+            text.color = Fade(tone, Mathf.Clamp01(t / .16f) * Mathf.Clamp01((1 - t) / .22f));
             yield return null;
         }
         Destroy(text.gameObject);
-        Destroy(streak.gameObject);
     }
 }

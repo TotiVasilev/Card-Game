@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum Icon { None, Attack, Defense, Health, Defeated, Ward, Frozen, ExtraAttack, DoubleItems, ReturnItem, Protected, Victory, Guard, Draw, Poison }
+public enum Icon { None, Attack, Defense, Health, Defeated, Ward, Frozen, ExtraAttack, DoubleItems, ReturnItem, Protected, Victory, Guard, Draw, Poison, Chill }
 
 // A short text with a picture behind it, such as "+4" and crossed swords. Either can be left out.
 public readonly struct Sign {
@@ -21,7 +21,7 @@ public readonly struct Sign {
 // The pictures for every Icon. There is one asset, "Icons" in the Resources folder, where they can be replaced.
 [CreateAssetMenu(fileName = "Icons", menuName = "Cards/Icons")]
 public class Icons : ScriptableObject {
-    public Sprite attack, defense, health, defeated, ward, frozen, extraAttack, doubleItems, returnItem, locked, victory, guard, draw, poison;
+    public Sprite attack, defense, health, defeated, ward, frozen, extraAttack, doubleItems, returnItem, locked, victory, guard, draw, poison, chill;
 
     static Icons loaded;
 
@@ -42,6 +42,7 @@ public class Icons : ScriptableObject {
             Icon.Guard => loaded.guard,
             Icon.Draw => loaded.draw,
             Icon.Poison => loaded.poison,
+            Icon.Chill => loaded.chill,
             _ => null
         };
     }

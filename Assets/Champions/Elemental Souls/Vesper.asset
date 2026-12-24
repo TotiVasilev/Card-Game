@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Vesper
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: vesper
+  faction: Elemental Souls
+  baseForm:
+    displayName: Vesper
+    artwork: {fileID: 10591087608540141, guid: 8eb9ba0e532c5e8408fddb122c4b4a08, type: 3}
+    attack: 4
+    defense: 6
+    effect: Enemies that attack one of your Souls take 1 damage.
+  signatureForm:
+    displayName: Vesper
+    artwork: {fileID: -6723093949004993157, guid: cfecb8bbeddc02c4fb7c15ec823b175e, type: 3}
+    attack: 7
+    defense: 10
+    effect: Enemies that attack one of your Souls take 2 damage.
+  finalForm:
+    displayName: Vesper
+    artwork: {fileID: 4776023579519987131, guid: eb360cd54c8bba34a90e9afda4d87489, type: 3}
+    attack: 15
+    defense: 21
+    effect: Enemies that attack one of your Souls take 4 damage.
+  ability: {fileID: 11400000, guid: c56af0e2b01f76942b28807996d4ba58, type: 2}
+  face: {x: 0.5, y: 0.235}
+  faceSize: 0.42
+  finalFormMaterial: {fileID: 2100000, guid: 02bac6a03b0a3de4ba5d5c8523bf0f41, type: 2}
+  auraColor: {r: 0.74, g: 0.5, b: 1, a: 1}

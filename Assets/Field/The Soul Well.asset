@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e48cc692e6149a48985158d995ef175, type: 3}
+  m_Name: The Soul Well
+  m_EditorClassIdentifier: Assembly-CSharp::SoulWellField
+  displayName: The Soul Well
+  faction: Elemental Souls
+  artwork: {fileID: 99172076079204074, guid: 8b92e49bd4309634ca8370ca1ce31f27, type: 3}
+  light: {r: 0.5, g: 1, b: 0.85, a: 1}
+  effectDescription: When one of your Souls is defeated, draw a card and heal your other Souls by 2.
+  flavorText: Nothing is lost here. It only changes its shape.
+  arenaMaterial: {fileID: 2100000, guid: 441211557a742684fb2d0fb188833d2f, type: 2}
+  cards: 1
+  healing: 2
