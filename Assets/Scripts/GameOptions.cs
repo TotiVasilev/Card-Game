@@ -9,9 +9,22 @@ public static class GameOptions {
         get => PlayerPrefs.GetInt("Fullscreen", 1) == 1;
         set {
             PlayerPrefs.SetInt("Fullscreen", value ? 1 : 0);
-            Screen.fullScreen = value;
+            ApplyScreen();
         }
     }
+
+    // Always in the full resolution of the monitor. Without this the game starts in the size it had the last time,
+    // and switching to fullscreen would only stretch the picture of the window.
+    static void ApplyScreen() {
+        int width = Display.main.systemWidth, height = Display.main.systemHeight;
+        if (Fullscreen) Screen.SetResolution(width, height, FullScreenMode.FullScreenWindow);
+        else Screen.SetResolution(width * 3 / 4, height * 3 / 4, FullScreenMode.Windowed);
+    }
+
+#if !UNITY_EDITOR
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void ApplyAtStart() => ApplyScreen();
+#endif
 
     public static bool ScreenShake {
         get => PlayerPrefs.GetInt("Screen shake", 1) == 1;
