@@ -70,9 +70,7 @@ public class PileView : MonoBehaviour {
         int rows = (pile.Count + columns - 1) / columns;
         for (int i = 0; i < pile.Count; i++) {
             var face = makeFace(pile[pile.Count - 1 - i], row);
-            var motion = face.GetComponent<CardMotion>();
-            motion.enabled = false;
-            motion.glow.color = Color.clear;
+            face.GetComponent<CardMotion>().BecomePicture();
             int line = i / columns;
             int inLine = line == rows - 1 ? pile.Count - line * columns : columns;
             var place = new Vector2((i % columns - (inLine - 1) / 2f) * Cell.x, ((rows - 1) / 2f - line) * Cell.y) * scale;

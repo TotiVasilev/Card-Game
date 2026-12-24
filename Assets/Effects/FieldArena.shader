@@ -3,7 +3,7 @@
 Shader "Cards/Field Arena" {
     Properties {
         [PerRendererData] _MainTex ("Artwork", 2D) = "white" {}
-        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2)] _Style ("Style", Float) = 0
+        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5)] _Style ("Style", Float) = 0
         _ColorA ("Main color", Color) = (1,.7,.3,1)
         _ColorB ("Highlight color", Color) = (1,.9,.6,1)
         _Focus ("Height in the artwork to show (0 to 1)", Range(0,1)) = .5
@@ -13,6 +13,7 @@ Shader "Cards/Field Arena" {
         [HideInInspector] _FadeTop ("1: fades at the top, 0: at the bottom", Float) = 1
         [HideInInspector] _Reveal ("Reveal", Float) = 1
         [HideInInspector] _Pulse ("Pulse", Float) = 0
+        [HideInInspector] _Heat ("How hot the boiler is", Float) = 0
         [HideInInspector] _Origin ("Where the reveal starts", Vector) = (.2,.7,0,0)
     }
     SubShader {
@@ -33,7 +34,7 @@ Shader "Cards/Field Arena" {
             sampler2D _MainTex;
             float4 _MainTex_TexelSize, _Origin;
             half4 _ColorA, _ColorB;
-            float _Style, _Focus, _Brightness, _Speed, _Aspect, _FadeTop, _Reveal, _Pulse;
+            float _Style, _Focus, _Brightness, _Speed, _Aspect, _FadeTop, _Reveal, _Pulse, _Heat;
 
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
@@ -77,6 +78,22 @@ Shader "Cards/Field Arena" {
                 return (smoothstep(radius, 0, d) + .2 * smoothstep(radius * 3, 0, d)) * step(.6, seed) * (.5 + .5 * sin(t * 2.5 + seed * 40));
             }
 
+            // Someone is welding: a flickering light in changing places, with sparks falling from it.
+            float3 welding(float2 p, float t, float n) {
+                float clock = t * .28 + n * .43, slot = floor(clock), age = frac(clock);
+                float2 place = float2(hash(float2(slot, n + 1.7)) * _Aspect, .3 + .5 * hash(float2(slot, n + 6.1)));
+                float on = smoothstep(0, .05, age) * smoothstep(.62, .5, age) * (.35 + .65 * step(.35, noise(float2(t * 24, n * 11))));
+                float d = length(p - place);
+                float shine = smoothstep(.02, 0, d) * 1.5 + smoothstep(.4, 0, d) * .22;
+                float falling = 0;
+                for (int k = 0; k < 6; k++) {
+                    float seed = hash(float2(k + n * 7, slot)), life = frac(t * 1.7 + seed);
+                    float2 at = place + float2((seed - .5) * .55 * life, (hash(seed + 2.9) * .28) * life - .55 * life * life);
+                    falling += smoothstep(.013, 0, length(p - at)) * (1 - life);
+                }
+                return lerp(_ColorB.rgb, float3(.8, .92, 1), .5) * shine * on + _ColorB.rgb * falling * on * 1.6;
+            }
+
             fixed4 frag(v2f i) : SV_Target {
                 float t = _Time.y * _Speed;
                 float2 p = float2(i.uv.x * _Aspect, i.uv.y);
@@ -87,7 +104,9 @@ Shader "Cards/Field Arena" {
                 float2 drift = float2(sin(t * .11), cos(t * .13)) * .012;
                 float2 uv = float2(.5 + (i.uv.x - .5) * .94, lerp(strip / 2 + .03, 1 - strip / 2 - .03, _Focus) + (i.uv.y - .5) * strip) + drift;
 
-                if (_Style > 1.5) uv += float2(sin(p.y * 22 + t * 1.6), cos(p.x * 17 + t * 1.3)) * .0032;
+                if (_Style > 3.5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.9)) - .5) * (.004 + .007 * _Heat);
+                else if (_Style > 2.5) uv += 0;
+                else if (_Style > 1.5) uv += float2(sin(p.y * 22 + t * 1.6), cos(p.x * 17 + t * 1.3)) * .0032;
                 else if (_Style > .5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.6)) - .5) * .005;
 
                 float3 art = tex2D(_MainTex, uv).rgb;
@@ -109,7 +128,7 @@ Shader "Cards/Field Arena" {
                     float fog = fbm(p * float2(1.6, 3) + float2(t * .16, fbm(p * 2 - t * .08) * 1.4));
                     glow += _ColorA.rgb * smoothstep(.42, .85, fog) * .28;
                     glow += _ColorB.rgb * (motes(p, 8, .12, t) + motes(p + 2.9, 13, .2, t)) * .9;
-                } else {
+                } else if (_Style < 2.5) {
                     // Light on the water, rings spreading from the island and fireflies.
                     float2 q = p * 6, w = q;
                     float caustic = 0;
@@ -122,6 +141,39 @@ Shader "Cards/Field Arena" {
                     float wave = frac(t * .12), second = frac(t * .12 + .5);
                     glow += _ColorB.rgb * (smoothstep(.03, 0, abs(r - wave * 1.9)) * (1 - wave) + smoothstep(.03, 0, abs(r - second * 1.9)) * (1 - second)) * .28;
                     glow += _ColorB.rgb * (motes(p, 7, .03, t) + motes(p + 6.1, 10, .05, t)) * .8;
+                } else if (_Style < 3.5) {
+                    // Dust in the evening sun, and goblins welding something together.
+                    color *= .8 + .4 * smoothstep(.3, .7, fbm(p * 1.4 + float2(t * .09, 0)));
+                    float2 sun = p - float2(_Aspect * .5, 1.7);
+                    float ray = noise(float2(atan2(sun.x, -sun.y) * 11 + t * .1, t * .08)) * noise(float2(atan2(sun.x, -sun.y) * 23 - t * .07, 5));
+                    glow += _ColorA.rgb * smoothstep(.16, .6, ray) * .3 * smoothstep(2.8, .4, length(sun));
+                    float dust = fbm(p * float2(1.3, 2.6) + float2(t * .2, fbm(p * 2 - t * .07) * 1.3));
+                    glow += _ColorA.rgb * smoothstep(.45, .9, dust) * .26;
+                    glow += _ColorB.rgb * (motes(p, 8, .03, t) + motes(p + 4.7, 12, .055, t)) * .7;
+                    glow += welding(p, t, 0) + welding(p, t, 1);
+                } else if (_Style < 4.5) {
+                    // Everything that glows red gets hotter with every turn, until the steam blows it all out.
+                    float hot = .25 + .75 * _Heat;
+                    float red = saturate((art.r - max(art.g, art.b)) * 1.8) * smoothstep(.12, .5, art.r);
+                    float pound = .5 + .5 * sin(t * lerp(1.2, 5.5, _Heat));
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, red * _Heat * .6) * red * (.15 + hot * (.4 + .45 * pound));
+                    float2 q = float2(p.x * 2.6, p.y * 1.7 - t * lerp(.3, .75, _Heat));
+                    float steam = fbm(q + fbm(q * 1.5 - t * .1) * 1.5);
+                    glow += lerp(float3(.75, .7, .68), _ColorA.rgb, .3 + .3 * _Heat) * smoothstep(.48, .92, steam) * lerp(.12, .22, _Heat);
+                    glow += _ColorA.rgb * _Heat * .04 * pound;
+                    glow += _ColorB.rgb * (motes(p, 8, .14, t) + motes(p + 2.9, 13, .24, t)) * lerp(.35, 1.1, _Heat);
+                } else {
+                    // The ring of fire flares, floodlights sweep over the arena and embers fly.
+                    float warm = saturate((art.r - art.b) * 1.8) * smoothstep(.25, .8, art.r);
+                    float flare = fbm(float2(p.x * 6, p.y * 5 - t * 1.6));
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, smoothstep(.5, .85, flare)) * warm * (.1 + 1.2 * smoothstep(.36, .8, flare));
+                    for (int n = 0; n < 2; n++) {
+                        float2 lamp = p - float2(_Aspect * (n ? .88 : .12), 1.25);
+                        float aim = (n ? -1 : 1) * (.75 + .35 * sin(t * .5 + n * 2.1));
+                        float cone = abs(atan2(lamp.x, -lamp.y) - aim);
+                        glow += float3(1, .93, .8) * smoothstep(.13, 0, cone) * smoothstep(2.6, .1, length(lamp)) * .2;
+                    }
+                    glow += _ColorB.rgb * (motes(p, 8, .16, t) + motes(p + 3.3, 12, .26, t)) * .95;
                 }
 
                 // A wave of light runs over the field when its effect happens.

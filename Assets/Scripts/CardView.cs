@@ -50,20 +50,24 @@ public class CardView : MonoBehaviour {
     // Slides out what every effect on the champion does.
     public bool ExplainBuffs { set => buffs.Expanded = value; }
 
-    public void Show(ChampionInPlay champion) {
-        var data = champion.Data;
-        var form = champion.Form;
+    // A form as it is printed, for showing the card outside of a match.
+    public void ShowForm(ChampionData data, int level) {
+        var form = level == 0 ? data.baseForm : level == 1 ? data.signatureForm : data.finalForm;
+        ShowLook(data, form, level);
+        attack.text = form.attack.ToString();
+        defense.text = form.defense.ToString();
+        SetSlot(signatureSlot, signatureLabel, null, "S");
+        SetSlot(universalSlot, universalLabel, null, "U");
+    }
+
+    void ShowLook(ChampionData data, ChampionData.Form form, int level) {
         title.text = form.displayName;
         faction.text = data.faction;
         effect.text = data.ability ? "<color=#FFD27A>" + data.ability.displayName + "</color>\n" + form.effect : form.effect;
-        attack.text = champion.Attack.ToString();
-        defense.text = Mathf.Max(0, champion.Health).ToString();
-        defense.color = champion.Damage > 0 ? Hurt : defenseColor;
 
         CardArt.Show(form.artwork, artwork, backdrop, artworkWindow);
-        artwork.material = champion.IsFinalForm ? data.finalFormMaterial : null;
+        artwork.material = level > 1 ? data.finalFormMaterial : null;
 
-        int level = champion.Level;
         border.sprite = borders[level];
         edge.enabled = level > 0;
         edge.material = level > 1 ? finalEdge : signatureEdge;
@@ -73,6 +77,13 @@ public class CardView : MonoBehaviour {
             formGems[i].enabled = i <= level;
             formGems[i].color = data.auraColor;
         }
+    }
+
+    public void Show(ChampionInPlay champion) {
+        ShowLook(champion.Data, champion.Form, champion.Level);
+        attack.text = champion.Attack.ToString();
+        defense.text = Mathf.Max(0, champion.Health).ToString();
+        defense.color = champion.Damage > 0 ? Hurt : defenseColor;
 
         // A second universal item takes the signature item's place.
         var items = champion.Universals;

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Fizz
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: fizz
+  faction: Goblin Scrapyard
+  baseForm:
+    displayName: Fizz
+    artwork: {fileID: -1947550106118558485, guid: aadfbc0bd2c3f5d41b39c225af047829, type: 3}
+    attack: 5
+    defense: 4
+    effect: 'When he is defeated: 2 damage to every champion on both sides.'
+  signatureForm:
+    displayName: Fizz
+    artwork: {fileID: -1178460748003100892, guid: 5754237ef728de3479380a646e6c79ac, type: 3}
+    attack: 10
+    defense: 7
+    effect: 'When he is defeated: 4 damage to every champion on both sides.'
+  finalForm:
+    displayName: Fizz
+    artwork: {fileID: -3964060656903199624, guid: 8ab556b4259a4544c89caca37aca3094, type: 3}
+    attack: 22
+    defense: 14
+    effect: 'When he is defeated: 8 damage to every champion, and the enemy loses 3 life.'
+  ability: {fileID: 11400000, guid: 5b21a284d7737d2438b5756be81c1ad9, type: 2}
+  finalFormMaterial: {fileID: 2100000, guid: 3ada390f006aac3468e782f006443ea4, type: 2}
+  auraColor: {r: 1, g: 0.42, b: 0.08, a: 1}

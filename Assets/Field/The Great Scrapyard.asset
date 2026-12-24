@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acae302051ab4624ab2b0f1668ba3ae1, type: 3}
+  m_Name: The Great Scrapyard
+  m_EditorClassIdentifier: Assembly-CSharp::DiscardAttackField
+  displayName: The Great Scrapyard
+  faction: Goblin Scrapyard
+  artwork: {fileID: -2774809248240414191, guid: 2e11976fcfb7d1f4f9d2f40e0240cd64, type: 3}
+  light: {r: 1, g: 0.72, b: 0.3, a: 1}
+  effectDescription: Your goblins have +1 attack for every 3 cards in your discard pile, up to +6.
+  flavorText: Nothing is ever thrown away. It is only waiting.
+  arenaMaterial: {fileID: 2100000, guid: 121ba318754be8b43bc4c864e8e9f548, type: 2}
+  cardsPerAttack: 3
+  mostAttack: 6

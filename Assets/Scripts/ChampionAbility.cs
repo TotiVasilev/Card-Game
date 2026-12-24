@@ -1,5 +1,8 @@
 using UnityEngine;
 
+// How the light looks that goes from an ability or field card to the champions it changes.
+public enum EffectLook { Beam, Blast, Lightning }
+
 // Common base for what a champion does while it is on the board. Each kind is a small class in the
 // "Champion Abilities" folder. Numbers come in threes: base form, signature form and final form. What the card
 // says about it is the effect text of each form.
@@ -18,11 +21,21 @@ public abstract class ChampionAbility : ScriptableObject {
     // Called after its owner has used a support card. Field cards don't count.
     public virtual void OnSupportPlayed(MatchState match, ChampionInPlay self, bool firstThisTurn, AbilityUse use) { }
 
+    // Called when it has taken damage and is still standing.
+    public virtual void OnHurt(MatchState match, ChampionInPlay self, AbilityUse use) { }
+
+    // Called when it has been defeated itself. It has already left the board.
+    public virtual void OnFallen(MatchState match, ChampionInPlay self, AbilityUse use) { }
+
     // Called when another champion of either player has been defeated. The killer is null unless it was a fight.
     public virtual void OnDefeated(MatchState match, ChampionInPlay self, ChampionInPlay fallen, ChampionInPlay killer, AbilityUse use) { }
 
     // True when its owner's first support card of the turn costs no action.
     public virtual bool FreeFirstSupport(ChampionInPlay self) => false;
+
+    // Damage that its attacks deal on top of its attack, and the damage each of them does to itself.
+    public virtual int AttackDamage(ChampionInPlay self) => 0;
+    public virtual int Recoil(ChampionInPlay self) => 0;
 
     // Whether it steps in front of another champion that is attacked, and how much less damage it then takes.
     public virtual bool CanGuard(ChampionInPlay self) => false;
@@ -30,6 +43,8 @@ public abstract class ChampionAbility : ScriptableObject {
 
     // True when it can keep another champion from being defeated. That works once per match for each player.
     public virtual bool CanSave(ChampionInPlay self) => false;
+
+    public virtual EffectLook Look => EffectLook.Beam;
 
     // Something to show on the champion itself. A sign without an icon means nothing.
     public virtual Buff Status(ChampionInPlay self) => default;

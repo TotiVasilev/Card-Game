@@ -13,6 +13,9 @@ public abstract class FieldData : SupportData {
     // Attack that a champion on the field has only because of this card.
     public virtual int AttackBonus(FieldInPlay field, ChampionInPlay champion) => 0;
 
+    // Damage that both champions take on top in every fight, no matter whose they are.
+    public virtual int FightDamage => 0;
+
     // Called when the card is played.
     public virtual void OnPlayed(MatchState match, FieldInPlay field) { }
 
@@ -21,6 +24,14 @@ public abstract class FieldData : SupportData {
 
     // What it is doing right now, for the details panel.
     public virtual string Status(FieldInPlay field) => "";
+
+    // A number to show on the card, such as the turns until something happens. Null for none.
+    public virtual string Counter(FieldInPlay field) => null;
+
+    // How far the arena has heated up, from 0 to 1. Only some arenas change with it.
+    public virtual float Heat(FieldInPlay field) => 0;
+
+    public virtual EffectLook Look => EffectLook.Beam;
 
     public override float Value(MatchState match, PlayerState user, ChampionInPlay target, Card choice) => user.FieldCard == null ? 1 : 0;
 }

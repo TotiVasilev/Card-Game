@@ -5,7 +5,7 @@ using UnityEngine.UI;
 // (click ripples, the pointer glow and embers).
 public class FieldView : MonoBehaviour {
     static readonly int Aspect = Shader.PropertyToID("_Aspect"), FadeTop = Shader.PropertyToID("_FadeTop"),
-        Reveal = Shader.PropertyToID("_Reveal"), PulseId = Shader.PropertyToID("_Pulse"), Origin = Shader.PropertyToID("_Origin");
+        Reveal = Shader.PropertyToID("_Reveal"), PulseId = Shader.PropertyToID("_Pulse"), HeatId = Shader.PropertyToID("_Heat"), Origin = Shader.PropertyToID("_Origin");
 
     // The two halves overlap a little at the middle of the table, where both fade out.
     const float Middle = 40, Overlap = 26;
@@ -13,7 +13,10 @@ public class FieldView : MonoBehaviour {
     Image image;
     Material material;
     bool nearSide;
-    float reveal, pulse, target;
+    float reveal, pulse, target, heat;
+
+    // From 0 to 1, for arenas that change while something builds up.
+    public float Heat { get; set; }
 
     // Behind is the object the field is drawn on top of.
     public static FieldView Create(Transform behind, bool nearSide) {
@@ -44,7 +47,7 @@ public class FieldView : MonoBehaviour {
         material.SetFloat(Aspect, rect.width / rect.height);
         material.SetFloat(FadeTop, nearSide ? 1 : 0);
         material.SetVector(Origin, new Vector2((origin.x - rect.xMin) / rect.width, (origin.y - rect.yMin) / rect.height));
-        reveal = pulse = 0;
+        reveal = pulse = heat = Heat = 0;
         target = 1;
         Apply();
     }
@@ -58,15 +61,17 @@ public class FieldView : MonoBehaviour {
     public void Pulse() => pulse = 1;
 
     void Update() {
-        if (!image.enabled || reveal == target && pulse <= 0) return;
+        if (!image.enabled || reveal == target && pulse <= 0 && heat == Heat) return;
         reveal = Mathf.MoveTowards(reveal, target, Time.deltaTime / 1.3f);
         pulse = Mathf.MoveTowards(pulse, 0, Time.deltaTime / 1.4f);
+        heat = Mathf.MoveTowards(heat, Heat, Time.deltaTime);
         Apply();
     }
 
     void Apply() {
         material.SetFloat(Reveal, reveal * reveal * (3 - 2 * reveal));
         material.SetFloat(PulseId, pulse);
+        material.SetFloat(HeatId, heat);
     }
 
     void OnDestroy() { if (material) Destroy(material); }

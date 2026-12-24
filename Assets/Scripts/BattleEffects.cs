@@ -93,6 +93,88 @@ public class BattleEffects : MonoBehaviour {
         Destroy(trail.gameObject);
     }
 
+    // Lightning that jumps from the source of an effect to the card it changes. It arrives after BeamTime, like a beam.
+    public void Bolt(Vector2 from, Vector2 to, Color color) => StartCoroutine(BoltRoutine(from, to, color));
+
+    IEnumerator BoltRoutine(Vector2 from, Vector2 to, Color color) {
+        const int Parts = 9;
+        const float Flicker = .055f, After = .22f;
+        var glow = new Image[Parts];
+        var core = new Image[Parts];
+        for (int i = 0; i < Parts; i++) {
+            glow[i] = Spawn(sparkTemplate, from);
+            core[i] = Spawn(sparkTemplate, from);
+        }
+        var line = to - from;
+        var aside = new Vector2(-line.y, line.x).normalized * Mathf.Min(46, line.magnitude * .16f);
+        var points = new Vector2[Parts + 1];
+        float next = 0;
+        for (float time = 0; time < BeamTime + After; time += Time.deltaTime) {
+            if (time >= next) {
+                // A new path every few frames makes it crackle.
+                next = time + Flicker;
+                for (int i = 0; i <= Parts; i++)
+                    points[i] = from + line * (i / (float)Parts) + (i == 0 || i == Parts ? Vector2.zero : aside * Random.Range(-1f, 1f));
+            }
+            float reach = Mathf.Clamp01(time / BeamTime) * Parts, fade = 1 - Mathf.Clamp01((time - BeamTime) / After);
+            for (int i = 0; i < Parts; i++) {
+                bool lit = i < reach;
+                Stretch(glow[i], points[i], points[i + 1], 40, lit ? Fade(color, .8f * fade) : Color.clear);
+                Stretch(core[i], points[i], points[i + 1], 13, lit ? Fade(Color.white, fade) : Color.clear);
+            }
+            yield return null;
+        }
+        foreach (var part in glow) Destroy(part.gameObject);
+        foreach (var part in core) Destroy(part.gameObject);
+    }
+
+    static void Stretch(Image image, Vector2 from, Vector2 to, float width, Color color) {
+        var line = to - from;
+        image.rectTransform.anchoredPosition = (from + to) / 2;
+        image.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg);
+        // The spark fades toward its ends, so the parts overlap.
+        image.rectTransform.sizeDelta = new Vector2(line.magnitude * 1.9f, width);
+        image.color = color;
+    }
+
+    // An explosion that reaches the whole table: a flash, a ball of fire and two waves. The first wave arrives after BeamTime.
+    public void Blast(Vector2 position, Color color) {
+        Burst(position, color, 46, 760);
+        StartCoroutine(BlastRoutine(position, color));
+    }
+
+    IEnumerator BlastRoutine(Vector2 position, Color color) {
+        const int Clouds = 14;
+        const float Seconds = 1.05f;
+        var flash = Spawn(sparkTemplate, position);
+        var waves = new[] { Spawn(ringTemplate, position), Spawn(ringTemplate, position) };
+        var clouds = new Image[Clouds];
+        var paths = new Vector2[Clouds];
+        for (int i = 0; i < Clouds; i++) {
+            clouds[i] = Spawn(sparkTemplate, position);
+            paths[i] = Quaternion.Euler(0, 0, 360f * i / Clouds + Random.Range(-12f, 12f)) * Vector2.right * Random.Range(70f, 210f);
+        }
+        var hot = Color.Lerp(color, new Color(1, .95f, .75f), .65f);
+        for (float t = 0; t < 1; t += Time.deltaTime / Seconds) {
+            flash.rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(500, 1500, EaseOut(t));
+            flash.color = Fade(Color.Lerp(Color.white, color, t * 3), Mathf.Pow(1 - t, 3));
+            for (int i = 0; i < waves.Length; i++) {
+                float w = Mathf.Clamp01(t * 1.35f - i * .22f);
+                waves[i].rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(40, 1700, EaseOut(w));
+                waves[i].color = Fade(color, w <= 0 ? 0 : (1 - w) * .9f);
+            }
+            for (int i = 0; i < Clouds; i++) {
+                clouds[i].rectTransform.anchoredPosition = position + paths[i] * EaseOut(t) + Vector2.up * (40 * t * t);
+                clouds[i].rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(90, 300, EaseOut(t));
+                clouds[i].color = Fade(Color.Lerp(hot, color * new Color(.55f, .4f, .4f), t * 1.4f), .75f * (1 - t) * Mathf.Min(1, t * 12));
+            }
+            yield return null;
+        }
+        Destroy(flash.gameObject);
+        foreach (var wave in waves) Destroy(wave.gameObject);
+        foreach (var cloud in clouds) Destroy(cloud.gameObject);
+    }
+
     IEnumerator SignsRoutine(Vector2 position, Color color, float size, params Sign[] signs) {
         var row = SignRow.Create(numberTemplate, 66);
         row.transform.SetAsLastSibling();

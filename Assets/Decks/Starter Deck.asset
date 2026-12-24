@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5364fd823b1c9084db9fb22fc4f47c0b, type: 3}
   m_Name: Starter Deck
   m_EditorClassIdentifier: Assembly-CSharp::DeckData
+  displayName: Arthurian Legends
+  description: Knights, sorcery and one sacred blade. They guard each other until they are legends.
+  cover: {fileID: 11400000, guid: 434b83ef5f743ce49b92323e77d5c833, type: 2}
+  coverFocus: 0.7
   cards:
   - {fileID: 11400000, guid: 434b83ef5f743ce49b92323e77d5c833, type: 2}
   - {fileID: 11400000, guid: 79d34496151ee2e4b9a94524dffe5563, type: 2}

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
+  m_Name: Fizz Signature
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  displayName: The Big Red Button
+  signature: 1
+  requiredChampionId: fizz
+  cardArtwork: {fileID: -8524916764625514636, guid: e9c22f65d67623e4e9d0f395adaa64fc, type: 3}
+  slotIcon: {fileID: -8524916764625514636, guid: e9c22f65d67623e4e9d0f395adaa64fc, type: 3}
+  faction: Goblin Scrapyard
+  flavorText: It says do not press. It has never said why.
+  attackBonus: 3
+  defenseBonus: 1
+  effect: 

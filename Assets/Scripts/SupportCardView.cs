@@ -8,6 +8,33 @@ public class SupportCardView : MonoBehaviour {
     [Tooltip("Space for the painting. All of it is always visible.")]
     public Vector2 artworkWindow = new Vector2(164, 120);
 
+    Text counter;
+    string counted;
+
+    // The number stays readable on cards that face the other player.
+    void LateUpdate() { if (counted != null) counter.transform.parent.localRotation = Quaternion.Inverse(transform.localRotation); }
+
+    // A number in a red gem on the lower edge, for cards that count down to something. Null hides it.
+    public string Counter {
+        set {
+            if (value == counted) return;
+            counted = value;
+            if (!counter) {
+                var look = ScreenLook.Get;
+                var gem = ScreenLook.Add((RectTransform)effect.transform.parent, "Counter", look.attackGem, new Vector2(0, -150), Vector2.one * 58);
+                counter = Instantiate(title, gem.transform);
+                counter.name = "Number";
+                counter.rectTransform.anchoredPosition = new Vector2(0, 1.5f);
+                counter.rectTransform.sizeDelta = Vector2.one * 50;
+                counter.resizeTextForBestFit = false;
+                counter.fontSize = 34;
+                counter.color = Color.white;
+            }
+            counter.text = value;
+            counter.transform.parent.gameObject.SetActive(value != null);
+        }
+    }
+
     public void Show(SupportData card) {
         CardArt.Show(card.artwork, artwork, backdrop, artworkWindow);
         title.text = card.displayName;

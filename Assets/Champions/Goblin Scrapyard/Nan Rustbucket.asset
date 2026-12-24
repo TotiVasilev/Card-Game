@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Nan Rustbucket
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: nan
+  faction: Goblin Scrapyard
+  baseForm:
+    displayName: Nan Rustbucket
+    artwork: {fileID: -1150059523593144781, guid: 463d9a40c78dc804986e46d2a135730d, type: 3}
+    attack: 3
+    defense: 8
+    effect: 'First of your other champions defeated each turn: draw a card.'
+  signatureForm:
+    displayName: Nan Rustbucket
+    artwork: {fileID: 268665320748586835, guid: ce8b17f6df8ca0044b4c1ca86465be1c, type: 3}
+    attack: 6
+    defense: 14
+    effect: 'First of your others defeated each turn: draw a card, and the rest heal 3.'
+  finalForm:
+    displayName: Nan Rustbucket
+    artwork: {fileID: 3441435611566547659, guid: e291c1bdcdd23654792d707fc6867853, type: 3}
+    attack: 14
+    defense: 26
+    effect: 'First of your others defeated each turn: draw a card, heal 3, and it returns to your hand.'
+  ability: {fileID: 11400000, guid: 1b97f3c2673e94f46a9c444423525f58, type: 2}
+  finalFormMaterial: {fileID: 2100000, guid: bbd0deb00620f2c4b89bf089749b145a, type: 2}
+  auraColor: {r: 0.45, g: 1, b: 0.15, a: 1}

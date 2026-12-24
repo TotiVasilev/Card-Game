@@ -12,6 +12,11 @@ public class ScreenLook : ScriptableObject {
     [Tooltip("Texts from this size on use the heading font.")]
     public int headingFrom = 17;
     public Sprite button, thinFrame;
+    [Header("Menu")]
+    public Sprite glow;
+    public Sprite ring;
+    [Tooltip("White on the left that fades out toward the right.")]
+    public Sprite fade;
     [Header("Ornaments")]
     public Sprite attackGem;
     public Sprite defenseGem, gem, gemRim, supportSeal, fieldSeal, equipmentSeal;
@@ -21,6 +26,7 @@ public class ScreenLook : ScriptableObject {
     public Color runesColor = new Color(.7f, .88f, 1, .9f);
 
     public static readonly Color Gold = new Color(1, .74f, .3f);
+    public static readonly Color Cream = new Color(1, .91f, .73f);
     static ScreenLook loaded;
 
     public static ScreenLook Get => loaded ? loaded : loaded = Resources.Load<ScreenLook>("Screen Look");
@@ -63,6 +69,23 @@ public class ScreenLook : ScriptableObject {
     public void AddFrame(RectTransform around, float margin) {
         var image = Add(around, "Frame", thinFrame, Vector2.zero, around.rect.size + Vector2.one * (margin * 2));
         image.type = Image.Type.Sliced;
+    }
+
+    // A text in the given room around a point of its parent. Large ones use the heading font.
+    public Text Write(Transform parent, string words, int size, Vector2 position, Vector2 room, TextAnchor anchor, Color color) {
+        var text = new GameObject(words.Length > 0 ? words : "Text", typeof(RectTransform)).AddComponent<Text>();
+        text.transform.SetParent(parent, false);
+        text.rectTransform.sizeDelta = room;
+        text.rectTransform.anchoredPosition = position;
+        text.font = size >= headingFrom ? heading : body;
+        text.fontSize = size;
+        text.alignment = anchor;
+        text.color = color;
+        text.text = words;
+        text.raycastTarget = false;
+        text.horizontalOverflow = HorizontalWrapMode.Wrap;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        return text;
     }
 
     public static Image Add(RectTransform parent, string name, Sprite sprite, Vector2 position, Vector2 size) {

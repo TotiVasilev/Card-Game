@@ -59,6 +59,12 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         Rect.localScale = new Vector3(scale, scale, 1);
     }
 
+    // For cards outside of the match: it stays where it is put and doesn't react to anything.
+    public void BecomePicture() {
+        enabled = false;
+        glow.color = Color.clear;
+    }
+
     void Turn(bool showFace) {
         back.SetActive(!showFace);
         front.SetActive(showFace);

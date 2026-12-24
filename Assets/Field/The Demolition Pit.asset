@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee05e880124281447b0f81d56c16243f, type: 3}
+  m_Name: The Demolition Pit
+  m_EditorClassIdentifier: Assembly-CSharp::FightDamageField
+  displayName: The Demolition Pit
+  faction: Goblin Scrapyard
+  artwork: {fileID: 1840149533268247716, guid: 32aa48228e367e343b66a8305cc3c75a, type: 3}
+  light: {r: 1, g: 0.45, b: 0.12, a: 1}
+  effectDescription: Whenever a champion attacks another one, both fighters take 2 more damage.
+  flavorText: Two go in. The crowd goes home happy.
+  arenaMaterial: {fileID: 2100000, guid: db8c8b7329cd8b548a9f025c4f88d2bf, type: 2}
+  damage: 2

@@ -17,6 +17,9 @@ MonoBehaviour:
   headingFrom: 17
   button: {fileID: 21300000, guid: 65c09f9e721d3564698921f182a2cafa, type: 3}
   thinFrame: {fileID: 21300000, guid: 1a6b05888e823e84792ab596c6117009, type: 3}
+  glow: {fileID: 21300000, guid: 98443c5bf3bc3f5429c65e713603a335, type: 3}
+  ring: {fileID: 21300000, guid: 2380ac541f3f7154b89cf80e3e412426, type: 3}
+  fade: {fileID: 21300000, guid: 5d7a8c1e5150e4f43b053f61456a3c2d, type: 3}
   attackGem: {fileID: 21300000, guid: 52f503765635d3f45accdd170239d361, type: 3}
   defenseGem: {fileID: 21300000, guid: be53fd0e2d78f0f4cb3226a5340bab18, type: 3}
   gem: {fileID: 21300000, guid: 6122be65bcaef1346b09c4ab9660fc12, type: 3}

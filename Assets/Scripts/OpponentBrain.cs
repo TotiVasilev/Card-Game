@@ -8,7 +8,7 @@ public static class OpponentBrain {
         attacker = target = null;
         float best = 0;
         foreach (var candidate in match.Active.Field) {
-            if (match.CanAttackPlayer(candidate)) {
+            if (match.CanAttackPlayer(candidate) && WorthTheRecoil(match, candidate)) {
                 attacker = candidate;
                 return true;
             }
@@ -23,6 +23,10 @@ public static class OpponentBrain {
         }
         return attacker != null;
     }
+
+    // Attacks that hurt the attacker itself shouldn't defeat it, unless they win the match.
+    static bool WorthTheRecoil(MatchState match, ChampionInPlay attacker) =>
+        MatchState.RecoilOf(attacker) < attacker.Health || MatchState.DamageOf(attacker) >= match.Inactive.Life;
 
     // Null when no champion should get the item right now.
     public static ChampionInPlay ChooseItemTarget(MatchState match, Card card) {
@@ -66,7 +70,7 @@ public static class OpponentBrain {
             victim.Warded ? 0 : Worth(victim) * (damage >= victim.Health ? 1 : .5f * damage / victim.Health);
         // Somebody else may step in front of the target.
         target = match.DefenderOf(attacker, target, out int dealt);
-        return Harm(target, dealt) - .9f * Harm(attacker, target.Attack);
+        return Harm(target, dealt) - .9f * Harm(attacker, match.DamageBack(attacker, target));
     }
 
     // Abilities grow with every form, so evolved champions are worth more than their numbers.

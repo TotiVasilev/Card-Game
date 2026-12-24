@@ -7,7 +7,18 @@ using UnityEngine;
 public class DeckData : ScriptableObject {
     public const int MaxCards = 30, MaxCopies = 1, MaxEquipmentCopies = 2;
 
+    [Header("In the menu")]
+    public string displayName;
+    [TextArea] public string description;
+    [Tooltip("The final form of this champion is the picture of the deck.")]
+    public ChampionData cover;
+    [Tooltip("Height in that picture to show, from 0 to 1.")]
+    [Range(0, 1)] public float coverFocus = .7f;
+
+    [Header("Cards")]
     public List<CardData> cards = new List<CardData>();
+
+    public string Title => string.IsNullOrEmpty(displayName) ? name : displayName;
 
     // Universal equipment can be in a deck twice. Everything else, signature items included, only once.
     public static int CopiesAllowed(CardData card) =>

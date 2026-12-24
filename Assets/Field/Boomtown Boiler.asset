@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb87a7347fae0024e91d2d549717c673, type: 3}
+  m_Name: Boomtown Boiler
+  m_EditorClassIdentifier: Assembly-CSharp::TimedBlastField
+  displayName: Boomtown Boiler
+  faction: Goblin Scrapyard
+  artwork: {fileID: -6521198435795251854, guid: 106ee07407bd9424a9b825a67083719a, type: 3}
+  light: {r: 1, g: 0.28, b: 0.1, a: 1}
+  effectDescription: 'Every third turn it blows up: 4 damage to every champion on both sides.'
+  flavorText: The needle has been in the red since it was built.
+  arenaMaterial: {fileID: 2100000, guid: 3c68e3f878bb32d4db90be024e6f61b5, type: 2}
+  everyTurns: 3
+  damage: 4

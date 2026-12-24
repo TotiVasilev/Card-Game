@@ -49,7 +49,7 @@ public class BoardBackground : MonoBehaviour, IPointerClickHandler {
     public void PulseAt(Transform target, Color color) => Pulse(transform.InverseTransformPoint(target.position), color);
 
     // Rattles the table. 1 is a heavy hit.
-    public void Shake(float strength) => shake = Mathf.Max(shake, strength);
+    public void Shake(float strength) { if (GameOptions.ScreenShake) shake = Mathf.Max(shake, strength); }
 
     void Pulse(Vector2 position, Color color) {
         ripple.rectTransform.anchoredPosition = position;
