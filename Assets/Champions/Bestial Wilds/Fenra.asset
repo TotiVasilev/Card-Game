@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Fenra
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: fenra
+  faction: Bestial Wilds
+  baseForm:
+    displayName: Fenra
+    artwork: {fileID: -7775382294659825100, guid: 6beb51f8f4a0df5428312fe79746f6c0, type: 3}
+    attack: 3
+    defense: 6
+    effect: +1 attack for each of your other Bestials in play.
+  signatureForm:
+    displayName: Fenra
+    artwork: {fileID: 8023686341045479534, guid: 2f1e7f45177f2164caa3cab05cdf77d3, type: 3}
+    attack: 7
+    defense: 11
+    effect: +2 attack for each of your other Bestials in play.
+  finalForm:
+    displayName: Fenra
+    artwork: {fileID: 6612465574819541764, guid: 51c2bb1c1dbdd1745aa7394853972ce9, type: 3}
+    attack: 15
+    defense: 21
+    effect: +3 attack for each of your other Bestials in play.
+  ability: {fileID: 11400000, guid: d893e58319761a448acf0a46e206b8ed, type: 2}
+  face: {x: 0.51, y: 0.32}
+  faceSize: 0.46
+  finalFormMaterial: {fileID: 2100000, guid: 6aeea3df80fb9914bb48641f8fbcb468, type: 2}
+  auraColor: {r: 0.62, g: 0.8, b: 1, a: 1}

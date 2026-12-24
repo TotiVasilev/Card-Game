@@ -9,8 +9,16 @@ public static class OpponentBrain {
         float best = 0;
         foreach (var candidate in match.Active.Field) {
             if (match.CanAttackPlayer(candidate) && WorthTheRecoil(match, candidate)) {
-                attacker = candidate;
-                return true;
+                int damage = MatchState.DamageOf(candidate);
+                bool certain = match.Inactive.Field.Count == 0 || damage >= match.Inactive.Life;
+                // It could also fight one of the champions it gets past.
+                float score = LifeWorth * damage / match.Inactive.Life;
+                if (certain || score > best) {
+                    best = score;
+                    attacker = candidate;
+                    target = null;
+                }
+                if (certain) return true;
             }
             foreach (var enemy in match.Inactive.Field) {
                 if (!match.CanAttack(candidate, enemy)) continue;
@@ -23,6 +31,9 @@ public static class OpponentBrain {
         }
         return attacker != null;
     }
+
+    // What the last bit of the other player's life is worth, compared to the champions in Score.
+    const float LifeWorth = 45;
 
     // Attacks that hurt the attacker itself shouldn't defeat it, unless they win the match.
     static bool WorthTheRecoil(MatchState match, ChampionInPlay attacker) =>
@@ -43,6 +54,21 @@ public static class OpponentBrain {
     // Cards are played in this order: signature items, champions, cards that draw or change the field, other items, other support.
     public static int Order(Card card) => card.Data is EquipmentData item ? (item.signature ? 0 : 3)
         : card.Data is SupportData support ? (support.Target == SupportTarget.None ? 2 : 4) : 1;
+
+    // The card to trade for a new one once nothing else can be played: one without any use in sight, or null.
+    public static Card ChooseDiscard(MatchState match) {
+        var me = match.Active;
+        var waiting = me.Hand.Select(c => c.Data).OfType<ChampionData>().ToList();
+        int room = me.Field.Sum(c => ChampionInPlay.ItemSlots - c.Equipment.Count) + ChampionInPlay.ItemSlots * waiting.Count;
+        bool Useless(Card card) {
+            if (card.Data is FieldData) return me.FieldCard != null;
+            if (!(card.Data is EquipmentData item)) return false;
+            if (!item.signature) return room <= 0;
+            return !waiting.Exists(c => c.championId == item.requiredChampionId)
+                && !me.Field.Exists(c => c.Data.championId == item.requiredChampionId && !c.Signature && c.Equipment.Count < ChampionInPlay.ItemSlots);
+        }
+        return me.Hand.Where(match.CanDiscard).Where(Useless).OrderBy(c => c.Data is FieldData ? 0 : 1).FirstOrDefault();
+    }
 
     // Finds the best use of a support or field card. Returns false when there is none.
     public static bool ChooseSupport(MatchState match, Card card, out ChampionInPlay target, out Card choice) {
@@ -70,8 +96,13 @@ public static class OpponentBrain {
             victim.Warded ? 0 : Worth(victim) * (damage >= victim.Health ? 1 : .5f * damage / victim.Health);
         // Somebody else may step in front of the target.
         target = match.DefenderOf(attacker, target, out int dealt);
-        return Harm(target, dealt) - .9f * Harm(attacker, match.DamageBack(attacker, target));
+        int taken = match.DamageBack(attacker, target);
+        return Harm(target, dealt) + Poisoning(attacker, target, dealt) - .9f * (Harm(attacker, taken) + Poisoning(target, attacker, taken));
     }
+
+    // Poison will take some turns of health from a victim that survives the hit.
+    static float Poisoning(ChampionInPlay source, ChampionInPlay victim, int damage) =>
+        !source.Ability || victim.Warded || damage <= 0 || damage >= victim.Health ? 0 : 2 * System.Math.Max(0, source.Ability.Poison(source) - victim.Poison);
 
     // Abilities grow with every form, so evolved champions are worth more than their numbers.
     static float Worth(ChampionInPlay champion) => champion.Attack + champion.Health + (champion.Ability ? 3 * (champion.Level + 1) : 0);

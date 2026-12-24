@@ -3,7 +3,8 @@ using UnityEngine.UI;
 
 // The time left in a turn: a bar under the two turn buttons that shrinks toward the seconds in its middle.
 public class TurnClock : MonoBehaviour {
-    const float Width = 236, Hurry = 10;
+    public const float Hurry = 10;
+    const float Width = 236;
     static readonly Color Mine = new Color(1, .74f, .3f), Theirs = new Color(.5f, .68f, .95f), Late = new Color(1, .28f, .18f);
 
     Image bar;

@@ -3,7 +3,7 @@
 Shader "Cards/Field Arena" {
     Properties {
         [PerRendererData] _MainTex ("Artwork", 2D) = "white" {}
-        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5)] _Style ("Style", Float) = 0
+        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8)] _Style ("Style", Float) = 0
         _ColorA ("Main color", Color) = (1,.7,.3,1)
         _ColorB ("Highlight color", Color) = (1,.9,.6,1)
         _Focus ("Height in the artwork to show (0 to 1)", Range(0,1)) = .5
@@ -13,7 +13,7 @@ Shader "Cards/Field Arena" {
         [HideInInspector] _FadeTop ("1: fades at the top, 0: at the bottom", Float) = 1
         [HideInInspector] _Reveal ("Reveal", Float) = 1
         [HideInInspector] _Pulse ("Pulse", Float) = 0
-        [HideInInspector] _Heat ("How hot the boiler is", Float) = 0
+        [HideInInspector] _Heat ("How much has built up", Float) = 0
         [HideInInspector] _Origin ("Where the reveal starts", Vector) = (.2,.7,0,0)
     }
     SubShader {
@@ -104,7 +104,9 @@ Shader "Cards/Field Arena" {
                 float2 drift = float2(sin(t * .11), cos(t * .13)) * .012;
                 float2 uv = float2(.5 + (i.uv.x - .5) * .94, lerp(strip / 2 + .03, 1 - strip / 2 - .03, _Focus) + (i.uv.y - .5) * strip) + drift;
 
-                if (_Style > 3.5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.9)) - .5) * (.004 + .007 * _Heat);
+                if (_Style > 7.5) uv.x += (noise(p * float2(9, 5) + float2(t * .8, 0)) - .5) * .003;
+                else if (_Style > 5.5) uv += (float2(noise(p * 3 + t * .25), noise(p * 3 - t * .22)) - .5) * .006;
+                else if (_Style > 3.5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.9)) - .5) * (.004 + .007 * _Heat);
                 else if (_Style > 2.5) uv += 0;
                 else if (_Style > 1.5) uv += float2(sin(p.y * 22 + t * 1.6), cos(p.x * 17 + t * 1.3)) * .0032;
                 else if (_Style > .5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.6)) - .5) * .005;
@@ -162,7 +164,7 @@ Shader "Cards/Field Arena" {
                     glow += lerp(float3(.75, .7, .68), _ColorA.rgb, .3 + .3 * _Heat) * smoothstep(.48, .92, steam) * lerp(.12, .22, _Heat);
                     glow += _ColorA.rgb * _Heat * .04 * pound;
                     glow += _ColorB.rgb * (motes(p, 8, .14, t) + motes(p + 2.9, 13, .24, t)) * lerp(.35, 1.1, _Heat);
-                } else {
+                } else if (_Style < 5.5) {
                     // The ring of fire flares, floodlights sweep over the arena and embers fly.
                     float warm = saturate((art.r - art.b) * 1.8) * smoothstep(.25, .8, art.r);
                     float flare = fbm(float2(p.x * 6, p.y * 5 - t * 1.6));
@@ -174,6 +176,50 @@ Shader "Cards/Field Arena" {
                         glow += float3(1, .93, .8) * smoothstep(.13, 0, cone) * smoothstep(2.6, .1, length(lamp)) * .2;
                     }
                     glow += _ColorB.rgb * (motes(p, 8, .16, t) + motes(p + 3.3, 12, .26, t)) * .95;
+                } else if (_Style < 6.5) {
+                    // Sun between moving leaves, a mist over the ground, fireflies and leaves that sail down.
+                    color *= .72 + .55 * smoothstep(.32, .7, fbm(p * 1.7 + float2(t * .1, t * .04)));
+                    float2 sun = p - float2(_Aspect * .5, 1.6);
+                    float ray = noise(float2(atan2(sun.x, -sun.y) * 12 + t * .1, t * .09)) * noise(float2(atan2(sun.x, -sun.y) * 25 - t * .08, 7));
+                    glow += _ColorB.rgb * smoothstep(.15, .6, ray) * .36 * smoothstep(2.7, .4, length(sun));
+                    float mist = fbm(p * float2(1.3, 3.2) + float2(t * .1, fbm(p * 2 + t * .06) * 1.2));
+                    glow += _ColorA.rgb * smoothstep(.45, .9, mist) * .24;
+                    glow += _ColorB.rgb * (motes(p, 6, .02, t) + motes(p + 5.2, 9, .035, t)) * 1.05;
+                    for (int n = 0; n < 2; n++) {
+                        float2 q = p * (3.4 + n * 1.6) + float2(t * .22 + sin(t * .7 + p.y * 3 + n) * .35, t * (.3 + n * .12));
+                        float2 cell = floor(q), local = frac(q) - .5 - (float2(hash(cell + 3.1), hash(cell + 7.7)) - .5) * .5;
+                        float turn = t * (.8 + hash(cell)) + hash(cell + 2.2) * 6, s = sin(turn), c = cos(turn);
+                        local = float2(c * local.x - s * local.y, s * local.x + c * local.y);
+                        float leaf = smoothstep(.012, 0, abs(local.y) - .04 * saturate(1 - local.x * local.x / .0081));
+                        glow += lerp(_ColorA.rgb, _ColorB.rgb, hash(cell + 6.3)) * leaf * step(abs(local.x), .09) * step(.72, hash(cell + 9.4)) * (.35 + .25 * c);
+                    }
+                } else if (_Style < 7.5) {
+                    // The higher the moon, the redder the night. When it is up, everything is drowned in its light.
+                    float full = smoothstep(.8, 1, _Heat);
+                    float red = saturate((art.r - max(art.g, art.b)) * 1.7) * smoothstep(.12, .5, art.r);
+                    float breath = .5 + .5 * sin(t * lerp(1, 2.6, _Heat));
+                    color *= lerp(.8, 1.12, _Heat);
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, red * _Heat * .5) * red * (.1 + .3 * _Heat + (.12 + .3 * _Heat) * breath);
+                    float2 moon = p - float2(_Aspect * .5, 1.05);
+                    float ray = noise(float2(atan2(moon.x, -moon.y) * 10 + t * .1, t * .12)) * noise(float2(atan2(moon.x, -moon.y) * 21 - t * .09, 2));
+                    glow += _ColorA.rgb * smoothstep(.13, .55, ray) * smoothstep(2.6, .2, length(moon)) * (.08 + .26 * _Heat + .12 * full);
+                    float wave = frac(t * .22);
+                    glow += _ColorB.rgb * smoothstep(.05, 0, abs(length(moon) - wave * 2.4)) * (1 - wave) * .4 * full;
+                    float fog = fbm(p * float2(1.4, 3) + float2(-t * .14, fbm(p * 2 + t * .07) * 1.4));
+                    glow += _ColorA.rgb * smoothstep(.42, .88, fog) * (.12 + .22 * _Heat);
+                    glow += _ColorB.rgb * (motes(p, 8, .06, t) + motes(p + 2.9, 13, .1, t)) * (.3 + .7 * _Heat);
+                } else {
+                    // The fire in the skull flickers over the bones while snow blows through the ribs.
+                    float warm = saturate((art.r - art.b) * 2.2) * smoothstep(.25, .75, art.r);
+                    float flare = fbm(float2(p.x * 7, p.y * 6 - t * 1.9));
+                    float flicker = .7 + .3 * noise(float2(t * 7, 3));
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, smoothstep(.5, .85, flare)) * warm * (.12 + 1.1 * smoothstep(.34, .8, flare));
+                    glow += _ColorA.rgb * smoothstep(.9, 0, length((p - float2(_Aspect * .5, .4)) * float2(.75, 1))) * .16 * flicker;
+                    float2 wind = p * float2(1.1, 3.4) + float2(-t * .42, fbm(p * 2 - t * .1) * 1.1);
+                    glow += float3(.55, .72, .95) * smoothstep(.45, .9, fbm(wind)) * .26;
+                    float2 q = float2(p.x - t * .16, -p.y);
+                    glow += float3(.8, .9, 1) * (motes(q, 8, .12, t) + motes(q * 1.1 + 4.4, 14, .2, t)) * .75;
+                    glow += _ColorB.rgb * motes(p + 1.7, 10, .2, t) * smoothstep(1.1, .1, abs(p.x - _Aspect * .5)) * 1.1;
                 }
 
                 // A wave of light runs over the field when its effect happens.

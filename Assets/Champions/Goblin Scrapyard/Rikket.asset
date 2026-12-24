@@ -18,7 +18,7 @@ MonoBehaviour:
     displayName: Rikket
     artwork: {fileID: 2679781995792296991, guid: 1cd985858ffd8bc419e9be1fa94e90a8, type: 3}
     attack: 4
-    defense: 5
+    defense: 6
     effect: Her attacks deal 2 more damage, but she takes 1.
   signatureForm:
     displayName: Rikket
@@ -33,5 +33,7 @@ MonoBehaviour:
     defense: 17
     effect: 'Attacks deal 8 more damage, but she takes 3. Defeats a champion: attacks again, once a turn.'
   ability: {fileID: 11400000, guid: b82fa78810723e1489c14857e23d2f67, type: 2}
+  face: {x: 0.5, y: 0.33}
+  faceSize: 0.5
   finalFormMaterial: {fileID: 2100000, guid: dd80c4acf98a6d048a46cd2e17d848ef, type: 2}
   auraColor: {r: 1, g: 0.3, b: 0.75, a: 1}

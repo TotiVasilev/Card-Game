@@ -51,6 +51,7 @@ public class PileView : MonoBehaviour {
     // MakeFace creates the picture of a card under the given parent.
     public void Open(string name, IReadOnlyList<Card> pile, Func<Card, Transform, GameObject> makeFace) {
         Clear();
+        SoundPlayer.Play(Sound.Page);
         title.text = name + (pile.Count == 0 ? " is empty" : "  (" + pile.Count + ")");
         // Cards only set themselves up when they are created under something visible.
         gameObject.SetActive(true);
@@ -84,6 +85,7 @@ public class PileView : MonoBehaviour {
     }
 
     public void Close() {
+        if (IsOpen) SoundPlayer.Play(Sound.Close);
         Clear();
         gameObject.SetActive(false);
     }

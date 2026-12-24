@@ -31,6 +31,13 @@ public static class GameOptions {
         set => PlayerPrefs.SetInt("Screen shake", value ? 1 : 0);
     }
 
+    // From 0 to 1, in steps of a quarter.
+    public static float MusicVolume => VolumeStep("Music") / 4f;
+    public static float SoundVolume => VolumeStep("Sounds") / 4f;
+    public static void NextMusicVolume() => PlayerPrefs.SetInt("Music", (VolumeStep("Music") + 1) % 5);
+    public static void NextSoundVolume() => PlayerPrefs.SetInt("Sounds", (VolumeStep("Sounds") + 1) % 5);
+    static int VolumeStep(string key) => Mathf.Clamp(PlayerPrefs.GetInt(key, 3), 0, 4);
+
     static int Pace {
         get => Mathf.Clamp(PlayerPrefs.GetInt("Opponent pace", 1), 0, Paces.Length - 1);
         set => PlayerPrefs.SetInt("Opponent pace", value);

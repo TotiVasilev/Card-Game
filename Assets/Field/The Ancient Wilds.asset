@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 199866fc0c8e9b443b2a0ea1fdaec36c, type: 3}
+  m_Name: The Ancient Wilds
+  m_EditorClassIdentifier: Assembly-CSharp::GrowingDefenseField
+  displayName: The Ancient Wilds
+  faction: Bestial Wilds
+  artwork: {fileID: -2238303471714421413, guid: aa943515bcafe3349b215e99e5332843, type: 3}
+  light: {r: 0.6, g: 1, b: 0.4, a: 1}
+  effectDescription: Your Bestials have +1 defense. It grows by 1 at the start of each of your turns, up to +6.
+  flavorText: The forest was old before the first word was spoken in it.
+  arenaMaterial: {fileID: 2100000, guid: a1621f48f7bb1674bae7144ffb64b815, type: 2}
+  totals: 010000000200000003000000040000000500000006000000i

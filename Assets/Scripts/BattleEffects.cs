@@ -33,7 +33,23 @@ public class BattleEffects : MonoBehaviour {
         StartCoroutine(SignsRoutine(position, numberTemplate.color, Mathf.Lerp(.85f, 1.5f, amount / 25f), new Sign("-" + amount)));
 
     // Signs that rise from a card, such as "+5" and a shield.
-    public void Signs(Vector2 position, Color color, params Sign[] signs) => StartCoroutine(SignsRoutine(position, color, .8f, signs));
+    public void Signs(Vector2 position, Color color, params Sign[] signs) {
+        StartCoroutine(SignsRoutine(position, color, .8f, signs));
+        foreach (var sign in signs) if (SoundOf(sign) is Sound sound) SoundPlayer.Play(sound);
+    }
+
+    // What is shown can be heard as well. Null for signs without a sound.
+    static Sound? SoundOf(Sign sign) => sign.Icon switch {
+        Icon.Ward => Sound.Ward,
+        Icon.Frozen => Sound.Freeze,
+        Icon.Poison => Sound.Poison,
+        Icon.Health => Sound.Heal,
+        // Thick skin that keeps damage away, or more defense.
+        Icon.Defense => sign.Text.StartsWith("+") ? Sound.Boost : Sound.Guard,
+        Icon.Attack or Icon.ExtraAttack or Icon.DoubleItems => Sound.Boost,
+        Icon.Draw or Icon.ReturnItem => Sound.CardDraw,
+        _ => null
+    };
 
     // Ash and embers that blow off a card of the given size while it dissolves.
     public void Ashes(Vector2 position, Vector2 size, Color ember, float seconds) => StartCoroutine(AshesRoutine(position, size, ember, seconds));
@@ -67,7 +83,10 @@ public class BattleEffects : MonoBehaviour {
     // A bolt of light that flies from the source of an effect to the card it changes. It arrives after BeamTime.
     public const float BeamTime = .28f;
 
-    public void Beam(Vector2 from, Vector2 to, Color color) => StartCoroutine(BeamRoutine(from, to, color));
+    public void Beam(Vector2 from, Vector2 to, Color color) {
+        SoundPlayer.Play(Sound.Beam);
+        StartCoroutine(BeamRoutine(from, to, color));
+    }
 
     IEnumerator BeamRoutine(Vector2 from, Vector2 to, Color color) {
         var trail = Spawn(sparkTemplate, from);
@@ -94,7 +113,10 @@ public class BattleEffects : MonoBehaviour {
     }
 
     // Lightning that jumps from the source of an effect to the card it changes. It arrives after BeamTime, like a beam.
-    public void Bolt(Vector2 from, Vector2 to, Color color) => StartCoroutine(BoltRoutine(from, to, color));
+    public void Bolt(Vector2 from, Vector2 to, Color color) {
+        SoundPlayer.Play(Sound.Lightning);
+        StartCoroutine(BoltRoutine(from, to, color));
+    }
 
     IEnumerator BoltRoutine(Vector2 from, Vector2 to, Color color) {
         const int Parts = 9;
@@ -139,6 +161,7 @@ public class BattleEffects : MonoBehaviour {
 
     // An explosion that reaches the whole table: a flash, a ball of fire and two waves. The first wave arrives after BeamTime.
     public void Blast(Vector2 position, Color color) {
+        SoundPlayer.Play(Sound.Blast);
         Burst(position, color, 46, 760);
         StartCoroutine(BlastRoutine(position, color));
     }
@@ -243,6 +266,7 @@ public class BattleEffects : MonoBehaviour {
         var center = coinTemplate.rectTransform.anchoredPosition;
         var coin = Spawn(coinTemplate, center);
         const float HalfTurns = 10;
+        SoundPlayer.Play(Sound.CoinToss);
         for (float t = 0; t < 1; t += Time.deltaTime / 1.5f) {
             // The coin slows down as it lands. An even number of half turns ends on the side it started with.
             float turn = HalfTurns * (1 - (1 - t) * (1 - t)), width = Mathf.Cos(turn * Mathf.PI);
@@ -255,6 +279,7 @@ public class BattleEffects : MonoBehaviour {
         coin.sprite = sun ? coinSun : coinMoon;
         coin.rectTransform.localScale = Vector3.one;
         coin.rectTransform.anchoredPosition = center;
+        SoundPlayer.Play(Sound.CoinLand);
         Burst(center, sun ? new Color(1, .8f, .4f) : new Color(.6f, .78f, 1), 24, 360);
         yield return new WaitForSeconds(1);
         for (float t = 0; t < 1; t += Time.deltaTime / .25f) {

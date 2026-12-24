@@ -46,6 +46,7 @@ public class CardChoice : MonoBehaviour {
     // MakeFace creates the picture of a card under the given parent. The answer is null when the player cancels.
     public void Open(string question, List<Card> cards, Func<Card, Transform, GameObject> makeFace, Action<Card> answer) {
         Clear();
+        SoundPlayer.Play(Sound.Page);
         title.text = question;
         chosen = answer;
         // Cards only set themselves up when they are created under something visible.

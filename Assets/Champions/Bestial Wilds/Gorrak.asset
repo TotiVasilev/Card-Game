@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Gorrak
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: gorrak
+  faction: Bestial Wilds
+  baseForm:
+    displayName: Gorrak
+    artwork: {fileID: 4552592052440530905, guid: 98ee86a0c3b4839479ad218012eebc64, type: 3}
+    attack: 3
+    defense: 7
+    effect: Every hit on him deals 1 less damage.
+  signatureForm:
+    displayName: Gorrak
+    artwork: {fileID: -4232118331966024623, guid: ab3e14aacf717874b818281f001692f1, type: 3}
+    attack: 7
+    defense: 16
+    effect: Every hit on him deals 2 less damage.
+  finalForm:
+    displayName: Gorrak
+    artwork: {fileID: 8036412340317736013, guid: e3b1f60fb52242347b5c335c0484f542, type: 3}
+    attack: 14
+    defense: 28
+    effect: Every hit on him deals 4 less damage.
+  ability: {fileID: 11400000, guid: 4e0978380d0bdac429740fb8deb7b626, type: 2}
+  face: {x: 0.5, y: 0.29}
+  faceSize: 0.5
+  finalFormMaterial: {fileID: 2100000, guid: c797deded1bab8a4eb640f995b66324e, type: 2}
+  auraColor: {r: 1, g: 0.62, b: 0.16, a: 1}

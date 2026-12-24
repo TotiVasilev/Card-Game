@@ -165,6 +165,7 @@ public class DeckBrowser : MonoBehaviour {
         StopAllCoroutines();
         Preview(null, Vector2.zero);
         open = open == entry ? null : entry;
+        SoundPlayer.Play(open != null ? Sound.Page : Sound.Close);
         if (open != null) StartCoroutine(Fill(open));
     }
 
@@ -226,6 +227,7 @@ public class DeckBrowser : MonoBehaviour {
     // Champions are shown in all three forms. Point is where the small card is.
     void Preview(CardData card, Vector2 point) {
         previewed = card;
+        if (card) SoundPlayer.Play(Sound.CardHover);
         if (!card) return; // It fades out with what it was showing.
         foreach (Transform child in preview) Destroy(child.gameObject);
         const float Scale = 1.2f, Step = 190 * Scale + 16;

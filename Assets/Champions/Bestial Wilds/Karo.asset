@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Karo
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: karo
+  faction: Bestial Wilds
+  baseForm:
+    displayName: Karo
+    artwork: {fileID: -811805026868482268, guid: bdd623eb394c8a447adb84f576f71888, type: 3}
+    attack: 4
+    defense: 4
+    effect: Takes 2 less damage when he is hit back.
+  signatureForm:
+    displayName: Karo
+    artwork: {fileID: -2175859122489019266, guid: 36ca403e114ab0249a3c5dd3d8ef7fb7, type: 3}
+    attack: 10
+    defense: 7
+    effect: Attacks without being hit back.
+  finalForm:
+    displayName: Karo
+    artwork: {fileID: 7959507175451775318, guid: e9d22b8e0261f364ebd01276ebdfb354, type: 3}
+    attack: 21
+    defense: 15
+    effect: Attacks without being hit back, and can attack the enemy player past their champions.
+  ability: {fileID: 11400000, guid: 112c00394d160e94ab8b5dcfad6c48de, type: 2}
+  face: {x: 0.575, y: 0.27}
+  faceSize: 0.46
+  finalFormMaterial: {fileID: 2100000, guid: a1e15df8ddab05a428874d99133a20d7, type: 2}
+  auraColor: {r: 0.86, g: 0.95, b: 1, a: 1}

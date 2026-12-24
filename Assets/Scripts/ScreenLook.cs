@@ -20,6 +20,8 @@ public class ScreenLook : ScriptableObject {
     [Header("Ornaments")]
     public Sprite attackGem;
     public Sprite defenseGem, gem, gemRim, supportSeal, fieldSeal, equipmentSeal;
+    [Tooltip("The shape and the rim of a round picture.")]
+    public Sprite medallion, medallionRim;
     [Header("Card back")]
     public Sprite runes;
     public Material runesMaterial;

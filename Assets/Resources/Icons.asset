@@ -25,3 +25,4 @@ MonoBehaviour:
   victory: {fileID: 21300000, guid: d8268cbb1f28fb44f99586ca443d989e, type: 3}
   guard: {fileID: 21300000, guid: 4f4f595642fbce347ae8cc34634e733b, type: 3}
   draw: {fileID: 21300000, guid: c6dfe4b731c88b04ebe10f3bff897e49, type: 3}
+  poison: {fileID: 21300000, guid: b035008a411f4ed1adaafb0d9f8f79ce, type: 3}

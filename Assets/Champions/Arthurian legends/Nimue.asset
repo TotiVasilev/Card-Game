@@ -14,12 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChampionData
   championId: nimue
   faction: Arthurian Legends
-  factionEmblem: {fileID: 0}
   baseForm:
     displayName: Nimue
     artwork: {fileID: -9006815253334378803, guid: 908c8f14e4cd6d4498153b19ada6b9b4, type: 3}
-    attack: 6
-    defense: 6
+    attack: 5
+    defense: 5
     effect: At the start of your turn, your most damaged champion heals 2.
   signatureForm:
     displayName: Nimue
@@ -34,5 +33,7 @@ MonoBehaviour:
     defense: 15
     effect: 'Your turn starts: your champions heal 4. Once per match, saves another one at 1 defense.'
   ability: {fileID: 11400000, guid: 397af2c87fd2f1d4793e2e07d42440de, type: 2}
+  face: {x: 0.345, y: 0.135}
+  faceSize: 0.26
   finalFormMaterial: {fileID: 2100000, guid: 4179a43e06fa9c14bbec60ca981bcfcc, type: 2}
   auraColor: {r: 0.35, g: 0.8, b: 1, a: 1}

@@ -18,6 +18,17 @@ public class DeckList : ScriptableObject {
         set => PlayerPrefs.SetString(ChosenKey, value.name);
     }
 
+    // The champion a signature item belongs to, and the signature item of a champion. Null if there is none.
+    public ChampionData OwnerOf(EquipmentData item) => item.signature ? Card<ChampionData>(c => c.championId == item.requiredChampionId) : null;
+    public EquipmentData SignatureOf(ChampionData champion) => Card<EquipmentData>(c => c.signature && c.requiredChampionId == champion.championId);
+
+    T Card<T>(System.Predicate<T> wanted) where T : CardData {
+        foreach (var deck in decks)
+            foreach (var card in deck.cards)
+                if (card is T found && wanted(found)) return found;
+        return null;
+    }
+
     // The computer plays another deck than the player, if there is one.
     public DeckData OpponentOf(DeckData mine) {
         var others = decks.Where(d => d != mine).ToList();

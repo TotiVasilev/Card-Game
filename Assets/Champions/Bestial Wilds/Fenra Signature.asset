@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
+  m_Name: Fenra Signature
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  displayName: Moonfang Blades
+  signature: 1
+  requiredChampionId: fenra
+  cardArtwork: {fileID: -2026203822293418274, guid: 20b1258711454af4295a0f4005dafa89, type: 3}
+  slotIcon: {fileID: -2026203822293418274, guid: 20b1258711454af4295a0f4005dafa89, type: 3}
+  faction: Bestial Wilds
+  flavorText: Two blades, one bite.
+  attackBonus: 3
+  defenseBonus: 1
+  effect: 

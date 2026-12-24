@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5364fd823b1c9084db9fb22fc4f47c0b, type: 3}
+  m_Name: Bestial Wilds
+  m_EditorClassIdentifier: Assembly-CSharp::DeckData
+  displayName: Bestial Wilds
+  description: Fangs, venom and open sky. They hunt together, and they never let go.
+  cover: {fileID: 11400000, guid: dedb3ca32df46f444adfebee700d9cd1, type: 2}
+  coverFocus: 0.8
+  cards:
+  - {fileID: 11400000, guid: dedb3ca32df46f444adfebee700d9cd1, type: 2}
+  - {fileID: 11400000, guid: 81b46c5511ae75343b7d9bd43b567ffa, type: 2}
+  - {fileID: 11400000, guid: 8b099c508ba541743918aa98b2fd2f21, type: 2}
+  - {fileID: 11400000, guid: de7f6997c772e1f41a3d04321c6531d6, type: 2}
+  - {fileID: 11400000, guid: efb74a6e4daf4144a93caa67788d6766, type: 2}
+  - {fileID: 11400000, guid: 7de08f2591667ce42a4a9213de3a5feb, type: 2}
+  - {fileID: 11400000, guid: acedb9851e33206489cb8729196c7a06, type: 2}
+  - {fileID: 11400000, guid: 1ccea6d835a032041bce38e9088aa852, type: 2}
+  - {fileID: 11400000, guid: 99ea5aeb283aedc43a8d93a88ffbe950, type: 2}
+  - {fileID: 11400000, guid: 9b8fc94dcde503a4ba00cee504ae3c15, type: 2}
+  - {fileID: 11400000, guid: 93240f590a293644c8bfea165fde3a90, type: 2}
+  - {fileID: 11400000, guid: c089d6d9813dae44fa30780ae0e1ce8d, type: 2}
+  - {fileID: 11400000, guid: cbae109132f991c4c940389f54c80ff0, type: 2}
+  - {fileID: 11400000, guid: de6cc710cb8b5d346b714e265d08f976, type: 2}
+  - {fileID: 11400000, guid: 5eca6f11da5b0d24fb793228c9caf631, type: 2}
+  - {fileID: 11400000, guid: a8c0ff86beb25434f92ac8d8a5ca1937, type: 2}
+  - {fileID: 11400000, guid: 442ce121135b6534ebaaa3b6aba2ef27, type: 2}
+  - {fileID: 11400000, guid: 9a08952d3597f904a800670e5ff04c73, type: 2}
+  - {fileID: 11400000, guid: c40a43ac3ac7ae44ca5e241d48d8b23c, type: 2}
+  - {fileID: 11400000, guid: 5dca40263c0b8a143ba1dc8b3dacf5d7, type: 2}
+  - {fileID: 11400000, guid: 22b7522d217ded143b884c4609358353, type: 2}
+  - {fileID: 11400000, guid: cbd01f481c679e044a192637939381b8, type: 2}
+  - {fileID: 11400000, guid: fbef8e0dc92caae45a6931d1164ad7c1, type: 2}
+  - {fileID: 11400000, guid: b6eeeee758c8f924cadd96c3fdd8b751, type: 2}
+  - {fileID: 11400000, guid: a09d077b5024f564f87061fc8a68093f, type: 2}
+  - {fileID: 11400000, guid: 55f7586de956fed4a99cdf490fe322ee, type: 2}
+  - {fileID: 11400000, guid: d10bcd2f3cc864f45b6ea5305b4360b6, type: 2}
+  - {fileID: 11400000, guid: d65ffeafc55a99b4393b11126fd0c440, type: 2}
+  - {fileID: 11400000, guid: 5ca6d8e70ef5a4543a9bb808236aa404, type: 2}
+  - {fileID: 11400000, guid: 139f4501c8f409647916272ada0aa3c0, type: 2}
+  - {fileID: 11400000, guid: 5a7820b7e5a1f4b40b092fe5cad8196d, type: 2}
+  - {fileID: 11400000, guid: 98326797f20d944449fc4d41f6ecd833, type: 2}
+  - {fileID: 11400000, guid: 76730850ec1ea2349b25c92b1ca99d3c, type: 2}
+  - {fileID: 11400000, guid: 32f2937ed73b74342b0e319e8c372cc3, type: 2}

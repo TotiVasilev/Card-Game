@@ -18,7 +18,7 @@ MonoBehaviour:
     displayName: Fizz
     artwork: {fileID: -1947550106118558485, guid: aadfbc0bd2c3f5d41b39c225af047829, type: 3}
     attack: 5
-    defense: 4
+    defense: 5
     effect: 'When he is defeated: 2 damage to every champion on both sides.'
   signatureForm:
     displayName: Fizz
@@ -33,5 +33,7 @@ MonoBehaviour:
     defense: 14
     effect: 'When he is defeated: 8 damage to every champion, and the enemy loses 3 life.'
   ability: {fileID: 11400000, guid: 5b21a284d7737d2438b5756be81c1ad9, type: 2}
+  face: {x: 0.5, y: 0.34}
+  faceSize: 0.5
   finalFormMaterial: {fileID: 2100000, guid: 3ada390f006aac3468e782f006443ea4, type: 2}
   auraColor: {r: 1, g: 0.42, b: 0.08, a: 1}

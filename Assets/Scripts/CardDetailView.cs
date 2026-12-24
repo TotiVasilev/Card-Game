@@ -115,17 +115,18 @@ public class CardDetailView : MonoBehaviour {
         body.text = text.ToString().TrimEnd();
     }
 
-    // Owner is the name of the champion a signature item belongs to.
-    public void ShowEquipment(EquipmentData item, string owner) {
-        ShowCommon(item.displayName, item.signature ? "Signature item" : "Universal item", item.faction, item.cardArtwork, null);
-        ShowCrest(look.equipmentSeal, Color.white, 30);
+    // Owner is the champion a signature item belongs to.
+    public void ShowEquipment(EquipmentData item, ChampionData owner) {
+        ShowCommon(item.displayName, owner ? owner.CardName + "'s signature item" : "Universal item", item.faction, item.cardArtwork, null);
+        if (owner) ShowCrest(look.gem, owner.auraColor, 26);
+        else ShowCrest(look.equipmentSeal, Color.white, 30);
         ShowNumbers(true);
         attack.text = "+" + item.attackBonus;
         defense.text = "+" + item.defenseBonus;
 
         var text = new StringBuilder();
-        text.AppendLine(item.signature
-            ? "Only " + owner + " can use this. It evolves " + owner + " into the signature form."
+        text.AppendLine(owner
+            ? "Only " + owner.CardName + " can use this. It evolves " + owner.CardName + " into the signature form."
             : "Fits any champion with a free item slot. A champion that also has its signature item reaches the final form.");
         if (!string.IsNullOrEmpty(item.effect)) text.AppendLine().AppendLine(item.effect);
         if (!string.IsNullOrEmpty(item.flavorText)) text.AppendLine().AppendLine("<i>" + item.flavorText + "</i>");

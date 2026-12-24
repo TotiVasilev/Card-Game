@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChampionData
   championId: lancelot
   faction: Arthurian Legends
-  factionEmblem: {fileID: 0}
   baseForm:
     displayName: Lancelot
     artwork: {fileID: 9122865118674271085, guid: 961d1b56558f39d4caf01b20fdd78fe9, type: 3}
@@ -34,5 +33,7 @@ MonoBehaviour:
     defense: 30
     effect: Takes every hit for your other champions, with 3 less damage.
   ability: {fileID: 11400000, guid: 2bdd645e89df13b4c868d3e0f4160494, type: 2}
+  face: {x: 0.49, y: 0.19}
+  faceSize: 0.37
   finalFormMaterial: {fileID: 2100000, guid: 95b85fa0194a60b478d15ddaa8787e0a, type: 2}
   auraColor: {r: 0.25, g: 1, b: 0.8, a: 1}

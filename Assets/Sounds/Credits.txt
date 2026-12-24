@@ -1,0 +1,24 @@
+Everything in this folder may be used freely, also in games that are sold.
+The music and the recorded sounds are in the public domain (CC0). Thank you to the people who made them:
+
+Music
+  Rising Moon                 RandomMind      opengameart.org/content/fantasy-rising-moon
+  The Old Tower Inn           RandomMind      opengameart.org/content/medieval-the-old-tower-inn
+  Fantasy Orchestral Theme    Joth            opengameart.org/content/fantasy-orchestral-theme
+  Heartfelt Battle            request         opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn
+  Prepare Your Swords         bojidar-bg      opengameart.org/content/prepare-your-swords
+  Battle Theme A              cynicmusic      opengameart.org/content/battle-theme-a
+  War Theme                   Spring Spring   opengameart.org/content/war-theme
+
+Sounds, cut and brought to the same loudness
+  Cards                       Kenney          opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+  Pages, books, chop          Kenney          opengameart.org/content/50-rpg-sound-effects
+  Hover, Denied               Kenney          opengameart.org/content/interface-sounds
+  Slam, metal, bell           rubberduck      opengameart.org/content/100-cc0-sfx
+  Blades, stones, coins,
+  chain, wood, slime          rubberduck      opengameart.org/content/80-cc0-rpg-sfx
+  Swords, chain mail, swings  artisticdude    opengameart.org/content/rpg-sound-pack
+
+Made for this game
+  Battle, Beam, Blast, Boost, Defeat, Evolve, Field, Final Form, Freeze, Heal, Heavy Hit, Life Lost, Lightning,
+  Support, Victory, Ward, Your Turn

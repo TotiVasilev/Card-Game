@@ -18,7 +18,7 @@ MonoBehaviour:
     displayName: Klonk
     artwork: {fileID: 4842550347711051372, guid: d6a865c349e095b4095608eb8bd4ef69, type: 3}
     attack: 3
-    defense: 9
+    defense: 8
     effect: 'Each time he takes damage and survives: +1 attack.'
   signatureForm:
     displayName: Klonk
@@ -33,5 +33,7 @@ MonoBehaviour:
     defense: 32
     effect: 'Each time he takes damage and survives: +4 attack, and he heals 2.'
   ability: {fileID: 11400000, guid: e830adff77b6cf74e8511e9f1718b1a0, type: 2}
+  face: {x: 0.515, y: 0.28}
+  faceSize: 0.5
   finalFormMaterial: {fileID: 2100000, guid: 0b7fd025bb93730419fc956db36d330c, type: 2}
   auraColor: {r: 1, g: 0.78, b: 0.12, a: 1}

@@ -15,3 +15,4 @@ MonoBehaviour:
   decks:
   - {fileID: 11400000, guid: 72f9fc7299d497745af7bb3c41057d8a, type: 2}
   - {fileID: 11400000, guid: 90d9208538600bb46826788a8d507b49, type: 2}
+  - {fileID: 11400000, guid: 9b2ca77e7143d3b48b4725fdcfc795e6, type: 2}

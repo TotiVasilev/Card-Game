@@ -16,6 +16,12 @@ public class ChampionData : CardData {
     [Tooltip("What it does while it is on the board. The effect texts above describe it.")]
     public ChampionAbility ability;
 
+    [Header("Portrait")]
+    [Tooltip("Middle of the face in the painting of the base form, from the top left corner (0, 0) to the bottom right (1, 1).")]
+    public Vector2 face = new Vector2(.5f, .25f);
+    [Tooltip("Size of the round portrait, compared to the height of the painting.")]
+    [Range(.1f, 1)] public float faceSize = .4f;
+
     [Header("Effects")]
     [Tooltip("Animates the final form's artwork. Leave empty for no effect.")]
     public Material finalFormMaterial;

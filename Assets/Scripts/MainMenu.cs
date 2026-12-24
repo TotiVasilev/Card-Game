@@ -155,12 +155,12 @@ public class MainMenu : MonoBehaviour {
         var look = ScreenLook.Get;
         options = AddPage("Options");
         AddHeader(options, "Options");
-        var panel = ScreenLook.Add(options.root, "Panel", null, new Vector2(0, -20), new Vector2(640, 330));
+        var panel = ScreenLook.Add(options.root, "Panel", null, new Vector2(0, -40), new Vector2(640, 522));
         panel.color = new Color(.03f, .035f, .07f, .94f);
         look.AddFrame(panel.rectTransform, 3);
         look.AddCrest(panel.rectTransform);
 
-        float y = 96;
+        float y = 192;
         void Row(string words, string note, Func<string> value, Action change) {
             look.Write(panel.transform, words, 26, new Vector2(-90, y + 11), new Vector2(380, 34), TextAnchor.MiddleLeft, ScreenLook.Cream);
             look.Write(panel.transform, note, 16, new Vector2(-90, y - 17), new Vector2(380, 24), TextAnchor.MiddleLeft, new Color(.72f, .72f, .78f));
@@ -171,11 +171,14 @@ public class MainMenu : MonoBehaviour {
             y -= 96;
         }
         Row("Fullscreen", "The game fills the whole screen", () => OnOff(GameOptions.Fullscreen), () => GameOptions.Fullscreen = !GameOptions.Fullscreen);
+        Row("Music", "In the menu and during a match", () => Volume(GameOptions.MusicVolume), GameOptions.NextMusicVolume);
+        Row("Sounds", "Cards, fights and buttons", () => Volume(GameOptions.SoundVolume), GameOptions.NextSoundVolume);
         Row("Screen shake", "The table rattles when something hits hard", () => OnOff(GameOptions.ScreenShake), () => GameOptions.ScreenShake = !GameOptions.ScreenShake);
         Row("Opponent speed", "How long the computer waits between moves", () => GameOptions.OpponentPaceName, GameOptions.NextOpponentPace);
     }
 
     static string OnOff(bool on) => on ? "On" : "Off";
+    static string Volume(float volume) => volume > 0 ? Mathf.RoundToInt(volume * 100) + "%" : "Off";
 
     // ---------- Moving around ----------
 

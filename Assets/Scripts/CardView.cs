@@ -23,7 +23,7 @@ public class CardView : MonoBehaviour {
     [Tooltip("Lit from the signature form on.")]
     public Image crest;
 
-    static readonly Color Hurt = new Color(1, .42f, .35f);
+    static readonly Color Hurt = new Color(1, .42f, .35f), Awaited = new Color(.46f, .46f, .54f);
     BuffColumn buffs;
     Color defenseColor;
 
@@ -56,7 +56,7 @@ public class CardView : MonoBehaviour {
         ShowLook(data, form, level);
         attack.text = form.attack.ToString();
         defense.text = form.defense.ToString();
-        SetSlot(signatureSlot, signatureLabel, null, "S");
+        SetSlot(signatureSlot, signatureLabel, null, "S", DeckList.Get.SignatureOf(data));
         SetSlot(universalSlot, universalLabel, null, "U");
     }
 
@@ -90,13 +90,14 @@ public class CardView : MonoBehaviour {
         tint.color = champion.Frozen ? new Color(.2f, .55f, 1, .32f) : Color.clear;
         buffs.Show(champion.Buffs);
         buffs.SetCardAngle(-numberAngle);
-        SetSlot(signatureSlot, signatureLabel, champion.Signature ? champion.Signature : items.Count > 1 ? items[1] : null, "S");
+        SetSlot(signatureSlot, signatureLabel, champion.Signature ? champion.Signature : items.Count > 1 ? items[1] : null, "S", DeckList.Get.SignatureOf(champion.Data));
         SetSlot(universalSlot, universalLabel, items.Count > 0 ? items[0] : null, "U");
     }
 
-    static void SetSlot(Image image, Text label, EquipmentData item, string empty) {
-        image.sprite = item ? item.slotIcon : null;
-        image.color = image.sprite ? Color.white : new Color(.10f, .09f, .12f);
+    // An empty slot can show a faint picture of the item it is waiting for.
+    static void SetSlot(Image image, Text label, EquipmentData item, string empty, EquipmentData awaited = null) {
+        image.sprite = item ? item.slotIcon : awaited ? awaited.slotIcon : null;
+        image.color = !image.sprite ? new Color(.10f, .09f, .12f) : item ? Color.white : Awaited;
         CardArt.Cover(image, ((RectTransform)image.transform.parent).rect.size);
         label.text = image.sprite ? "" : item ? item.displayName : empty;
     }

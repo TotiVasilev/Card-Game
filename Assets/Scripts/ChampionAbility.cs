@@ -12,6 +12,9 @@ public abstract class ChampionAbility : ScriptableObject {
     // Attack that another champion of the same player has only because of this one.
     public virtual int AttackBonus(ChampionInPlay self, ChampionInPlay other) => 0;
 
+    // Attack that the champion itself has only because of this.
+    public virtual int OwnAttack(ChampionInPlay self) => 0;
+
     // Called when the champion is played, with -1 as the level before, and when it evolves.
     public virtual void OnGrown(MatchState match, ChampionInPlay self, int levelBefore, AbilityUse use) { }
 
@@ -36,6 +39,19 @@ public abstract class ChampionAbility : ScriptableObject {
     // Damage that its attacks deal on top of its attack, and the damage each of them does to itself.
     public virtual int AttackDamage(ChampionInPlay self) => 0;
     public virtual int Recoil(ChampionInPlay self) => 0;
+
+    // Damage on top for one particular enemy, no matter which of the two attacked.
+    public virtual int DamageAgainst(ChampionInPlay self, ChampionInPlay enemy) => 0;
+
+    // How much less damage every hit does to it, and what is left of the damage when it is hit back after its attack.
+    public virtual int Armor(ChampionInPlay self) => 0;
+    public virtual int HitBack(ChampionInPlay self, int damage) => damage;
+
+    // Health that a champion it has hit loses at the start of every turn from then on.
+    public virtual int Poison(ChampionInPlay self) => 0;
+
+    // True when it can attack the enemy player while champions are standing in front of them.
+    public virtual bool AttacksPastChampions(ChampionInPlay self) => false;
 
     // Whether it steps in front of another champion that is attacked, and how much less damage it then takes.
     public virtual bool CanGuard(ChampionInPlay self) => false;

@@ -13,6 +13,9 @@ public abstract class FieldData : SupportData {
     // Attack that a champion on the field has only because of this card.
     public virtual int AttackBonus(FieldInPlay field, ChampionInPlay champion) => 0;
 
+    // The same for defense. A champion that loses it again is never defeated by that.
+    public virtual int DefenseBonus(FieldInPlay field, ChampionInPlay champion) => 0;
+
     // Damage that both champions take on top in every fight, no matter whose they are.
     public virtual int FightDamage => 0;
 
@@ -21,6 +24,12 @@ public abstract class FieldData : SupportData {
 
     // Called at the start of every turn, for both players' field cards. Active is the player whose turn it is.
     public virtual void OnTurnStart(MatchState match, FieldInPlay field) { }
+
+    // Called when a champion of either player has been defeated. The killer is null unless it was a fight.
+    public virtual void OnDefeated(MatchState match, FieldInPlay field, ChampionInPlay fallen, ChampionInPlay killer, AbilityUse use) { }
+
+    // True for champions this card works for: those of its own faction, or all of them when it has none.
+    protected bool Includes(ChampionInPlay champion) => string.IsNullOrEmpty(faction) || champion.Data.faction == faction;
 
     // What it is doing right now, for the details panel.
     public virtual string Status(FieldInPlay field) => "";

@@ -33,5 +33,7 @@ MonoBehaviour:
     defense: 26
     effect: 'First of your others defeated each turn: draw a card, heal 3, and it returns to your hand.'
   ability: {fileID: 11400000, guid: 1b97f3c2673e94f46a9c444423525f58, type: 2}
+  face: {x: 0.505, y: 0.33}
+  faceSize: 0.48
   finalFormMaterial: {fileID: 2100000, guid: bbd0deb00620f2c4b89bf089749b145a, type: 2}
   auraColor: {r: 0.45, g: 1, b: 0.15, a: 1}

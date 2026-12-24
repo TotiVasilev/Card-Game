@@ -30,7 +30,10 @@ public class MenuButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         button.Label = look.Write(image.transform, words, fontSize, new Vector2(0, note == null ? 1 : 9), size, TextAnchor.MiddleCenter, ScreenLook.Cream);
         if (note != null) button.Note = look.Write(image.transform, note, 14, new Vector2(0, -size.y * .24f), size, TextAnchor.MiddleCenter, new Color(.78f, .74f, .68f));
         button.gem = ScreenLook.Add(image.rectTransform, "Gem", look.gem, new Vector2(-size.x / 2 + 2, 0), Vector2.one * 24);
-        if (click != null) button.Button.onClick.AddListener(() => click());
+        if (click != null) {
+            image.gameObject.AddComponent<ButtonSound>();
+            button.Button.onClick.AddListener(() => click());
+        }
         else {
             button.Button.interactable = false;
             image.gameObject.AddComponent<CanvasGroup>().alpha = .55f;

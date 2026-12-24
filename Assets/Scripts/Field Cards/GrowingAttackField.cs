@@ -9,8 +9,7 @@ public class GrowingAttackField : FieldData {
 
     int Total(FieldInPlay field) => totals[Mathf.Min(field.Turns, totals.Length - 1)];
 
-    public override int AttackBonus(FieldInPlay field, ChampionInPlay champion) =>
-        string.IsNullOrEmpty(faction) || champion.Data.faction == faction ? Total(field) : 0;
+    public override int AttackBonus(FieldInPlay field, ChampionInPlay champion) => Includes(champion) ? Total(field) : 0;
 
     public override void OnPlayed(MatchState match, FieldInPlay field) => Report(match, field, Total(field));
 

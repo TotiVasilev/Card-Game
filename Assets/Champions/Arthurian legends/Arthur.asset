@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChampionData
   championId: arthur
   faction: Arthurian Legends
-  factionEmblem: {fileID: 0}
   baseForm:
     displayName: Arthur
     artwork: {fileID: 21300000, guid: c1a96108a5877e04287ac5e345991257, type: 3}
@@ -34,5 +33,7 @@ MonoBehaviour:
     defense: 18
     effect: Your other champions have +3 attack.
   ability: {fileID: 11400000, guid: 5a8a8c2bfc9e89142a591e5d91b6da9d, type: 2}
+  face: {x: 0.5, y: 0.18}
+  faceSize: 0.36
   finalFormMaterial: {fileID: 2100000, guid: 76556fca6e6162a4a97aa10ecd054d47, type: 2}
   auraColor: {r: 1, g: 0.72, b: 0.25, a: 1}
