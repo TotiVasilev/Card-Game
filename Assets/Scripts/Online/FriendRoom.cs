@@ -19,7 +19,7 @@ public class OnlineMatch {
 // A room for two players. One opens it and gets a code, the other one joins with it, and the match starts at once.
 public class FriendRoom {
     // Change this whenever different versions of the game can't play with each other any more.
-    const int Protocol = 1;
+    const int Protocol = 2;
     enum Message : byte { Hello, Start, Move, Again, Refused }
 
     public RoomState State { get; private set; }

@@ -58,20 +58,32 @@ public static class OpponentBrain {
     // The card to trade for a new one once nothing else can be played: one without any use in sight, or null.
     public static Card ChooseDiscard(MatchState match) {
         var me = match.Active;
-        var waiting = me.Hand.Select(c => c.Data).OfType<ChampionData>().ToList();
-        int room = me.Field.Sum(c => c.Data.ItemSlots - c.Equipment.Count) + waiting.Sum(c => c.ItemSlots);
-        bool Useless(Card card) {
-            if (card.Data is FieldData) return me.FieldCard != null;
-            if (!(card.Data is EquipmentData item)) return false;
-            if (!item.signature) return room <= 0;
-            return !waiting.Exists(c => c.championId == item.requiredChampionId)
-                && !me.Field.Exists(c => c.Data.championId == item.requiredChampionId && !c.Signature && c.Equipment.Count < c.Data.ItemSlots);
-        }
-        var useless = me.Hand.Where(match.CanDiscard).Where(Useless).OrderBy(c => c.Data is FieldData ? 0 : 1).FirstOrDefault();
+        var useless = me.Hand.Where(match.CanDiscard).Where(c => Useless(me, c)).OrderBy(c => c.Data is FieldData ? 0 : 1).FirstOrDefault();
         if (useless != null || match.TradeCost > 0 || me.Hand.Count < 2) return useless;
         // Trading for free can also lift everyone who attacks this turn. A plain item is the smallest loss.
         bool lifts = me.Field.Exists(c => c.Ability && c.Level == 2 && c.Ability.FreeTrades(c) > 0) && me.Field.Exists(c => c.Ready);
         return lifts ? me.Hand.FirstOrDefault(c => match.CanDiscard(c) && c.Data is EquipmentData { signature: false }) : null;
+    }
+
+    // The card the active player can best do without when the hand is too large.
+    public static Card ChooseDrop(MatchState match) {
+        var me = match.Active;
+        // What somebody needs to evolve is kept as long as possible, and champions too.
+        int Worth(Card card) => Useless(me, card) ? 0
+            : card.Data is EquipmentData item ? (item.signature ? 100 : 10 + item.attackBonus + item.defenseBonus)
+            : card.Data is ChampionData fighter ? (fighter.isTroop ? 20 : 90) : 30;
+        return me.Hand.OrderBy(Worth).First();
+    }
+
+    // Whether there is no use for the card in sight.
+    static bool Useless(PlayerState me, Card card) {
+        if (card.Data is FieldData) return me.FieldCard != null;
+        if (!(card.Data is EquipmentData item)) return false;
+        var waiting = me.Hand.Select(c => c.Data).OfType<ChampionData>().ToList();
+        int room = me.Field.Sum(c => c.Data.ItemSlots - c.Equipment.Count) + waiting.Sum(c => c.ItemSlots);
+        if (!item.signature) return room <= 0;
+        return !waiting.Exists(c => c.championId == item.requiredChampionId)
+            && !me.Field.Exists(c => c.Data.championId == item.requiredChampionId && !c.Signature && c.Equipment.Count < c.Data.ItemSlots);
     }
 
     // Finds the best use of a support or field card. Returns false when there is none.

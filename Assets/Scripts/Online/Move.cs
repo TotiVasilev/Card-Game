@@ -1,6 +1,6 @@
 using System.IO;
 
-public enum MoveKind : byte { Deploy, Equip, Support, Discard, Battle, Attack, EndTurn }
+public enum MoveKind : byte { Deploy, Equip, Support, Discard, Battle, Attack, EndTurn, Drop }
 
 // One thing a player did in an online match. Both computers play the same match, so only these are sent.
 // Cards are named by their place in the hand, and champions by their slot. -1 stands for none.

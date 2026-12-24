@@ -256,7 +256,7 @@ public class AttackResult {
 }
 
 public class MatchState {
-    public const int StartingHand = 4, ActionsPerTurn = 3, FieldSize = 4, SupportSize = 4, StartingLife = 30;
+    public const int StartingHand = 4, HandLimit = 8, ActionsPerTurn = 3, FieldSize = 4, SupportSize = 4, StartingLife = 30;
 
     // Going first is an advantage, so the other player starts with a bigger hand.
     public const int SecondPlayerExtraCards = 1;
@@ -479,10 +479,24 @@ public class MatchState {
         return false;
     }
 
+    // ---------- Hand limit ----------
+
+    // How many cards the active player has to drop before anything else can be done. The other player's hand can be too
+    // large for a while: they drop when their turn begins.
+    public int TooMany => Winner != null || Active == null ? 0 : Math.Max(0, Active.Hand.Count - HandLimit);
+
+    // Puts a card that is too many on the discard pile. It costs no action, and there is no new card for it.
+    public bool Drop(Card card) {
+        if (TooMany == 0 || !Active.Hand.Remove(card)) return false;
+        ClearResults();
+        Active.Discard.Add(card);
+        return true;
+    }
+
     // ---------- Main phase ----------
 
     bool CanAct(Card card, int cost = 1) =>
-        Winner == null && Phase == Phase.Main && Actions >= cost && card.Owner == Active && Active.Hand.Contains(card);
+        Winner == null && TooMany == 0 && Phase == Phase.Main && Actions >= cost && card.Owner == Active && Active.Hand.Contains(card);
 
     public bool CanDeploy(Card card) => CanAct(card) && card.Data is ChampionData && Active.Field.Count < FieldSize;
 
@@ -594,7 +608,7 @@ public class MatchState {
 
     // ---------- Battle phase ----------
 
-    public bool CanBeginBattle => Winner == null && Phase == Phase.Main && Active.Field.Exists(c => c.Ready);
+    public bool CanBeginBattle => Winner == null && TooMany == 0 && Phase == Phase.Main && Active.Field.Exists(c => c.Ready);
 
     public bool BeginBattle() {
         if (!CanBeginBattle) return false;
@@ -603,7 +617,7 @@ public class MatchState {
     }
 
     public bool CanAttackWith(ChampionInPlay attacker) =>
-        Winner == null && Phase == Phase.Battle && attacker.Ready && Active.Field.Contains(attacker);
+        Winner == null && TooMany == 0 && Phase == Phase.Battle && attacker.Ready && Active.Field.Contains(attacker);
 
     public bool CanAttack(ChampionInPlay attacker, ChampionInPlay target) =>
         CanAttackWith(attacker) && Inactive.Field.Contains(target);

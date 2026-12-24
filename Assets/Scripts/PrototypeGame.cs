@@ -83,13 +83,18 @@ public class PrototypeGame : MonoBehaviour {
     bool dealing, opponentAims, resolving, holdPlaces;
     FieldView playerArena, opponentArena;
     CardChoice choice;
+    DiscardPrompt discardPrompt;
     PileView pile;
     // What the arrow points at: an enemy champion, the opponent's life, or nothing.
     object aimedAt;
     Color[] slotColors, supportColors;
     Color fieldColor;
 
-    bool PlayerCanAct => Match != null && !dealing && !striking && !resolving && Match.Winner == null && Match.Active == Match.Human;
+    // Nothing is happening on the table, and it is the player's turn.
+    bool PlayerIsAsked => Match != null && !dealing && !striking && !resolving && Match.Winner == null && Match.Active == Match.Human;
+    bool PlayerCanAct => PlayerIsAsked && Match.TooMany == 0;
+    // Before anything else can be done, the player has to discard down to the hand limit.
+    bool MustDrop => PlayerIsAsked && Match.TooMany > 0;
     bool InBattle => Match.Phase == Phase.Battle;
 
     void Start() {
@@ -99,6 +104,9 @@ public class PrototypeGame : MonoBehaviour {
         opponentArena = FieldView.Create(background.tableRing, false);
         choice = CardChoice.Create(cardLayer.parent, turnTitle.font);
         pile = PileView.Create(cardLayer.parent, turnTitle.font);
+        discardPrompt = DiscardPrompt.Create(cardLayer.parent, () => { if (MustDrop && selected) Drop(selected.Card); });
+        // Below the panels that cover the table.
+        discardPrompt.transform.SetSiblingIndex(cardLayer.GetSiblingIndex() + 1);
         endTurn.onClick.AddListener(EndPlayerTurn);
         battle.onClick.AddListener(BeginPlayerBattle);
         restart.onClick.AddListener(NewGame);
@@ -220,6 +228,7 @@ public class PrototypeGame : MonoBehaviour {
         playerArena.Clear();
         opponentArena.Clear();
         choice.Close();
+        discardPrompt.Hide();
         pile.Close();
         details.Hide();
         arrow.Hide();
@@ -290,8 +299,10 @@ public class PrototypeGame : MonoBehaviour {
         // The last seconds can be heard.
         if (mine && second <= TurnClock.Hurry && Mathf.CeilToInt(timeLeft) < second) SoundPlayer.Play(timeLeft > 0 ? Sound.Tick : Sound.TimeUp);
         clock.Show(timeLeft, turnSeconds, mine, paused);
-        if (timeLeft > 0 || !mine || !PlayerCanAct) return;
+        if (timeLeft > 0 || !mine || !PlayerIsAsked) return;
         choice.Close();
+        // Whoever didn't choose in time loses the cards that matter least.
+        while (Match.TooMany > 0 && Drop(OpponentBrain.ChooseDrop(Match))) { }
         effects.Banner("Time's up", new Color(1, .45f, .3f));
         EndPlayerTurn();
     }
@@ -405,6 +416,8 @@ public class PrototypeGame : MonoBehaviour {
             yield return ShowOpponentAim(attacker, target);
             yield return Strike(attacker, target);
             if (Match.Winner != null) yield break;
+            // Fights can bring cards.
+            while (Match.TooMany > 0 && Drop(OpponentBrain.ChooseDrop(Match))) yield return new WaitForSeconds(.4f);
             yield return new WaitForSeconds(opponentDelay * GameOptions.OpponentPace * .6f);
         }
         BeginPlayerTurn();
@@ -454,6 +467,7 @@ public class PrototypeGame : MonoBehaviour {
         if (move.Kind == MoveKind.Deploy) return Deploy(card, move.Slot);
         if (move.Kind == MoveKind.Equip) return target != null && Equip(card, target);
         if (move.Kind == MoveKind.Discard) return Discard(card);
+        if (move.Kind == MoveKind.Drop) return Drop(card);
         if (!(card.Data is SupportData) || !Match.CanPlaySupport(card, target)) return false;
         var choices = Match.ChoicesFor(card, target);
         if (choices.Count > 0 && (move.Choice < 0 || move.Choice >= choices.Count)) return false;
@@ -965,6 +979,7 @@ public class PrototypeGame : MonoBehaviour {
     // Returns false when nothing can be played.
     bool PlayOpponentCard() {
         var side = Match.Opponent;
+        if (Match.TooMany > 0) return Drop(OpponentBrain.ChooseDrop(Match));
         foreach (var card in side.Hand.OrderBy(OpponentBrain.Order)) {
             if (Deploy(card)) return true;
             var target = OpponentBrain.ChooseItemTarget(Match, card);
@@ -1182,6 +1197,32 @@ public class PrototypeGame : MonoBehaviour {
         return true;
     }
 
+    // Discards a card because the hand is too large.
+    bool Drop(Card card) {
+        if (Match.TooMany == 0 || !card.Owner.Hand.Contains(card) || card.Owner != Match.Active) return false;
+        bool human = card.Owner == Match.Human;
+        if (human) Tell(new Move(MoveKind.Drop) { Hand = PlaceInHand(card) });
+        Match.Drop(card);
+        views[card].SetFaceUp(true);
+        SoundPlayer.Play(Sound.CardDiscard);
+        if (human) selected = null;
+        Say((human ? "You discard " : "The opponent's hand is full. They discard ") + card.Data.CardName + ".");
+        return true;
+    }
+
+    // Shows the question while the hand is too large.
+    void UpdateDiscardPrompt() {
+        if (!MustDrop) {
+            if (discardPrompt.IsOpen) { discardPrompt.Hide(); Refresh(); }
+            return;
+        }
+        bool opens = !discardPrompt.IsOpen;
+        discardPrompt.Show(Match.TooMany, selected ? selected.Card.Data : null);
+        if (!opens) return;
+        SoundPlayer.Play(Sound.Page);
+        Say("You can hold " + MatchState.HandLimit + " cards. Discarding is free.");
+    }
+
     // Uses an item or support card on a champion.
     void TryEquip(Card card, ChampionInPlay target) {
         if (card.Data is SupportData support) {
@@ -1204,6 +1245,7 @@ public class PrototypeGame : MonoBehaviour {
         room.Tick();
         if (Match == null) return;
         UpdateClock();
+        UpdateDiscardPrompt();
         UpdateEndScreen();
         leave.GetComponentInChildren<Text>().text = online == null ? "Menu" : Time.unscaledTime < leaveUntil ? "Sure?" : "Leave";
         if (Pointer.current == null) return;
@@ -1312,6 +1354,7 @@ public class PrototypeGame : MonoBehaviour {
 
     // Trades the selected card for a new one, or shows everything in the pile.
     void ClickDiscard(PlayerState owner) {
+        if (owner == Match.Human && selected && MustDrop) { Drop(selected.Card); return; }
         if (owner == Match.Human && selected && PlayerCanAct && !InBattle) { PlaySelected(TryDiscard); return; }
         Select(null);
         pile.Open(owner == Match.Human ? "Your discard pile" : "Opponent's discard pile", owner.Discard, CreateFace);
@@ -1319,6 +1362,10 @@ public class PrototypeGame : MonoBehaviour {
 
     void OnCardClicked(CardMotion view) {
         if (view.Card.Owner.Discard.Contains(view.Card)) { ClickDiscard(view.Card.Owner); return; }
+        if (MustDrop) {
+            if (Match.Human.Hand.Contains(view.Card)) Select(selected == view ? null : view);
+            return;
+        }
         if (!PlayerCanAct) return;
         if (InBattle) { ClickInBattle(view); return; }
         var card = view.Card;
@@ -1341,6 +1388,10 @@ public class PrototypeGame : MonoBehaviour {
     void OnDropped(CardMotion view, PointerEventData e) {
         selected = null;
         bool Over(RectTransform rect) => IsOver(rect, e.position);
+        if (MustDrop) {
+            if (!Over(player.discard) || !Drop(view.Card)) Refresh();
+            return;
+        }
         if (PlayerCanAct && InBattle) {
             // The same slots the arrow snaps to, so what is highlighted is what gets hit.
             var over = OpponentCardAt(e.position);
@@ -1460,7 +1511,7 @@ public class PrototypeGame : MonoBehaviour {
         var fieldImage = player.fieldSlot.GetComponent<Image>();
         if (fieldColor.a == 0) fieldColor = fieldImage.color;
         fieldImage.color = canPlace && ((SupportData)selected.Card.Data).IsField ? Target : fieldColor;
-        discardGlow.enabled = selected && Match.CanDiscard(selected.Card);
+        discardGlow.enabled = selected && (MustDrop || Match.CanDiscard(selected.Card));
 
         for (int i = 0; i < actionPips.Length; i++)
             actionPips[i].color = i < Match.Actions ? Color.white : new Color(.25f, .25f, .3f, .6f);
@@ -1498,6 +1549,7 @@ public class PrototypeGame : MonoBehaviour {
 
     Color HandGlow(CardMotion view) {
         if (view == selected) return Selected;
+        if (MustDrop) return AttackTarget;
         if (!PlayerCanAct || InBattle || !CanUse(view.Card)) return Color.clear;
         var champion = Match.Human.Field.Find(c => MakesEvolve(view.Card, c));
         return champion != null ? BondGlow(champion.Data, view, views[champion.Card]) : Playable;
@@ -1573,7 +1625,7 @@ public class PrototypeGame : MonoBehaviour {
             float offset = i - (hand.Count - 1) / 2f;
             var position = center + new Vector2(offset * spacing, -offset * offset * 4 * direction);
             view.transform.SetAsLastSibling();
-            view.CanDrag = human && PlayerCanAct && !InBattle;
+            view.CanDrag = human && (MustDrop || PlayerCanAct && !InBattle);
             view.DragAims = false;
             view.SetGlow(human ? HandGlow(view) : Color.clear);
             if (view.Carried) continue;
