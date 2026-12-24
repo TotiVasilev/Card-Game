@@ -46,7 +46,7 @@ public class ChampionShowcase : MonoBehaviour {
         CardChoice.Fill(show.transform, parent);
         show.prefab = prefab;
         // The decks take turns.
-        var lists = decks.Select(d => d.cards.OfType<ChampionData>().OrderBy(c => c == d.cover ? 0 : 1).ToList()).ToList();
+        var lists = decks.Select(d => d.cards.OfType<ChampionData>().Where(c => !c.isTroop).OrderBy(c => c == d.cover ? 0 : 1).ToList()).ToList();
         show.champions = Enumerable.Range(0, lists.Max(l => l.Count)).SelectMany(i => lists.Where(l => i < l.Count).Select(l => l[i])).ToList();
 
         show.backdrops = Layer("Backdrops", show.transform);

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Shield Bearer
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: 
+  faction: Arthurian Legends
+  isTroop: 1
+  baseForm:
+    displayName: Shield Bearer
+    artwork: {fileID: 21300000, guid: 6dc1143acc5e0f44eae788cc1973454a, type: 3}
+    attack: 1
+    defense: 6
+    effect: The line holds where he stands.
+  signatureForm:
+    displayName: 
+    artwork: {fileID: 0}
+    attack: 0
+    defense: 0
+    effect: 
+  finalForm:
+    displayName: 
+    artwork: {fileID: 0}
+    attack: 0
+    defense: 0
+    effect: 
+  ability: {fileID: 0}
+  face: {x: 0.5, y: 0.25}
+  faceSize: 0.4
+  finalFormMaterial: {fileID: 0}
+  auraColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}

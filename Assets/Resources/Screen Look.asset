@@ -29,6 +29,10 @@ MonoBehaviour:
   equipmentSeal: {fileID: 21300000, guid: d7b7a9bd5029f0f40a66cafddb0b7a4a, type: 3}
   medallion: {fileID: 21300000, guid: a350d61f9e91f0148a0e57e97cde263e, type: 3}
   medallionRim: {fileID: 21300000, guid: d1e4a9a41c6075c478bdaab3398e67e1, type: 3}
+  troopFrame: {fileID: 21300000, guid: e91d3fc558fabc64da7bc7a6642926b6, type: 3}
+  troopShape: {fileID: 21300000, guid: ea582e837659b4346b844330b77063fc, type: 3}
+  troopGlow: {fileID: 21300000, guid: 02800cbe3935e0747b5220b3d6791d29, type: 3}
+  troopEmblem: {fileID: 21300000, guid: 6e1284717db59204eb7366fc35d5f3ff, type: 3}
   runes: {fileID: 21300000, guid: a31f4007358d43649a7fc5c6d0f5619b, type: 3}
   runesMaterial: {fileID: 2100000, guid: 530e894ae022a1542a94b7dac9c1e284, type: 2}
   runesColor: {r: 0.7, g: 0.88, b: 1, a: 0.9}

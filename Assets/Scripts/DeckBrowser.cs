@@ -129,7 +129,7 @@ public class DeckBrowser : MonoBehaviour {
 
     static string Contents(DeckData deck) {
         var parts = new List<string>();
-        foreach (var group in Groups(deck)) parts.Add(group.Cards.Count + " " + group.Name.ToLower());
+        foreach (var group in Groups(deck)) parts.Add(group.Cards.Count + " " + group.Name.ToLower().Replace("signature items", "signatures"));
         return string.Join("  •  ", parts);
     }
 
@@ -137,12 +137,14 @@ public class DeckBrowser : MonoBehaviour {
 
     // The cards of a deck by kind. Signature items are in the same order as their champions.
     static List<Group> Groups(DeckData deck) {
-        var champions = deck.cards.OfType<ChampionData>().ToList();
+        var champions = deck.cards.OfType<ChampionData>().Where(c => !c.isTroop).ToList();
+        var troops = deck.cards.OfType<ChampionData>().Where(c => c.isTroop);
         var items = deck.cards.OfType<EquipmentData>().ToList();
         var support = deck.cards.OfType<SupportData>().ToList();
         return new List<Group> {
             new Group { Name = "Champions", Cards = champions.Cast<CardData>().ToList() },
             new Group { Name = "Signature items", Cards = items.Where(i => i.signature).OrderBy(i => champions.FindIndex(c => c.championId == i.requiredChampionId)).Cast<CardData>().ToList() },
+            new Group { Name = "Troops", Cards = troops.Cast<CardData>().ToList() },
             new Group { Name = "Equipment", Cards = items.Where(i => !i.signature).Cast<CardData>().ToList() },
             new Group { Name = "Support", Cards = support.Where(s => !s.IsField).Cast<CardData>().ToList() },
             new Group { Name = "Fields", Cards = support.Where(s => s.IsField).Cast<CardData>().ToList() }
@@ -231,7 +233,7 @@ public class DeckBrowser : MonoBehaviour {
         if (!card) return; // It fades out with what it was showing.
         foreach (Transform child in preview) Destroy(child.gameObject);
         const float Scale = 1.2f, Step = 190 * Scale + 16;
-        var champion = card as ChampionData;
+        var champion = card is ChampionData { isTroop: false } evolving ? evolving : null;
         int count = champion ? 3 : 1;
         var size = new Vector2(Step * count + 24, 310 * Scale + (champion ? 74 : 40));
         var panel = ScreenLook.Add(preview, "Panel", null, Vector2.zero, size);

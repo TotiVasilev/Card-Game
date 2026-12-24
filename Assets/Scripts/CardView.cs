@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Display-only component for champion cards.
+// Display-only component for champions and troops.
 public class CardView : MonoBehaviour {
     public Image artwork, backdrop, signatureSlot, universalSlot;
     public Text title, faction, attack, defense, effect, signatureLabel, universalLabel;
@@ -60,21 +60,39 @@ public class CardView : MonoBehaviour {
         SetSlot(universalSlot, universalLabel, null, "U");
     }
 
+    // A troop has the border of a base form, but with a shield instead of the crown. Without a signature item there is
+    // only one slot, and without evolving there are no gems for the forms.
+    void BecomeTroop() {
+        var look = ScreenLook.Get;
+        artwork.transform.parent.GetComponent<Image>().sprite = look.troopShape;
+        GetComponent<CardMotion>().glow.sprite = look.troopGlow;
+        var front = border.transform.parent;
+        foreach (string part in new[] { " slot", " ring" }) {
+            front.Find("Signature" + part).gameObject.SetActive(false);
+            var place = (RectTransform)front.Find("Universal" + part);
+            place.anchoredPosition = new Vector2(0, place.anchoredPosition.y);
+        }
+    }
+
+    bool isTroop;
+
     void ShowLook(ChampionData data, ChampionData.Form form, int level) {
+        if (data.isTroop && !isTroop) BecomeTroop();
+        isTroop = data.isTroop;
         title.text = form.displayName;
-        faction.text = data.faction;
+        faction.text = data.Kind + "  •  " + data.faction;
         effect.text = data.ability ? "<color=#FFD27A>" + data.ability.displayName + "</color>\n" + form.effect : form.effect;
 
         CardArt.Show(form.artwork, artwork, backdrop, artworkWindow);
         artwork.material = level > 1 ? data.finalFormMaterial : null;
 
-        border.sprite = borders[level];
+        border.sprite = isTroop ? ScreenLook.Get.troopFrame : borders[level];
         edge.enabled = level > 0;
         edge.material = level > 1 ? finalEdge : signatureEdge;
         edge.color = crest.color = data.auraColor;
         crest.enabled = level > 0;
         for (int i = 0; i < formGems.Length; i++) {
-            formGems[i].enabled = i <= level;
+            formGems[i].enabled = i <= level && !isTroop;
             formGems[i].color = data.auraColor;
         }
     }

@@ -18,7 +18,7 @@ public class EquipmentCardView : MonoBehaviour {
         if (owner) ShowOwner(owner);
         effect.text = !string.IsNullOrEmpty(item.effect) ? item.effect
             : !string.IsNullOrEmpty(item.flavorText) ? item.flavorText
-            : item.signature ? "Evolves its champion" : "Fits any champion";
+            : item.signature ? "Evolves its champion" : "Fits any champion or troop";
         attack.text = item.attackBonus > 0 ? "+" + item.attackBonus : item.attackBonus.ToString();
         defense.text = item.defenseBonus > 0 ? "+" + item.defenseBonus : item.defenseBonus.ToString();
     }

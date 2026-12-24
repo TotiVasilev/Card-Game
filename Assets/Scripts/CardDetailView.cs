@@ -84,19 +84,20 @@ public class CardDetailView : MonoBehaviour {
         var data = champion.Data;
         var form = champion.Form;
         string stage = champion.IsFinalForm ? "Final form" : champion.Signature ? "Signature form" : "Base form";
-        ShowCommon(form.displayName, "Champion  •  " + stage, data.faction, form.artwork, champion.IsFinalForm ? data.finalFormMaterial : null);
-        ShowCrest(look.gem, data.auraColor, 26);
+        ShowCommon(form.displayName, data.isTroop ? data.Kind : data.Kind + "  •  " + stage, data.faction, form.artwork, champion.IsFinalForm ? data.finalFormMaterial : null);
+        if (data.isTroop) ShowCrest(look.troopEmblem, Color.white, 44);
+        else ShowCrest(look.gem, data.auraColor, 26);
         ShowNumbers(true);
         attack.text = champion.Attack.ToString();
         defense.text = champion.Damage > 0 ? "<color=" + Red + ">" + champion.Health + "</color>" : champion.Defense.ToString();
         if (champion.Damage > 0) defenseLabel.text += "\n<color=" + Faded + ">of " + champion.Defense + "</color>";
 
         // Without forms to come there is room for empty lines.
-        bool roomy = champion.IsFinalForm;
+        bool roomy = champion.IsFinalForm || data.isTroop;
         var text = new StringBuilder();
         if (!string.IsNullOrEmpty(status)) text.AppendLine("<color=" + Gold + ">" + status + "</color>");
         if (data.ability) text.Append("<color=" + Gold + ">" + data.ability.displayName + ":</color> ");
-        if (!string.IsNullOrEmpty(form.effect)) text.AppendLine(form.effect);
+        if (!string.IsNullOrEmpty(form.effect)) text.AppendLine(data.isTroop ? "<i>" + form.effect + "</i>" : form.effect);
 
         if (inPlay && champion.Equipment.Count > 0) {
             if (roomy) text.AppendLine();
@@ -109,9 +110,10 @@ public class CardDetailView : MonoBehaviour {
             if (roomy) text.AppendLine();
             foreach (var buff in champion.Buffs) text.AppendLine(buff.Source + "  <color=" + Faded + ">" + buff.Summary + "</color>");
         }
-        if (champion.Level < 2) text.AppendLine("<color=" + Gold + ">Evolves into</color>");
-        if (champion.Level < 1) AddForm(text, data.signatureForm, "signature item");
-        if (champion.Level < 2) AddForm(text, data.finalForm, "+ universal item");
+        if (data.isTroop) text.AppendLine().AppendLine("Troops never evolve, have no ability and hold one universal item. Every other card treats them like champions.");
+        else if (champion.Level < 2) text.AppendLine("<color=" + Gold + ">Evolves into</color>");
+        if (!data.isTroop && champion.Level < 1) AddForm(text, data.signatureForm, "signature item");
+        if (!data.isTroop && champion.Level < 2) AddForm(text, data.finalForm, "+ universal item");
         body.text = text.ToString().TrimEnd();
     }
 
@@ -127,7 +129,7 @@ public class CardDetailView : MonoBehaviour {
         var text = new StringBuilder();
         text.AppendLine(owner
             ? "Only " + owner.CardName + " can use this. It evolves " + owner.CardName + " into the signature form."
-            : "Fits any champion with a free item slot. A champion that also has its signature item reaches the final form.");
+            : "Fits any champion or troop with a free item slot. A champion that also has its signature item reaches the final form.");
         if (!string.IsNullOrEmpty(item.effect)) text.AppendLine().AppendLine(item.effect);
         if (!string.IsNullOrEmpty(item.flavorText)) text.AppendLine().AppendLine("<i>" + item.flavorText + "</i>");
         body.text = text.ToString().TrimEnd();

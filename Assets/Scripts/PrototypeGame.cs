@@ -360,7 +360,7 @@ public class PrototypeGame : MonoBehaviour {
         SoundPlayer.Play(Sound.YourTurn);
         if (drawn != null) ShowDrawn(drawn);
         turnTitle.text = "Your turn";
-        Say(drawn != null ? (alone && drawn.Data is ChampionData ? "You had no champion, so you drew " : "You drew ") + drawn.Data.CardName + "."
+        Say(drawn != null ? (alone && drawn.Data is ChampionData { isTroop: false } ? "You had no champion, so you drew " : "You drew ") + drawn.Data.CardName + "."
             : "Your deck is empty. You lose " + Match.EmptyDeckDamage + " life.");
         ShowEmptyDeckDamage(player);
         ShowChampions();
@@ -1158,7 +1158,7 @@ public class PrototypeGame : MonoBehaviour {
         if (card.Data is SupportData) { PlaceSupport(card, screenPoint); return; }
         if (Deploy(card, FreeSlotNear(card, screenPoint))) return;
         Refuse(Match.Actions == 0 ? "No actions left. End your turn."
-            : card.Data is EquipmentData ? "Equipment goes on a champion." : "Your board is full.");
+            : card.Data is EquipmentData ? "Equipment goes on a champion or a troop." : "Your board is full.");
     }
 
     void TryDiscard(Card card) {
@@ -1194,7 +1194,7 @@ public class PrototypeGame : MonoBehaviour {
         if (Match.Actions == 0) Refuse("No actions left. End your turn.");
         else if (card.Data is EquipmentData item && item.signature && item.requiredChampionId != target.Data.championId)
             Refuse(item.displayName + " belongs to " + (DeckList.Get.OwnerOf(item) is { } owner ? owner.CardName : "another champion") + ".");
-        else if (card.Data is EquipmentData) Refuse(target.Form.displayName + " can't hold more items.");
+        else if (card.Data is EquipmentData) Refuse(target.Data.isTroop ? "A troop can hold only one item." : target.Form.displayName + " can't hold more items.");
         else TryDeploy(card, PointerOnScreen);
     }
 

@@ -47,25 +47,25 @@ public static class OpponentBrain {
             c.Data is EquipmentData item && item.signature && item.requiredChampionId == champion.Data.championId);
         return owner.Field
             .Where(c => match.CanEquip(card, c) && (((EquipmentData)card.Data).signature || c.Universals.Count == 0 || !SignatureStillComing(c)))
-            .OrderByDescending(c => c.Signature ? 1 : 0)
+            .OrderByDescending(c => c.Signature ? 2 : c.Data.isTroop ? 0 : 1)
             .FirstOrDefault();
     }
 
-    // Cards are played in this order: signature items, champions, cards that draw or change the field, other items, other support.
-    public static int Order(Card card) => card.Data is EquipmentData item ? (item.signature ? 0 : 3)
-        : card.Data is SupportData support ? (support.Target == SupportTarget.None ? 2 : 4) : 1;
+    // Cards are played in this order: signature items, champions, troops, cards that draw or change the field, other items, other support.
+    public static int Order(Card card) => card.Data is EquipmentData item ? (item.signature ? 0 : 4)
+        : card.Data is SupportData support ? (support.Target == SupportTarget.None ? 3 : 5) : ((ChampionData)card.Data).isTroop ? 2 : 1;
 
     // The card to trade for a new one once nothing else can be played: one without any use in sight, or null.
     public static Card ChooseDiscard(MatchState match) {
         var me = match.Active;
         var waiting = me.Hand.Select(c => c.Data).OfType<ChampionData>().ToList();
-        int room = me.Field.Sum(c => ChampionInPlay.ItemSlots - c.Equipment.Count) + ChampionInPlay.ItemSlots * waiting.Count;
+        int room = me.Field.Sum(c => c.Data.ItemSlots - c.Equipment.Count) + waiting.Sum(c => c.ItemSlots);
         bool Useless(Card card) {
             if (card.Data is FieldData) return me.FieldCard != null;
             if (!(card.Data is EquipmentData item)) return false;
             if (!item.signature) return room <= 0;
             return !waiting.Exists(c => c.championId == item.requiredChampionId)
-                && !me.Field.Exists(c => c.Data.championId == item.requiredChampionId && !c.Signature && c.Equipment.Count < ChampionInPlay.ItemSlots);
+                && !me.Field.Exists(c => c.Data.championId == item.requiredChampionId && !c.Signature && c.Equipment.Count < c.Data.ItemSlots);
         }
         var useless = me.Hand.Where(match.CanDiscard).Where(Useless).OrderBy(c => c.Data is FieldData ? 0 : 1).FirstOrDefault();
         if (useless != null || match.TradeCost > 0 || me.Hand.Count < 2) return useless;

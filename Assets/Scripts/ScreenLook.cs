@@ -22,6 +22,12 @@ public class ScreenLook : ScriptableObject {
     public Sprite defenseGem, gem, gemRim, supportSeal, fieldSeal, equipmentSeal;
     [Tooltip("The shape and the rim of a round picture.")]
     public Sprite medallion, medallionRim;
+    [Header("Troops")]
+    [Tooltip("The border, the shape and the light of the champion card when it shows a troop.")]
+    public Sprite troopFrame;
+    public Sprite troopShape, troopGlow;
+    [Tooltip("The shield from the upper edge of that border.")]
+    public Sprite troopEmblem;
     [Header("Card back")]
     public Sprite runes;
     public Material runesMaterial;

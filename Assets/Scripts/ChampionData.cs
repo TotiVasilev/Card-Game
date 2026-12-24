@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// Everyone who can stand on the board: champions and troops.
 [CreateAssetMenu(menuName = "Cards/Champion")]
 public class ChampionData : CardData {
     [System.Serializable]
@@ -11,6 +12,8 @@ public class ChampionData : CardData {
     }
 
     public string championId, faction = "Arthurian Legends";
+    [Tooltip("A troop only has the base form. It has no ability and no signature item, and room for one universal item.")]
+    public bool isTroop;
     public Form baseForm = new Form(), signatureForm = new Form(), finalForm = new Form();
 
     [Tooltip("What it does while it is on the board. The effect texts above describe it.")]
@@ -27,6 +30,10 @@ public class ChampionData : CardData {
     public Material finalFormMaterial;
     [Tooltip("Color of the glow, sparks and hits that belong to this champion.")]
     public Color auraColor = new Color(1, .75f, .35f);
+
+    // A champion has room for its signature item and one universal item, or for two universal items.
+    public int ItemSlots => isTroop ? 1 : 2;
+    public string Kind => isTroop ? "Troop" : "Champion";
 
     public override string CardName => baseForm.displayName;
 }

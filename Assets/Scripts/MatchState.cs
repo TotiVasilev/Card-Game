@@ -28,8 +28,6 @@ public class ChampionInPlay {
     public readonly ChampionData Data;
     public readonly List<Card> Equipment = new List<Card>();
     public EquipmentData Signature { get; private set; }
-    // Two slots in total: the signature item and one universal item, or two universal items.
-    public const int ItemSlots = 2;
     public readonly List<EquipmentData> Universals = new List<EquipmentData>();
 
     // Support cards used on this champion. They are discarded together with it.
@@ -141,7 +139,7 @@ public class ChampionInPlay {
     public void AddBonus(int attack, int defense) { bonusAttack += attack; bonusDefense += defense; }
 
     public bool CanEquip(EquipmentData item) =>
-        Equipment.Count < ItemSlots && (!item.signature || !Signature && item.requiredChampionId == Data.championId);
+        Equipment.Count < Data.ItemSlots && (!item.signature || !Data.isTroop && !Signature && item.requiredChampionId == Data.championId);
 
     internal void Equip(Card card) {
         var item = (EquipmentData)card.Data;
@@ -225,13 +223,13 @@ public class PlayerState {
     internal int PlaceForChampion(int wanted) => Place(wanted, IsFreeForChampion);
     internal int PlaceForSupport(int wanted) => Place(wanted, IsFreeForSupport);
 
-    // True when neither the hand nor the table has a champion.
-    public bool HasNoChampion => Field.Count == 0 && !Hand.Exists(IsChampion);
+    // True when neither the hand nor the table has a champion. Troops don't count.
+    public bool HasNoChampion => !Field.Exists(c => !c.Data.isTroop) && !Hand.Exists(IsChampion);
 
-    static bool IsChampion(Card card) => card.Data is ChampionData;
+    static bool IsChampion(Card card) => card.Data is ChampionData { isTroop: false };
 
     // Takes the top card of the deck. A player without any champion gets the next champion instead, so nobody is ever
-    // stuck with cards that all need one.
+    // stuck with signature items and troops.
     internal Card Draw() {
         int champion = HasNoChampion ? Deck.FindLastIndex(IsChampion) : -1;
         return champion >= 0 ? Take(champion) : DrawTop();

@@ -20,7 +20,7 @@ public class DeckList : ScriptableObject {
 
     // The champion a signature item belongs to, and the signature item of a champion. Null if there is none.
     public ChampionData OwnerOf(EquipmentData item) => item.signature ? Card<ChampionData>(c => c.championId == item.requiredChampionId) : null;
-    public EquipmentData SignatureOf(ChampionData champion) => Card<EquipmentData>(c => c.signature && c.requiredChampionId == champion.championId);
+    public EquipmentData SignatureOf(ChampionData champion) => champion.isTroop ? null : Card<EquipmentData>(c => c.signature && c.requiredChampionId == champion.championId);
 
     T Card<T>(System.Predicate<T> wanted) where T : CardData {
         foreach (var deck in decks)
