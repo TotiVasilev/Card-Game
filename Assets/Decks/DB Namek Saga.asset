@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5364fd823b1c9084db9fb22fc4f47c0b, type: 3}
+  m_Name: DB Namek Saga
+  m_EditorClassIdentifier: Assembly-CSharp::DeckData
+  displayName: DB Namek Saga
+  description: Everyone wants the Dragon Balls. The planet has five minutes left.
+  cover: {fileID: 11400000, guid: 262978e6c04759b4890d156fab440e24, type: 2}
+  coverFocus: 0.6
+  cards:
+  - {fileID: 11400000, guid: 262978e6c04759b4890d156fab440e24, type: 2}
+  - {fileID: 11400000, guid: 7a3a131b5917f094884a5d52fec4019c, type: 2}
+  - {fileID: 11400000, guid: d72a86650faa1754aaad484637a3a362, type: 2}
+  - {fileID: 11400000, guid: a15991258e43d52449210ff43f2d3419, type: 2}
+  - {fileID: 11400000, guid: bae3bcc5458afa34086be1843aed8144, type: 2}
+  - {fileID: 11400000, guid: 4c3999519d6fa334b88ea7763a3ed877, type: 2}
+  - {fileID: 11400000, guid: 16b15f8764ef06f4880d674ad4a3090f, type: 2}
+  - {fileID: 11400000, guid: 7e276815c27dc0f488fafcfc0a044ba0, type: 2}
+  - {fileID: 11400000, guid: 88a580861bcdd404ca103afc06f2b0e8, type: 2}
+  - {fileID: 11400000, guid: 0be6ec7bcf9efc14795a490c4b4a2f58, type: 2}
+  - {fileID: 11400000, guid: cc0adf5f30d44a348a8f9da6a6cb8fee, type: 2}
+  - {fileID: 11400000, guid: 28a9841c6e0ffaf4f88220b65c621aa5, type: 2}
+  - {fileID: 11400000, guid: 02071ccbf39faad47b7e4a5204ae6c3b, type: 2}
+  - {fileID: 11400000, guid: ca0e7254ab0d3404583a92015148c3a9, type: 2}
+  - {fileID: 11400000, guid: 5ba28521fe107ad4c8660acf3269932b, type: 2}
+  - {fileID: 11400000, guid: 065f2bf4d83c19c4f89956b2ba30c5ec, type: 2}
+  - {fileID: 11400000, guid: bc597a2736981f0469a467880edded44, type: 2}
+  - {fileID: 11400000, guid: 5eca6f11da5b0d24fb793228c9caf631, type: 2}
+  - {fileID: 11400000, guid: a8c0ff86beb25434f92ac8d8a5ca1937, type: 2}
+  - {fileID: 11400000, guid: 442ce121135b6534ebaaa3b6aba2ef27, type: 2}
+  - {fileID: 11400000, guid: 9a08952d3597f904a800670e5ff04c73, type: 2}
+  - {fileID: 11400000, guid: 22b7522d217ded143b884c4609358353, type: 2}
+  - {fileID: 11400000, guid: cbd01f481c679e044a192637939381b8, type: 2}
+  - {fileID: 11400000, guid: fbef8e0dc92caae45a6931d1164ad7c1, type: 2}
+  - {fileID: 11400000, guid: 5dca40263c0b8a143ba1dc8b3dacf5d7, type: 2}
+  - {fileID: 11400000, guid: b6eeeee758c8f924cadd96c3fdd8b751, type: 2}
+  - {fileID: 11400000, guid: a09d077b5024f564f87061fc8a68093f, type: 2}
+  - {fileID: 11400000, guid: d10bcd2f3cc864f45b6ea5305b4360b6, type: 2}
+  - {fileID: 11400000, guid: d65ffeafc55a99b4393b11126fd0c440, type: 2}
+  - {fileID: 11400000, guid: 5ca6d8e70ef5a4543a9bb808236aa404, type: 2}
+  - {fileID: 11400000, guid: 139f4501c8f409647916272ada0aa3c0, type: 2}
+  - {fileID: 11400000, guid: 5a7820b7e5a1f4b40b092fe5cad8196d, type: 2}
+  - {fileID: 11400000, guid: 98326797f20d944449fc4d41f6ecd833, type: 2}
+  - {fileID: 11400000, guid: 32f2937ed73b74342b0e319e8c372cc3, type: 2}

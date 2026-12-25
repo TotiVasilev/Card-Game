@@ -3,7 +3,7 @@
 Shader "Cards/Field Arena" {
     Properties {
         [PerRendererData] _MainTex ("Artwork", 2D) = "white" {}
-        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11,Power Grid,12,Assembly Line,13,Orbital Lance,14,Hatching Grounds,15,Dragon Graveyard,16,Burning Peak,17)] _Style ("Style", Float) = 0
+        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11,Power Grid,12,Assembly Line,13,Orbital Lance,14,Hatching Grounds,15,Dragon Graveyard,16,Burning Peak,17,Gravity Room,18,Planet Namek,19,Dying Planet,20)] _Style ("Style", Float) = 0
         _ColorA ("Main color", Color) = (1,.7,.3,1)
         _ColorB ("Highlight color", Color) = (1,.9,.6,1)
         _Focus ("Height in the artwork to show (0 to 1)", Range(0,1)) = .5
@@ -111,7 +111,10 @@ Shader "Cards/Field Arena" {
                 float2 drift = float2(sin(t * .11), cos(t * .13)) * .012;
                 float2 uv = float2(.5 + (i.uv.x - .5) * .94, lerp(strip / 2 + .03, 1 - strip / 2 - .03, _Focus) + (i.uv.y - .5) * strip) + drift;
 
-                if (_Style > 16.5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.7)) - .5) * .005;
+                if (_Style > 19.5) uv += (float2(noise(float2(t * 19, 1)), noise(float2(t * 17, 5))) - .5) * .006 * (.25 + _Heat) + float2((noise(p * float2(12, 8) - float2(0, t * 1.8)) - .5) * .006, 0);
+                else if (_Style > 18.5) uv += float2(sin(p.y * 26 + t * 1.3), cos(p.x * 14 + t)) * .0016 * smoothstep(.55, .3, uv.y);
+                else if (_Style > 17.5) uv.y += (.5 - uv.y) * .012 * pow(.5 + .5 * sin(t * 1.5), 6);
+                else if (_Style > 16.5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.7)) - .5) * .005;
                 else if (_Style > 15.5) uv += 0;
                 else if (_Style > 14.5) uv.x += (noise(p * float2(11, 7) - float2(0, t * 1.2)) - .5) * .003;
                 else if (_Style > 11.5) uv += 0;
@@ -221,6 +224,57 @@ Shader "Cards/Field Arena" {
                     float fog = fbm(p * float2(1.4, 3) + float2(-t * .14, fbm(p * 2 + t * .07) * 1.4));
                     glow += _ColorA.rgb * smoothstep(.42, .88, fog) * (.12 + .22 * _Heat);
                     glow += _ColorB.rgb * (motes(p, 8, .06, t) + motes(p + 2.9, 13, .1, t)) * (.3 + .7 * _Heat);
+                } else if (_Style > 19.5) {
+                    // Lightning, whirlwinds of ash and a ground that breaks open, more with every turn.
+                    float rage = .45 + .75 * _Heat;
+                    float warm = saturate((art.r - art.b) * 1.6) * smoothstep(.25, .8, art.r);
+                    float flare = fbm(float2(p.x * 6, p.y * 5 - t * 1.7));
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, smoothstep(.5, .85, flare)) * warm * (.1 + 1.1 * smoothstep(.38, .8, flare)) * rage;
+                    float flash = 0;
+                    for (int n = 0; n < 3; n++) {
+                        float clock = t * .3 + n * .37, slot = floor(clock), age = frac(clock);
+                        float seed = hash(float2(slot, n * 5.1 + 2.3));
+                        float now = exp(-age * 6) * (.45 + .55 * step(.35, noise(float2(t * 25, n * 9)))) * step(.6 - .6 * _Heat, hash(float2(slot, n + 8.8)));
+                        glow += _ColorB.rgb * bolt(p, (.06 + .88 * seed) * _Aspect, seed * 9 + floor(age * 8) * .31) * now * 1.2;
+                        flash += now;
+                    }
+                    glow += _ColorB.rgb * flash * .07;
+                    float ash = fbm(p * float2(1.5, 2.6) + float2(t * .35, fbm(p * 2 - t * .1) * 1.5));
+                    color *= .72 + .45 * smoothstep(.3, .7, ash);
+                    float2 q = float2(p.x + t * .12, p.y);
+                    glow += _ColorB.rgb * (motes(q, 7, .22, t) + motes(q + 3.3, 12, .36, t)) * rage * 1.2;
+                } else if (_Style > 18.5) {
+                    // The sun on the water, clouds that pass, and golden lights that gather until the wish is granted.
+                    float water = saturate((art.b - art.r) * 2) * smoothstep(.35, .7, art.b);
+                    float2 q = p * float2(26, 95);
+                    float shimmer = noise(q + float2(t * .7, t * .5)) * noise(q * 1.7 - float2(t * .5, t * .8));
+                    glow += _ColorA.rgb * water * smoothstep(.36, .7, shimmer) * .5;
+                    float cloud = fbm(p * float2(1.1, 2) + float2(-t * .07, 3));
+                    color *= .84 + .28 * smoothstep(.35, .65, cloud);
+                    float2 sun = p - float2(_Aspect * .36, .82);
+                    float ray = pow(.5 + .5 * noise(float2(atan2(sun.y, sun.x) * 7 + t * .15, 4)), 3);
+                    glow += _ColorA.rgb * smoothstep(1.3, 0, length(sun)) * ray * .35;
+                    glow += _ColorB.rgb * (motes(p, 7, .05, t) + motes(p + 4.1, 11, .09, t)) * (.35 + 1.1 * _Heat);
+                    glow += _ColorB.rgb * smoothstep(.9, 0, length((p - float2(_Aspect * .5, 0)) * float2(.7, 1.5))) * _Heat * (.2 + .1 * sin(t * 2));
+                } else if (_Style > 17.5) {
+                    // The machine in the middle sends out waves that press everything to the floor.
+                    float beat = frac(t * .32);
+                    float2 q = (p - float2(_Aspect * .47, .42)) * float2(.62, 1.7);
+                    float d = length(q);
+                    for (int k = 0; k < 2; k++) {
+                        float run = frac(beat + k * .5);
+                        glow += _ColorA.rgb * smoothstep(.055, 0, abs(d - run * 1.25)) * (1 - run) * .55;
+                    }
+                    float core = smoothstep(.3, 0, abs(p.x - _Aspect * .47)) * (.5 + .5 * sin(p.y * 42 + t * 7));
+                    glow += _ColorB.rgb * core * .13 * (.6 + .4 * sin(t * 2.2));
+                    // Dust falls as if it was heavy.
+                    float fall = p.y + t * .9;
+                    float column = floor(p.x * 34);
+                    float drop = frac(fall * (.7 + .5 * hash(column)) + hash(column + 4.2));
+                    glow += _ColorB.rgb * smoothstep(.46, .5, .5 - abs(frac(p.x * 34) - .5) * .22) * smoothstep(.93, 1, drop) * step(.62, hash(column + 9.1)) * .32;
+                    color *= .86 + .14 * sin(t * 1.5);
+                    color *= lerp(.75, 1, smoothstep(.15, .7, p.y));
+                    glow += _ColorA.rgb * (motes(float2(p.x, -p.y), 9, .2, t)) * .7;
                 } else if (_Style > 16.5) {
                     // The mountain burns, and the sky throws fire down on it.
                     float warm = saturate((art.r - art.b) * 1.7) * smoothstep(.2, .75, art.r);

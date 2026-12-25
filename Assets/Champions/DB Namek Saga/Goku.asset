@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Goku
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: goku
+  faction: DB Namek Saga
+  isTroop: 0
+  baseForm:
+    displayName: Goku
+    artwork: {fileID: 21300000, guid: 03bc89ba9418a82429b4d3f0fea098b6, type: 3}
+    attack: 4
+    defense: 4
+    effect: When another of your champions falls, he gains +2 attack and +2 defense for good.
+  signatureForm:
+    displayName: Goku
+    artwork: {fileID: 21300000, guid: 6f925600ed29ac544801b9177a7a8349, type: 3}
+    attack: 8
+    defense: 11
+    effect: When another of your champions falls, he gains +3 attack and +3 defense for good.
+  finalForm:
+    displayName: Goku
+    artwork: {fileID: 21300000, guid: f4cdac2271dcb174baf07b09b12bf455, type: 3}
+    attack: 17
+    defense: 18
+    effect: When another of your champions falls, he gains +5 attack and +5 defense for good.
+  ability: {fileID: 11400000, guid: f0736dd299de21246a91d8791b5216cd, type: 2}
+  face: {x: 0.5, y: 0.24}
+  faceSize: 0.24
+  finalFormMaterial: {fileID: 0}
+  livingPicture: Goku
+  fullArt: 1
+  auraColor: {r: 1, g: 0.8, b: 0.25, a: 1}

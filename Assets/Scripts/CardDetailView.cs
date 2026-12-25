@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public class CardDetailView : MonoBehaviour {
     public Image artwork;
     public Text title, subtitle, attack, defense, body;
+    int titleSize;
     public Button close;
     [Tooltip("Space for the painting. All of it is always visible.")]
     public Vector2 artworkWindow = new Vector2(244, 150);
@@ -84,7 +85,7 @@ public class CardDetailView : MonoBehaviour {
         var data = champion.Data;
         var form = champion.Form;
         string stage = champion.IsFinalForm ? "Final form" : champion.Signature ? "Signature form" : "Base form";
-        ShowCommon(form.displayName, data.isTroop ? data.Kind : data.Kind + "  •  " + stage, data.faction, form.artwork, champion.IsFinalForm ? data.finalFormMaterial : null);
+        ShowCommon(form.displayName, data.isTroop ? data.Kind : data.Kind + "  •  " + stage, data.faction, form.artwork, champion.IsFinalForm ? data.finalFormMaterial : null, champion.IsFinalForm ? data.livingPicture : null);
         if (data.isTroop) ShowCrest(look.troopEmblem, Color.white, 44);
         else ShowCrest(look.gem, data.auraColor, 26);
         ShowNumbers(true);
@@ -150,13 +151,16 @@ public class CardDetailView : MonoBehaviour {
         body.text = text.ToString().TrimEnd();
     }
 
-    void ShowCommon(string name, string kind, string faction, Sprite art, Material material) {
+    void ShowCommon(string name, string kind, string faction, Sprite art, Material material, string film = null) {
         gameObject.SetActive(true);
         title.text = name;
+        // A long name must not run into the close button.
+        if (titleSize == 0) titleSize = title.fontSize;
+        for (title.fontSize = titleSize; title.fontSize > 12 && title.preferredWidth > title.rectTransform.rect.width - 22;) title.fontSize--;
         subtitle.text = string.IsNullOrEmpty(faction) ? kind : kind + "\n" + faction;
         artwork.sprite = art;
         artwork.color = art ? Color.white : new Color(.22f, .25f, .3f);
-        artwork.material = material;
+        LivingPicture.Show(artwork, film, material);
         CardArt.Fit(artwork, artworkWindow);
         // The space beside the painting is filled with a blur of it.
         if (!backdrop) {

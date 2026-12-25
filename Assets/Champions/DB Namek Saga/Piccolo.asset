@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Piccolo
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: piccolo
+  faction: DB Namek Saga
+  isTroop: 0
+  baseForm:
+    displayName: Piccolo
+    artwork: {fileID: 21300000, guid: a96cd49b8d6de8c43ac46c01e3538205, type: 3}
+    attack: 3
+    defense: 6
+    effect: Heals 2 health at the start of your turn.
+  signatureForm:
+    displayName: Piccolo
+    artwork: {fileID: 21300000, guid: a96ef7a29c2fe3f439deb885cdc478cc, type: 3}
+    attack: 8
+    defense: 13
+    effect: Heals 4 health at the start of your turn.
+  finalForm:
+    displayName: Piccolo
+    artwork: {fileID: 21300000, guid: 9d7d31c1f4898a6428b84b36868c89fa, type: 3}
+    attack: 15
+    defense: 23
+    effect: Heals 8 health at the start of your turn.
+  ability: {fileID: 11400000, guid: 8a22417d30744694f98ac8c80457d021, type: 2}
+  face: {x: 0.45, y: 0.19}
+  faceSize: 0.24
+  finalFormMaterial: {fileID: 0}
+  livingPicture: Piccolo
+  fullArt: 1
+  auraColor: {r: 0.5, g: 1, b: 0.4, a: 1}

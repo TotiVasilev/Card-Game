@@ -802,6 +802,7 @@ public class PrototypeGame : MonoBehaviour {
             int burned = MatchState.BurnsThrough(attacker, defender, damage);
             if (burned > 0) hit = hit.Append(new Sign("-" + burned, Icon.Health)).ToArray();
             opponent.life.SetAimed(burned > 0);
+            if (MatchState.Finishes(attacker, defender, damage)) hit = hit.Append(new Sign("", Icon.Defeated)).ToArray();
             arrow.SetSigns(hit, Sign.ForDamage(attacker, Match.DamageBack(attacker, defender) + MatchState.Reflected(defender)));
         }
         else if (target == null) arrow.SetSigns(Sign.None, Sign.None);
@@ -1526,7 +1527,7 @@ public class PrototypeGame : MonoBehaviour {
         if (striking) striking.transform.SetAsLastSibling();
         if (shown) shown.transform.SetAsLastSibling();
 
-        // Some champions get stronger and weaker with the hand.
+        // Some champions get stronger and weaker with the hand or the number of enemies.
         if (!resolving && !striking)
             foreach (var champion in Match.Human.Field.Concat(Match.Opponent.Field))
                 if (champion.Ability && champion.Ability.CountsHand && views.TryGetValue(champion.Card, out var view)) view.GetComponent<CardView>().Show(champion);

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
+  m_Name: Frieza Signature
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  displayName: Frieza Force Scouter
+  signature: 1
+  requiredChampionId: frieza
+  cardArtwork: {fileID: 21300000, guid: c2cb3681ac75e1246b12b2c82152d2b9, type: 3}
+  slotIcon: {fileID: 21300000, guid: 28721b9dbcc21ec45ad809d0e15a9fc2, type: 3}
+  faction: DB Namek Saga
+  flavorText: There is nowhere on this planet to hide.
+  attackBonus: 3
+  defenseBonus: 1
+  effect: 

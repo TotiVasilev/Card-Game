@@ -28,6 +28,10 @@ public class ChampionData : CardData {
     [Header("Effects")]
     [Tooltip("Animates the final form's artwork. Leave empty for no effect.")]
     public Material finalFormMaterial;
+    [Tooltip("Name of the living film that the final form shows instead (folder Resources/Living Pictures). Usually empty.")]
+    public string livingPicture;
+    [Tooltip("For tall paintings: they fill the whole card, and the words lie on their lower part.")]
+    public bool fullArt;
     [Tooltip("Color of the glow, sparks and hits that belong to this champion.")]
     public Color auraColor = new Color(1, .75f, .35f);
 

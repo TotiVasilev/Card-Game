@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f047b5210870c434e8c6fac8fd9cf00e, type: 3}
+  m_Name: Gravity Room
+  m_EditorClassIdentifier: Assembly-CSharp::TrainingField
+  displayName: Gravity Room
+  faction: DB Namek Saga
+  artwork: {fileID: 21300000, guid: 0d3597c42bdf95743baad23f64e8fd69, type: 3}
+  light: {r: 1, g: 0.32, b: 0.3, a: 1}
+  effectDescription: Your DB Namek Saga champions that made no attack last turn get +2 attack and +2 defense for good.
+  flavorText: One hundred times the gravity of Earth. Begin.
+  arenaMaterial: {fileID: 2100000, guid: 4e7547037948a4841bf3f08963ce6486, type: 2}
+  bonus: 2

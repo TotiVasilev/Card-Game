@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -74,17 +75,93 @@ public class CardView : MonoBehaviour {
         }
     }
 
+    // The painting covers the whole card, and there is no panel: the words lie on its lower part with a light shade
+    // behind them. Name, kind and effect stand as low as possible, so they hide little of the picture.
+    void BecomeFullArt() {
+        artworkWindow = new Vector2(190, 254);
+        artwork.rectTransform.anchoredPosition = new Vector2(0, 4);
+        // The painting is mirrored in the tips of the card above and below it, so there is no edge.
+        foreach (int side in new[] { -1, 1 }) {
+            var mirrored = Instantiate(artwork, artwork.transform.parent);
+            mirrored.name = "Reflection";
+            mirrored.transform.SetAsFirstSibling();
+            mirrored.rectTransform.anchoredPosition = new Vector2(0, 4 + side * artworkWindow.y);
+            mirrored.rectTransform.localScale = new Vector3(1, -1, 1);
+            reflections.Add(mirrored);
+        }
+        shade = new GameObject("Text shade", typeof(RectTransform)).AddComponent<TextShade>();
+        shade.transform.SetParent(artwork.transform.parent, false);
+        shade.transform.SetSiblingIndex(artwork.transform.GetSiblingIndex() + 1);
+        shade.color = new Color(.01f, .01f, .03f);
+        shade.raycastTarget = false;
+        foreach (var words in new[] { title, faction, effect }) {
+            words.gameObject.AddComponent<Outline>().effectColor = new Color(.01f, .01f, .03f, .85f);
+            var shadow = words.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0, 0, 0, .6f);
+            shadow.effectDistance = new Vector2(0, -1.5f);
+        }
+        faction.color = new Color(.95f, .9f, .82f);
+        effect.alignment = TextAnchor.LowerCenter;
+        effect.resizeTextForBestFit = false;
+        effect.verticalOverflow = VerticalWrapMode.Overflow;
+    }
+
+    TextShade shade;
+    readonly List<Image> reflections = new List<Image>();
+
+    // Stacks the words from the item slots upward.
+    void SettleWords() {
+        // Measured a little narrower than it is, because the letters are not equally wide at every size of the card.
+        const float Bottom = -98, Width = 160, Measured = 154, Most = 48;
+        float height = 0;
+        int lines = 0;
+        void Measure(int size) {
+            effect.fontSize = size;
+            var words = effect.cachedTextGeneratorForLayout;
+            height = words.GetPreferredHeight(effect.text, effect.GetGenerationSettings(new Vector2(Measured, 0))) / effect.pixelsPerUnit;
+            lines = words.lineCount;
+        }
+        if (effect.text != "") {
+            int size = 14;
+            for (Measure(size); height > Most && size > 9;) Measure(--size);
+            // Slightly smaller letters are fine when they save a line.
+            int before = lines;
+            for (int smaller = size - 1; smaller >= Mathf.Max(11, size - 2) && lines == before; smaller--) Measure(smaller);
+            if (lines == before) Measure(size);
+        }
+        float top = Bottom + height;
+        effect.rectTransform.sizeDelta = new Vector2(Width, height + 2);
+        effect.rectTransform.anchoredPosition = new Vector2(0, Bottom + height / 2);
+        faction.rectTransform.anchoredPosition = new Vector2(0, top + 6);
+        title.rectTransform.anchoredPosition = new Vector2(0, top + 22);
+        // From above the name to below the item slots.
+        top += 52;
+        shade.rectTransform.sizeDelta = new Vector2(190, top + 155);
+        shade.rectTransform.anchoredPosition = new Vector2(0, (top - 155) / 2);
+    }
+
     bool isTroop;
 
     void ShowLook(ChampionData data, ChampionData.Form form, int level) {
         if (data.isTroop && !isTroop) BecomeTroop();
         isTroop = data.isTroop;
+        if (data.fullArt && !shade) BecomeFullArt();
         title.text = form.displayName;
         faction.text = data.Kind + "  •  " + data.faction;
-        effect.text = data.ability ? "<color=#FFD27A>" + data.ability.displayName + "</color>\n" + form.effect : form.effect;
+        effect.text = data.ability ? "<color=#FFD27A>" + data.ability.displayName + (shade ? ":</color> " : "</color>\n") + form.effect : form.effect;
+        if (shade) SettleWords();
 
         CardArt.Show(form.artwork, artwork, backdrop, artworkWindow);
-        artwork.material = level > 1 ? data.finalFormMaterial : null;
+        LivingPicture.Show(artwork, level > 1 ? data.livingPicture : null, level > 1 ? data.finalFormMaterial : null);
+        foreach (var mirrored in reflections) {
+            mirrored.sprite = artwork.sprite;
+            mirrored.rectTransform.sizeDelta = artwork.rectTransform.sizeDelta;
+            // They reach a little under the painting, so nothing shines through between them.
+            float side = Mathf.Sign(mirrored.rectTransform.anchoredPosition.y - 4);
+            mirrored.rectTransform.anchoredPosition = new Vector2(0, 4 + side * (artwork.rectTransform.sizeDelta.y - 2));
+            LivingPicture.Show(mirrored, level > 1 ? data.livingPicture : null, level > 1 ? data.finalFormMaterial : null);
+        }
+        if (shade) backdrop.enabled = false;
 
         border.sprite = isTroop ? ScreenLook.Get.troopFrame : borders[level];
         edge.enabled = level > 0;

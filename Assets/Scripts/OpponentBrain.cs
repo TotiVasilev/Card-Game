@@ -119,6 +119,7 @@ public static class OpponentBrain {
         int taken = match.DamageBack(attacker, target) + MatchState.Reflected(target);
         float spread = MatchState.SplashTargets(attacker, target).Sum(c => Harm(c, attacker.Ability.Splash(attacker)));
         float burned = LifeWorth * MatchState.BurnsThrough(attacker, target, dealt) / match.Inactive.Life;
+        if (MatchState.Finishes(attacker, target, dealt)) dealt = target.Health + target.Shield;
         return spread + burned + Harm(target, dealt) + Poisoning(attacker, target, dealt) - .9f * (Harm(attacker, taken) + Poisoning(target, attacker, taken));
     }
 

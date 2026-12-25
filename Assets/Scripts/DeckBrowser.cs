@@ -101,7 +101,7 @@ public class DeckBrowser : MonoBehaviour {
             picture.raycastTarget = false;
             var art = deck.cover.finalForm.artwork;
             picture.texture = art.texture;
-            picture.material = deck.cover.finalFormMaterial;
+            LivingPicture.Show(picture, deck.cover.livingPicture, deck.cover.finalFormMaterial);
             float height = BannerHeight / PictureWidth * art.rect.width / art.rect.height;
             picture.uvRect = new Rect(0, Mathf.Clamp(deck.coverFocus - height / 2, 0, 1 - height), 1, height);
             var fade = ScreenLook.Add(banner, "Fade", look.fade, new Vector2((Width - PictureWidth) / 2 - PictureWidth * .2f - 1, 0), new Vector2(PictureWidth * .6f + 2, BannerHeight));

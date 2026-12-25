@@ -54,6 +54,7 @@ public class ChampionInPlay {
                 int loss = enemy.Ability.EnemyAttackLoss(enemy, this);
                 if (loss > 0) yield return new Buff(enemy.Ability.displayName, new Sign("-" + loss, Icon.Dread), "-" + loss + " attack while " + enemy.Form.displayName + " has more health");
             }
+            if (Stolen > 0) yield return new Buff(StolenBy, new Sign("-" + Stolen, Icon.Dread), "-" + Stolen + " attack that was taken away for good");
             var own = Ability && OnBoard ? Ability.Status(this) : default;
             if (own.Sign.Icon != Icon.None) yield return own;
             if (Frozen && FrozenBy != null) yield return new Buff(FrozenBy, new Sign("", Icon.Frozen), "Can't attack on its next turn");
@@ -150,6 +151,9 @@ public class ChampionInPlay {
     // Attack and defense that another champion gave it for good, and the name of the ability.
     public int Raised { get; internal set; }
     public string RaisedBy { get; internal set; }
+    // Attack that an enemy has taken from it for good, and the name of the ability.
+    public int Stolen { get; internal set; }
+    public string StolenBy { get; internal set; }
     // Defense its ability has collected, and how often that has happened in the current form.
     public int Rooted { get; internal set; }
     public int RootedTimes { get; internal set; }
@@ -462,6 +466,33 @@ public class MatchState {
         use.Returned.Add(fallen.Card);
     }
 
+    // Brings a random card that fits from the discard pile of a field card's owner back to the hand. False without one.
+    public bool ReturnFallen(FieldInPlay field, Predicate<Card> wanted) {
+        var fitting = field.Owner.Discard.FindAll(wanted);
+        if (fitting.Count == 0) return false;
+        var card = fitting[Random.Next(fitting.Count)];
+        field.Owner.Discard.Remove(card);
+        field.Owner.Hand.Add(card);
+        Use(new AbilityUse { Field = field }, use => use.Returned.Add(card));
+        return true;
+    }
+
+    // Takes all the health a champion has left. Nothing it wears helps against that.
+    public void Finish(ChampionInPlay champion) => Hurt(champion, champion.Health + champion.Shield);
+
+    // Moves attack from one champion to another for as long as both are in play.
+    public void StealAttack(ChampionInPlay thief, ChampionInPlay victim, int amount, string source) {
+        amount = Math.Min(amount, victim.Attack);
+        if (amount <= 0) return;
+        victim.AddBonus(-amount, 0);
+        victim.Stolen += amount;
+        victim.StolenBy = source;
+        thief.AddBonus(amount, 0);
+        thief.Harvested += amount;
+        Report(victim, EffectKind.Dread, amount);
+        Report(thief, EffectKind.Attack, amount);
+    }
+
     public void DamagePlayer(PlayerState player, int amount, AbilityUse use) {
         use.LifeLostBy = player;
         use.LifeLost = Math.Min(amount, player.Life);
@@ -713,6 +744,12 @@ public class MatchState {
     public static int BurnsThrough(ChampionInPlay attacker, ChampionInPlay defender, int damage) =>
         attacker.Ability && defender.FallsTo(damage) ? Math.Min(attacker.Ability.BurnsThrough(attacker), damage - defender.Shield - defender.Health) : 0;
 
+    // Whether a champion would survive this much damage from an attack, but not what comes after it.
+    public static bool Finishes(ChampionInPlay attacker, ChampionInPlay defender, int damage) {
+        int left = defender.Health - (damage - defender.Shield);
+        return attacker.Ability && !defender.Warded && damage > defender.Shield && left > 0 && left <= attacker.Ability.Finishes(attacker);
+    }
+
     static int DamageAgainst(ChampionInPlay champion, ChampionInPlay enemy) => champion.Ability ? champion.Ability.DamageAgainst(champion, enemy) : 0;
 
     // More damage for both sides of every fight.
@@ -905,7 +942,7 @@ public class MatchState {
             foreach (var champion in side.Field) {
                 AddCards(new[] { champion.Card });
                 AddCards(champion.Equipment);
-                foreach (int number in new[] { champion.Card.Slot, champion.Attack, champion.Health, champion.AttacksLeft, champion.Warded ? 1 : 0, champion.Frozen ? 1 : 0, champion.Poison, champion.Chill, champion.RootedTimes, champion.Shield, champion.Charged ? 1 : 0, champion.Rested ? 1 : 0, champion.Rebooted ? 1 : 0, champion.Raised }) Add(number);
+                foreach (int number in new[] { champion.Card.Slot, champion.Attack, champion.Health, champion.AttacksLeft, champion.Warded ? 1 : 0, champion.Frozen ? 1 : 0, champion.Poison, champion.Chill, champion.RootedTimes, champion.Shield, champion.Charged ? 1 : 0, champion.Rested ? 1 : 0, champion.Rebooted ? 1 : 0, champion.Raised, champion.Stolen }) Add(number);
             }
             if (side.FieldCard == null) continue;
             AddCards(new[] { side.FieldCard.Card });

@@ -21,9 +21,10 @@ public static class CardArt {
         artwork.color = picture ? Color.white : new Color(.22f, .25f, .3f);
         backdrop.enabled = picture;
         Fit(artwork, window);
-        // A narrow painting leaves room beside it: the shader reads its width from the red of the backdrop.
-        float width = artwork.rectTransform.sizeDelta.x;
+        // A narrow painting leaves room beside it, and a wide one above and below: the shader reads its width from the
+        // red of the backdrop, and its share of the height from the green.
+        float width = artwork.rectTransform.sizeDelta.x, height = artwork.rectTransform.sizeDelta.y;
         bool narrow = width < window.x - 1;
-        backdrop.color = new Color(narrow ? Mathf.LinearToGammaSpace(width / backdrop.rectTransform.rect.width) : 1, 1, 1);
+        backdrop.color = new Color(narrow ? Mathf.LinearToGammaSpace(width / backdrop.rectTransform.rect.width) : 1, height < window.y - 1 ? Mathf.LinearToGammaSpace(height / window.y) : 1, 1);
     }
 }

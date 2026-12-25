@@ -27,7 +27,7 @@ public abstract class ChampionAbility : ScriptableObject {
     // Attack that an enemy is missing only because of this one. It may depend on health, but not on attack.
     public virtual int EnemyAttackLoss(ChampionInPlay self, ChampionInPlay enemy) => 0;
 
-    // True when its numbers change with the cards in its owner's hand.
+    // True when its numbers change with something that happens elsewhere, such as the cards in its owner's hand.
     public virtual bool CountsHand => false;
 
     // Called at the start of its owner's turn.
@@ -83,6 +83,9 @@ public abstract class ChampionAbility : ScriptableObject {
 
     // How much of the damage that is left over when its attack defeats a champion hits the enemy player.
     public virtual int BurnsThrough(ChampionInPlay self) => 0;
+
+    // A champion that survives a hit of its attack with this much health or less is defeated anyway.
+    public virtual int Finishes(ChampionInPlay self) => 0;
 
     // Health that a champion it has hit loses at the start of every turn from then on.
     public virtual int Poison(ChampionInPlay self) => 0;

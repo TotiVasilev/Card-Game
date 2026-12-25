@@ -52,7 +52,8 @@ Shader "Cards/Card Backdrop" {
 
             float _Top, _Bottom, _Fade, _Light, _Floor;
 
-            // The red of the image is the width of the painting on the card, 1 when it fills its window.
+            // The red of the image is the width of the painting on the card, 1 when it fills its window. The green is the
+            // part of the height of the window that it fills.
             fixed4 frag(v2f i) : SV_Target {
                 // A few taps on a small version of the picture. The picture needs mip maps for this.
                 float3 blur = 0;
@@ -61,7 +62,13 @@ Shader "Cards/Card Backdrop" {
                         blur += tex2Dlod(_MainTex, float4(saturate(i.uv + float2(x, y) * .035), 0, 5.5)).rgb;
                 blur /= 9;
                 float down = saturate(i.uv.y / max(_Bottom, .001));
-                float inside = smoothstep(_Bottom - .004, _Bottom + _Fade, i.uv.y) * smoothstep(_Top + .004, _Top - _Fade, i.uv.y);
+                float bottom = _Bottom, top = _Top;
+                if (i.color.g < .99) {
+                    float spare = (_Top - _Bottom) * (1 - i.color.g) / 2;
+                    bottom += spare;
+                    top -= spare;
+                }
+                float inside = smoothstep(bottom - .004, bottom + _Fade, i.uv.y) * smoothstep(top + .004, top - _Fade, i.uv.y);
                 float side = abs(i.uv.x - .5) * 2;
                 if (i.color.r < .99) inside *= smoothstep(i.color.r + .006, i.color.r - _Fade * 3, side);
                 return fixed4(blur * lerp(_Floor, _Light, down * down), (1 - inside) * i.color.a);

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2d21481d1bb70044b5b65b0d7474e59, type: 3}
+  m_Name: Planet Namek Exploding
+  m_EditorClassIdentifier: Assembly-CSharp::DyingPlanetField
+  displayName: Planet Namek Exploding
+  faction: DB Namek Saga
+  artwork: {fileID: 21300000, guid: ff80311a9701b0e499d044ed9b6e74f3, type: 3}
+  light: {r: 1, g: 0.42, b: 0.12, a: 1}
+  effectDescription: At the start of your turns every champion takes 1 damage, then 2, then up to 3. Your DB Namek Saga champions take 1 less.
+  flavorText: '"In five minutes this planet will be dust."'
+  arenaMaterial: {fileID: 2100000, guid: 2bcf8a94882e756478c28fc13028001b, type: 2}
+  mostDamage: 3
+  spared: 1
