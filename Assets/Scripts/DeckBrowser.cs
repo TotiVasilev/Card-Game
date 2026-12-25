@@ -116,10 +116,10 @@ public class DeckBrowser : MonoBehaviour {
 
         var choices = new List<DeckData> { null };
         choices.AddRange(DeckList.Get.decks);
-        const int Columns = 3;
-        var tile = new Vector2(316, 156);
+        const int Columns = 4;
+        var tile = new Vector2(236, 156);
         for (int i = 0; i < choices.Count; i++) {
-            var place = new Vector2((i % Columns - 1) * (tile.x + 14), size.y / 2 - 190 - i / Columns * (tile.y + 12));
+            var place = new Vector2((i % Columns - (Columns - 1) / 2f) * (tile.x + 14), size.y / 2 - 190 - i / Columns * (tile.y + 12));
             AddStart(panel.rectTransform, choices[i], place, tile);
         }
         SoundPlayer.Play(Sound.Page);

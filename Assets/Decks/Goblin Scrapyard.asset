@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Goblin Scrapyard
   m_EditorClassIdentifier: Assembly-CSharp::DeckData
   displayName: Goblin Scrapyard
+  shortName: Goblins
   description: Bombs, rockets and very bad ideas. Everything explodes, sometimes on purpose.
   cover: {fileID: 11400000, guid: 8a734744cb474a043b8edc8324c3e2b1, type: 2}
   coverFocus: 0.62

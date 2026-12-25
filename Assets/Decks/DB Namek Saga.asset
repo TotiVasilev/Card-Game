@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DB Namek Saga
   m_EditorClassIdentifier: Assembly-CSharp::DeckData
   displayName: DB Namek Saga
+  shortName: Namek
   description: Everyone wants the Dragon Balls. The planet has five minutes left.
   cover: {fileID: 11400000, guid: 262978e6c04759b4890d156fab440e24, type: 2}
   coverFocus: 0.6

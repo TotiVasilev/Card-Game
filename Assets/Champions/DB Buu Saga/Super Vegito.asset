@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Super Vegito
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: super vegito
+  faction: DB Buu Saga
+  isTroop: 0
+  baseForm:
+    displayName: Goku & Vegeta
+    artwork: {fileID: 21300000, guid: da284fd5d2a7c0f408acc65925f8b8e1, type: 3}
+    attack: 4
+    defense: 4
+    effect: When you play them, +1 attack and +1 defense for good for each other champion you have.
+  signatureForm:
+    displayName: Super Saiyan Goku & Vegeta
+    artwork: {fileID: 21300000, guid: cda6161b6be282d4780bd760229014fe, type: 3}
+    attack: 9
+    defense: 11
+    effect: When they reach this form, +2 attack and +2 defense for good for each other champion you have.
+  finalForm:
+    displayName: Super Vegito
+    artwork: {fileID: 21300000, guid: 3f041da88270e1343aa6264e9fd1a5ad, type: 3}
+    attack: 18
+    defense: 18
+    effect: When he reaches this form, +3 attack and +3 defense for good for each other champion you have.
+  ability: {fileID: 11400000, guid: 10c1b7a1e79020a4380a94389cfe0b3f, type: 2}
+  face: {x: 0.52, y: 0.48}
+  faceSize: 0.44
+  finalFormMaterial: {fileID: 2100000, guid: 866a567bb11d61d4da3eaf4f35cb886b, type: 2}
+  livingPicture: 
+  fullArt: 1
+  auraColor: {r: 0.4, g: 0.75, b: 1, a: 1}

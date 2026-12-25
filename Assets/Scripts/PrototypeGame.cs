@@ -611,8 +611,9 @@ public partial class PrototypeGame : MonoBehaviour {
         resolving = true;
         yield return new WaitForSeconds(delay);
         yield return ShowAbilities(abilities);
-        resolving = false;
+        holdPlaces = resolving = false;
         Refresh();
+        CheckForEnd();
     }
 
     // Beams from the source, if there is one, to every champion that changed, then the numbers, then the defeated leave.
@@ -636,9 +637,13 @@ public partial class PrototypeGame : MonoBehaviour {
             else effects.Beam(source, end, color);
         }
         yield return new WaitForSeconds(BattleEffects.BeamTime);
+        var shown = new Dictionary<ChampionInPlay, int>();
         foreach (var result in results) {
             var view = views[result.Champion.Card];
-            var position = view.Rect.anchoredPosition;
+            // Whoever is hit several times gets the numbers next to each other.
+            shown.TryGetValue(result.Champion, out int before);
+            shown[result.Champion] = before + 1;
+            var position = view.Rect.anchoredPosition + new Vector2(38, -52) * before;
             view.GetComponent<CardView>().Show(result.Champion);
             if (result.Kind is EffectKind.Damage or EffectKind.Poison && !result.Blocked) effects.Burst(position, color, 14, 220);
             else effects.Glimmer(position, color);
@@ -1061,12 +1066,14 @@ public partial class PrototypeGame : MonoBehaviour {
         if (card.Owner == Match.Human && !MayDo(MoveKind.Deploy, card)) return true;
         if (card.Owner == Match.Human) Tell(new Move(MoveKind.Deploy) { Hand = PlaceInHand(card), Slot = slot });
         var champion = Match.Deploy(card, slot);
+        var abilities = Match.AbilityUses.ToList();
+        // Whoever falls to it stays until that has been shown.
+        if (abilities.Count > 0) HoldFallen(abilities);
         var view = views[card];
         view.SetFaceUp(true);
         SoundPlayer.Play(Sound.CardPlace, 1, .12f);
         Say((card.Owner == Match.Human ? "You play " : "The opponent plays ") + card.Data.CardName + ".");
         background.PulseAt(SlotOf(champion), new Color(1, .75f, .35f, .5f));
-        var abilities = Match.AbilityUses.ToList();
         // With an ability to show, the numbers change when its light arrives.
         if (abilities.Count > 0) Run(AnswerWithAbilities(abilities, .5f));
         else ShowChampions();
@@ -1088,7 +1095,10 @@ public partial class PrototypeGame : MonoBehaviour {
         item.CanDrag = false;
         item.GetComponent<Image>().raycastTarget = false;
         var abilities = Match.AbilityUses.ToList();
-        if (abilities.Count > 0) resolving = true;
+        if (abilities.Count > 0) {
+            resolving = true;
+            HoldFallen(abilities);
+        }
         bool evolves = target.Level > level;
         Run(FinishEquip(item, champion, target, (EquipmentData)card.Data, evolves, abilities));
         Say(card.Data.CardName + " equipped to " + target.Data.CardName + (evolves ? ", who evolves." : "."));

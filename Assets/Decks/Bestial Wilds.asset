@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Bestial Wilds
   m_EditorClassIdentifier: Assembly-CSharp::DeckData
   displayName: Bestial Wilds
+  shortName: Bestials
   description: Fangs, venom and open sky. They hunt together, and they never let go.
   cover: {fileID: 11400000, guid: dedb3ca32df46f444adfebee700d9cd1, type: 2}
   coverFocus: 0.8

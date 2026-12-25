@@ -110,12 +110,13 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
             var button = MenuButton.Create(area, "", new Vector2(each - 4, 40), 13, () => { faction = faction == number ? 0 : number; page = 0; Refresh(); });
             button.name = "Faction " + factions[i];
             button.Rect.anchoredPosition = new Vector2(-width / 2 + each * (i + .5f), top);
-            button.Label.text = factions[i];
+            var deck = DeckList.Get.decks.Find(d => CardCatalog.FactionOf(d) == factions[number - 1]);
+            button.Label.text = deck.ShortTitle;
             button.Label.rectTransform.anchoredPosition = new Vector2(16, 1);
             button.Label.rectTransform.sizeDelta = new Vector2(each - 48, 38);
             button.Label.horizontalOverflow = HorizontalWrapMode.Wrap;
             button.Label.lineSpacing = .85f;
-            AddPortrait(button.Rect, DeckList.Get.decks.Find(d => CardCatalog.FactionOf(d) == factions[number - 1]).cover, new Vector2(-each / 2 + 25, 0), 30);
+            AddPortrait(button.Rect, deck.cover, new Vector2(-each / 2 + 25, 0), 30);
             factionButtons.Add(button);
         }
 

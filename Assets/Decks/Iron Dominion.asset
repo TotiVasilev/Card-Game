@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Iron Dominion
   m_EditorClassIdentifier: Assembly-CSharp::DeckData
   displayName: Iron Dominion
+  shortName: Mechas
   description: Machines from a war that everyone has forgotten. They haven't, and they are waking up.
   cover: {fileID: 11400000, guid: 8da4e7418c0baeb49a4cfcfbca3b7af5, type: 2}
   coverFocus: 0.7

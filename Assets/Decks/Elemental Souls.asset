@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Elemental Souls
   m_EditorClassIdentifier: Assembly-CSharp::DeckData
   displayName: Elemental Souls
+  shortName: Souls
   description: Fire, ice, earth, wind and starlight. Each of them killed someone, and each of them brought someone back.
   cover: {fileID: 11400000, guid: d16e6c0dcaee5854d9f6f66fb41c4b61, type: 2}
   coverFocus: 0.76

@@ -3,7 +3,7 @@
 Shader "Cards/Field Arena" {
     Properties {
         [PerRendererData] _MainTex ("Artwork", 2D) = "white" {}
-        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11,Power Grid,12,Assembly Line,13,Orbital Lance,14,Hatching Grounds,15,Dragon Graveyard,16,Burning Peak,17,Gravity Room,18,Planet Namek,19,Dying Planet,20,Cell Games,21,Time Chamber,22,Spaceship,23)] _Style ("Style", Float) = 0
+        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11,Power Grid,12,Assembly Line,13,Orbital Lance,14,Hatching Grounds,15,Dragon Graveyard,16,Burning Peak,17,Gravity Room,18,Planet Namek,19,Dying Planet,20,Cell Games,21,Time Chamber,22,Spaceship,23,Inside Buu,24,House,25,Sacred World,26)] _Style ("Style", Float) = 0
         _ColorA ("Main color", Color) = (1,.7,.3,1)
         _ColorB ("Highlight color", Color) = (1,.9,.6,1)
         _Focus ("Height in the artwork to show (0 to 1)", Range(0,1)) = .5
@@ -111,7 +111,13 @@ Shader "Cards/Field Arena" {
                 float2 drift = float2(sin(t * .11), cos(t * .13)) * .012;
                 float2 uv = float2(.5 + (i.uv.x - .5) * .94, lerp(strip / 2 + .03, 1 - strip / 2 - .03, _Focus) + (i.uv.y - .5) * strip) + drift;
 
-                if (_Style > 22.5) uv += float2(0, sin(t * .9) * .003);
+                if (_Style > 25.5) uv.x += (noise(p * float2(4, 7) + float2(t * .5, 0)) - .5) * .002 * smoothstep(.6, .3, uv.y);
+                else if (_Style > 24.5) uv += 0;
+                else if (_Style > 23.5) {
+                    // Everything in here is alive: the walls swell and sink, and a slow wave runs through them.
+                    uv += (uv - .5) * -.014 * sin(t * 1.1);
+                    uv += (float2(noise(p * 2.4 + t * .32), noise(p * 2.4 + 7 - t * .28)) - .5) * .016;
+                } else if (_Style > 22.5) uv += float2(0, sin(t * .9) * .003);
                 else if (_Style > 21.5) uv.x += (noise(p * float2(5, 9) + float2(t * .4, 0)) - .5) * .0025 * smoothstep(.62, .3, uv.y);
                 else if (_Style > 20.5) uv += 0;
                 else if (_Style > 19.5) uv += (float2(noise(float2(t * 19, 1)), noise(float2(t * 17, 5))) - .5) * .006 * (.25 + _Heat) + float2((noise(p * float2(12, 8) - float2(0, t * 1.8)) - .5) * .006, 0);
@@ -227,6 +233,42 @@ Shader "Cards/Field Arena" {
                     float fog = fbm(p * float2(1.4, 3) + float2(-t * .14, fbm(p * 2 + t * .07) * 1.4));
                     glow += _ColorA.rgb * smoothstep(.42, .88, fog) * (.12 + .22 * _Heat);
                     glow += _ColorB.rgb * (motes(p, 8, .06, t) + motes(p + 2.9, 13, .1, t)) * (.3 + .7 * _Heat);
+                } else if (_Style > 25.5) {
+                    // A violet sky without a sun, large moons, and a power that gathers until the training ends.
+                    float cloud = fbm(p * float2(.9, 2.3) + float2(t * .035, 3));
+                    color *= .84 + .28 * smoothstep(.35, .65, cloud);
+                    glow += _ColorA.rgb * smoothstep(.45, .85, cloud) * smoothstep(.35, .8, p.y) * .16;
+                    float grass = saturate((art.g - art.r) * 3) * smoothstep(.6, .2, p.y);
+                    glow += _ColorB.rgb * grass * smoothstep(.55, .85, fbm(float2(p.x * 1.6 - t * .35, p.y * 5))) * .3;
+                    float2 ring = (p - float2(_Aspect * .5, .3)) * float2(.62, 2.1);
+                    float d = length(ring), run = 1 - frac(t * lerp(.13, .34, _Heat));
+                    glow += _ColorA.rgb * smoothstep(.045, 0, abs(d - run * 1.3)) * (1 - run) * lerp(.35, .85, _Heat);
+                    glow += _ColorB.rgb * smoothstep(.9, 0, d) * lerp(.03, .17, _Heat) * (.8 + .2 * sin(t * 2));
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, .5) * (motes(p, 7, .05, t) + motes(p + 4.1, 11, .09, t)) * lerp(.4, 1.1, _Heat);
+                    float2 star = p * 9; float2 cell = floor(star);
+                    float twinkle = pow(saturate(sin(t * (.8 + hash(cell)) + hash(cell + 4.4) * 40)), 10) * smoothstep(.09, 0, length(frac(star) - .5 - (hash(cell + 3.1) - .5) * .7));
+                    glow += twinkle * step(.6, hash(cell + 9.4)) * smoothstep(.5, .8, p.y) * .7;
+                } else if (_Style > 24.5) {
+                    // A quiet afternoon: warm light, shadows of clouds over the meadow, and dust in the sun.
+                    float cloud = fbm(p * float2(.8, 1.7) + float2(-t * .05, 2));
+                    color *= .78 + .36 * smoothstep(.36, .64, cloud);
+                    float2 sun = p - float2(_Aspect * .82, 1.35);
+                    float ray = noise(float2(atan2(sun.x, -sun.y) * 7 + t * .08, 3)) * noise(float2(atan2(sun.x, -sun.y) * 15 - t * .06, 8));
+                    glow += _ColorA.rgb * smoothstep(.15, .6, ray) * smoothstep(2.4, .2, length(sun)) * .34 * (.25 + dot(art, .33));
+                    glow += _ColorA.rgb * smoothstep(1.3, 0, length(sun)) * (.12 + .03 * sin(t * .9));
+                    glow += _ColorB.rgb * (motes(p + float2(t * .03, 0), 8, .03, t) + motes(p + 5.7 - float2(t * .04, 0), 13, .05, t)) * .55;
+                } else if (_Style > 23.5) {
+                    // Light runs through the flesh like blood, and drops of acid shine in the dark.
+                    float beat = pow(.5 + .5 * sin(t * 2.2), 4) + .5 * pow(.5 + .5 * sin(t * 2.2 - .9), 6);
+                    float flesh = saturate((art.r - art.g) * 2.2);
+                    float vein = smoothstep(.09, 0, abs(fbm(p * 2.3 + 3) - .5)) ;
+                    float pulse = pow(.5 + .5 * sin(length(p - float2(_Aspect * .5, .4)) * 5 - t * 2.2), 3);
+                    glow += _ColorA.rgb * flesh * (.06 + .12 * beat) + _ColorB.rgb * vein * pulse * flesh * .34;
+                    float2 q = p * float2(1.5, 2.2) + float2(t * .06, -t * .04);
+                    float steam = fbm(q + fbm(q * 1.4 + t * .05) * 1.3);
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, steam) * smoothstep(.48, .88, steam) * .3 * smoothstep(1.1, .2, p.y);
+                    color *= .92 + .1 * beat;
+                    glow += _ColorB.rgb * (motes(p, 7, .07, t) + motes(p + 3.3, 12, .12, t)) * .6;
                 } else if (_Style > 22.5) {
                     // The hatches glow one after the other, and the engines hum below the ship.
                     float yellow = saturate((min(art.r, art.g) - art.b) * 1.6) * smoothstep(.45, .8, art.r);

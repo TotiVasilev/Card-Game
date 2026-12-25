@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Starter Deck
   m_EditorClassIdentifier: Assembly-CSharp::DeckData
   displayName: Arthurian Legends
+  shortName: Arthurian
   description: Knights, sorcery and one sacred blade. They guard each other until they are legends.
   cover: {fileID: 11400000, guid: 434b83ef5f743ce49b92323e77d5c833, type: 2}
   coverFocus: 0.7

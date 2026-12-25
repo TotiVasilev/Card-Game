@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Majin Vegeta
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: majin vegeta
+  faction: DB Buu Saga
+  isTroop: 0
+  baseForm:
+    displayName: Majin Vegeta
+    artwork: {fileID: 21300000, guid: 97bb71f4983236d4b840875b369da75b, type: 3}
+    attack: 4
+    defense: 3
+    effect: When he falls, the strongest enemy takes 4 damage.
+  signatureForm:
+    displayName: Super Saiyan 2 Vegeta
+    artwork: {fileID: 21300000, guid: 1a7ab1fc023838a4991d5f940ae26b75, type: 3}
+    attack: 10
+    defense: 9
+    effect: When he falls, the strongest enemy takes 8 damage.
+  finalForm:
+    displayName: Majin Vegeta
+    artwork: {fileID: 21300000, guid: 6f7ff8159207d454fa2b97018c572069, type: 3}
+    attack: 19
+    defense: 15
+    effect: When he falls, the strongest enemy takes 16 damage.
+  ability: {fileID: 11400000, guid: 4cf8374a36dbef040a7634997f41852e, type: 2}
+  face: {x: 0.52, y: 0.32}
+  faceSize: 0.24
+  finalFormMaterial: {fileID: 2100000, guid: 4c0c9f694fff2da44b3331a3b3605db6, type: 2}
+  livingPicture: 
+  fullArt: 1
+  auraColor: {r: 1, g: 0.6, b: 0.2, a: 1}

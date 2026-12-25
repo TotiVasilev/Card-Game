@@ -10,6 +10,8 @@ public class DeckData : ScriptableObject {
 
     [Header("In the menu")]
     public string displayName;
+    [Tooltip("One word for the deck, for small buttons.")]
+    public string shortName;
     [TextArea] public string description;
     [Tooltip("The final form of this champion is the picture of the deck.")]
     public ChampionData cover;
@@ -20,6 +22,7 @@ public class DeckData : ScriptableObject {
     public List<CardData> cards = new List<CardData>();
 
     public string Title => string.IsNullOrEmpty(displayName) ? name : displayName;
+    public string ShortTitle => string.IsNullOrEmpty(shortName) ? Title : shortName;
 
     // True for decks that a player has built.
     public bool IsOwn { get; set; }

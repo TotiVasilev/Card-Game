@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Elder Brood
   m_EditorClassIdentifier: Assembly-CSharp::DeckData
   displayName: Elder Brood
+  shortName: Dragons
   description: Starving hatchlings that nobody feared. Let them grow, and there is nobody left to fear them.
   cover: {fileID: 11400000, guid: 24c8a66d9a3c851439dcfdfb83a20262, type: 2}
   coverFocus: 0.58

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Buu
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: buu
+  faction: DB Buu Saga
+  isTroop: 0
+  baseForm:
+    displayName: Majin Buu
+    artwork: {fileID: 21300000, guid: bed982108fa409349b9e8b0684016db5, type: 3}
+    attack: 3
+    defense: 5
+    effect: 'When he defeats an enemy in a fight, he eats it: he heals 3 and you draw a card.'
+  signatureForm:
+    displayName: Super Buu
+    artwork: {fileID: 21300000, guid: c3b9cfbc7d4c12947828c238fa33395c, type: 3}
+    attack: 9
+    defense: 12
+    effect: 'When he defeats an enemy in a fight, he eats it: he heals 6 and you draw a card.'
+  finalForm:
+    displayName: Super Buu
+    artwork: {fileID: 21300000, guid: 5cb136a5e92e5e645a28a30c6862ecc5, type: 3}
+    attack: 17
+    defense: 20
+    effect: 'When he defeats an enemy in a fight, he eats it: he heals 12 and you draw a card.'
+  ability: {fileID: 11400000, guid: 5ad8bb01fc035f54cba0762bafaedd94, type: 2}
+  face: {x: 0.5, y: 0.3}
+  faceSize: 0.26
+  finalFormMaterial: {fileID: 2100000, guid: 81c7fb9aa1a21014090d6347744d9fe3, type: 2}
+  livingPicture: 
+  fullArt: 1
+  auraColor: {r: 1, g: 0.42, b: 0.75, a: 1}

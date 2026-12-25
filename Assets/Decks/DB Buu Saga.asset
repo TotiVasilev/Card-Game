@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5364fd823b1c9084db9fb22fc4f47c0b, type: 3}
+  m_Name: DB Buu Saga
+  m_EditorClassIdentifier: Assembly-CSharp::DeckData
+  displayName: DB Buu Saga
+  shortName: Buu
+  description: He eats what he defeats. Everyone who is left has to become one to stop him.
+  cover: {fileID: 11400000, guid: c53670f3c50300d43ba009597794a2a0, type: 2}
+  coverFocus: 0.72
+  cards:
+  - {fileID: 11400000, guid: c53670f3c50300d43ba009597794a2a0, type: 2}
+  - {fileID: 11400000, guid: 9ac8fb7feae8ee74583b5ddbdda0b69c, type: 2}
+  - {fileID: 11400000, guid: f4759a717bfd1cf4aa7f7a8a28765628, type: 2}
+  - {fileID: 11400000, guid: 6a16646bab3da9048bb2aea224ef052a, type: 2}
+  - {fileID: 11400000, guid: 57b3c04cc95487f488820deb301544c7, type: 2}
+  - {fileID: 11400000, guid: 6f1353ee5a8977549acda946f31b772c, type: 2}
+  - {fileID: 11400000, guid: aa88ae190a1fd7847b72b6af24e8da56, type: 2}
+  - {fileID: 11400000, guid: a88fc8fbc78af6d4d87e09b244adff54, type: 2}
+  - {fileID: 11400000, guid: d94913fb63ea29d4bac1e412ee9512a8, type: 2}
+  - {fileID: 11400000, guid: e24cbd51dc102ea42a592175c12fd99d, type: 2}
+  - {fileID: 11400000, guid: 654529bfc0ac7ef40bca8ff07be3f996, type: 2}
+  - {fileID: 11400000, guid: b28f0061a5d7dfb409cdc4667af444a0, type: 2}
+  - {fileID: 11400000, guid: e64dd034efb8a374ebc65236df42765a, type: 2}
+  - {fileID: 11400000, guid: 67ff2bf1b9d348d409bb53c2fb5b1e98, type: 2}
+  - {fileID: 11400000, guid: 42eabaed31e02b04f91226f8715548c5, type: 2}
+  - {fileID: 11400000, guid: bcd933a46e1c33c4e953516a541ccce4, type: 2}
+  - {fileID: 11400000, guid: 6709edeaddd727d47b3fcffbcd4e3130, type: 2}
+  - {fileID: 11400000, guid: 5eca6f11da5b0d24fb793228c9caf631, type: 2}
+  - {fileID: 11400000, guid: a8c0ff86beb25434f92ac8d8a5ca1937, type: 2}
+  - {fileID: 11400000, guid: 442ce121135b6534ebaaa3b6aba2ef27, type: 2}
+  - {fileID: 11400000, guid: 9a08952d3597f904a800670e5ff04c73, type: 2}
+  - {fileID: 11400000, guid: 22b7522d217ded143b884c4609358353, type: 2}
+  - {fileID: 11400000, guid: cbd01f481c679e044a192637939381b8, type: 2}
+  - {fileID: 11400000, guid: fbef8e0dc92caae45a6931d1164ad7c1, type: 2}
+  - {fileID: 11400000, guid: 5dca40263c0b8a143ba1dc8b3dacf5d7, type: 2}
+  - {fileID: 11400000, guid: b6eeeee758c8f924cadd96c3fdd8b751, type: 2}
+  - {fileID: 11400000, guid: a09d077b5024f564f87061fc8a68093f, type: 2}
+  - {fileID: 11400000, guid: d10bcd2f3cc864f45b6ea5305b4360b6, type: 2}
+  - {fileID: 11400000, guid: 5ca6d8e70ef5a4543a9bb808236aa404, type: 2}
+  - {fileID: 11400000, guid: 139f4501c8f409647916272ada0aa3c0, type: 2}
+  - {fileID: 11400000, guid: 5a7820b7e5a1f4b40b092fe5cad8196d, type: 2}
+  - {fileID: 11400000, guid: 98326797f20d944449fc4d41f6ecd833, type: 2}
+  - {fileID: 11400000, guid: 32f2937ed73b74342b0e319e8c372cc3, type: 2}
+  - {fileID: 11400000, guid: 55f7586de956fed4a99cdf490fe322ee, type: 2}

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DB Cell Games Saga
   m_EditorClassIdentifier: Assembly-CSharp::DeckData
   displayName: DB Cell Games Saga
+  shortName: Cell
   description: One perfect enemy, one ring, and a boy who does not want to fight.
   cover: {fileID: 11400000, guid: ed94a5293798c04419aa148313fa9d0b, type: 2}
   coverFocus: 0.68
