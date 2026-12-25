@@ -341,21 +341,29 @@ public class MatchState {
 
     public PlayerState Winner => Human.Life <= 0 ? Opponent : Opponent.Life <= 0 ? Human : null;
 
-    public MatchState(IReadOnlyList<CardData> humanDeck, IReadOnlyList<CardData> opponentDeck, Random random, bool opponentLeads = false) {
+    // A match for learning the game: the human player goes first, and both draw their cards in the order of the lists.
+    public static MatchState Arranged(IReadOnlyList<CardData> humanDeck, IReadOnlyList<CardData> opponentDeck) =>
+        new MatchState(humanDeck, opponentDeck, new Random(), false, true);
+
+    public MatchState(IReadOnlyList<CardData> humanDeck, IReadOnlyList<CardData> opponentDeck, Random random, bool opponentLeads = false) : this(humanDeck, opponentDeck, random, opponentLeads, false) { }
+
+    MatchState(IReadOnlyList<CardData> humanDeck, IReadOnlyList<CardData> opponentDeck, Random random, bool opponentLeads, bool arranged) {
         Random = random;
         reports = Effects;
         Human.Enemy = Opponent;
         Opponent.Enemy = Human;
         sides = opponentLeads ? new[] { Opponent, Human } : new[] { Human, Opponent };
-        foreach (var side in sides) Setup(side, side == Human ? humanDeck : opponentDeck, random);
-        First = sides[random.Next(2)];
+        foreach (var side in sides) Setup(side, side == Human ? humanDeck : opponentDeck, arranged ? null : random);
+        First = arranged ? Human : sides[random.Next(2)];
         var second = First == Human ? Opponent : Human;
         for (int i = 0; i < SecondPlayerExtraCards; i++) second.Draw();
     }
 
     static void Setup(PlayerState player, IReadOnlyList<CardData> list, Random random) {
         foreach (var data in list) player.Deck.Add(new Card(data, player));
-        for (int i = player.Deck.Count - 1; i > 0; i--) {
+        // The last card of the list is on top of the deck.
+        if (random == null) player.Deck.Reverse();
+        else for (int i = player.Deck.Count - 1; i > 0; i--) {
             int j = random.Next(i + 1);
             (player.Deck[i], player.Deck[j]) = (player.Deck[j], player.Deck[i]);
         }

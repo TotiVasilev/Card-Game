@@ -10,7 +10,9 @@ public enum Sound {
     Weapon, Armor, Evolve, FinalForm, Support, Field,
     Swing, Slash, Hit, HeavyHit, Guard, Crumble, LifeLost,
     Beam, Lightning, Blast, Heal, Boost, Ward, Freeze, Poison,
-    Victory, Defeat
+    Victory, Defeat,
+    SummonOffer, SummonCharge, SummonLock, SummonInhale, SummonBurst, SummonFly, SummonLand,
+    RevealCommon, RevealRare, RevealSuper, RevealKnock, GrandLines, GrandHit, EchoGain
 }
 
 // The music and sounds of the game. There is one asset, "Sounds" in the Resources folder, where they can be replaced.

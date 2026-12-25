@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Dr. Gero & Android 19
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: 
+  faction: DB Cell Games Saga
+  isTroop: 1
+  baseForm:
+    displayName: Dr. Gero & Android 19
+    artwork: {fileID: 21300000, guid: ed30b129f483cae4ca4c45b34e92103b, type: 3}
+    attack: 2
+    defense: 5
+    effect: Shake his hand, and he keeps your strength.
+  signatureForm:
+    displayName: 
+    artwork: {fileID: 0}
+    attack: 0
+    defense: 0
+    effect: 
+  finalForm:
+    displayName: 
+    artwork: {fileID: 0}
+    attack: 0
+    defense: 0
+    effect: 
+  ability: {fileID: 0}
+  face: {x: 0.5, y: 0.38}
+  faceSize: 0.5
+  finalFormMaterial: {fileID: 0}
+  livingPicture: 
+  fullArt: 1
+  auraColor: {r: 0.75, g: 0.4, b: 1, a: 1}

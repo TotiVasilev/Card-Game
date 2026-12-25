@@ -17,6 +17,11 @@ public class ScreenLook : ScriptableObject {
     public Sprite ring;
     [Tooltip("White on the left that fades out toward the right.")]
     public Sprite fade;
+    [Header("Collection")]
+    [Tooltip("What summons cost.")]
+    public Sprite crystal;
+    [Tooltip("What cards become that the player has already.")]
+    public Sprite echo;
     [Header("Ornaments")]
     public Sprite attackGem;
     public Sprite defenseGem, gem, gemRim, supportSeal, fieldSeal, equipmentSeal;

@@ -3,7 +3,7 @@
 Shader "Cards/Field Arena" {
     Properties {
         [PerRendererData] _MainTex ("Artwork", 2D) = "white" {}
-        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11,Power Grid,12,Assembly Line,13,Orbital Lance,14,Hatching Grounds,15,Dragon Graveyard,16,Burning Peak,17,Gravity Room,18,Planet Namek,19,Dying Planet,20)] _Style ("Style", Float) = 0
+        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11,Power Grid,12,Assembly Line,13,Orbital Lance,14,Hatching Grounds,15,Dragon Graveyard,16,Burning Peak,17,Gravity Room,18,Planet Namek,19,Dying Planet,20,Cell Games,21,Time Chamber,22,Spaceship,23)] _Style ("Style", Float) = 0
         _ColorA ("Main color", Color) = (1,.7,.3,1)
         _ColorB ("Highlight color", Color) = (1,.9,.6,1)
         _Focus ("Height in the artwork to show (0 to 1)", Range(0,1)) = .5
@@ -111,7 +111,10 @@ Shader "Cards/Field Arena" {
                 float2 drift = float2(sin(t * .11), cos(t * .13)) * .012;
                 float2 uv = float2(.5 + (i.uv.x - .5) * .94, lerp(strip / 2 + .03, 1 - strip / 2 - .03, _Focus) + (i.uv.y - .5) * strip) + drift;
 
-                if (_Style > 19.5) uv += (float2(noise(float2(t * 19, 1)), noise(float2(t * 17, 5))) - .5) * .006 * (.25 + _Heat) + float2((noise(p * float2(12, 8) - float2(0, t * 1.8)) - .5) * .006, 0);
+                if (_Style > 22.5) uv += float2(0, sin(t * .9) * .003);
+                else if (_Style > 21.5) uv.x += (noise(p * float2(5, 9) + float2(t * .4, 0)) - .5) * .0025 * smoothstep(.62, .3, uv.y);
+                else if (_Style > 20.5) uv += 0;
+                else if (_Style > 19.5) uv += (float2(noise(float2(t * 19, 1)), noise(float2(t * 17, 5))) - .5) * .006 * (.25 + _Heat) + float2((noise(p * float2(12, 8) - float2(0, t * 1.8)) - .5) * .006, 0);
                 else if (_Style > 18.5) uv += float2(sin(p.y * 26 + t * 1.3), cos(p.x * 14 + t)) * .0016 * smoothstep(.55, .3, uv.y);
                 else if (_Style > 17.5) uv.y += (.5 - uv.y) * .012 * pow(.5 + .5 * sin(t * 1.5), 6);
                 else if (_Style > 16.5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.7)) - .5) * .005;
@@ -224,6 +227,49 @@ Shader "Cards/Field Arena" {
                     float fog = fbm(p * float2(1.4, 3) + float2(-t * .14, fbm(p * 2 + t * .07) * 1.4));
                     glow += _ColorA.rgb * smoothstep(.42, .88, fog) * (.12 + .22 * _Heat);
                     glow += _ColorB.rgb * (motes(p, 8, .06, t) + motes(p + 2.9, 13, .1, t)) * (.3 + .7 * _Heat);
+                } else if (_Style > 22.5) {
+                    // The hatches glow one after the other, and the engines hum below the ship.
+                    float yellow = saturate((min(art.r, art.g) - art.b) * 1.6) * smoothstep(.45, .8, art.r);
+                    float turn = pow(.5 + .5 * sin(p.x * 5 - t * 2.4), 5);
+                    glow += _ColorB.rgb * yellow * (.12 + .85 * turn);
+                    float violet = saturate((art.b - art.g) * 3) * smoothstep(.3, .7, art.r);
+                    glow += _ColorA.rgb * violet * (.25 + .25 * sin(t * 1.7));
+                    float2 under = (p - float2(_Aspect * .5, .2)) * float2(.6, 2.4);
+                    float ring = frac(t * .35);
+                    glow += _ColorA.rgb * (smoothstep(.06, 0, abs(length(under) - ring * .9)) * (1 - ring) * .45 + smoothstep(.75, 0, length(under)) * (.12 + .06 * sin(t * 3)));
+                    float cloud = fbm(p * float2(1.1, 2) + float2(-t * .06, 7));
+                    color *= .84 + .26 * smoothstep(.35, .65, cloud);
+                    glow += _ColorA.rgb * motes(p, 9, .12, t) * .7;
+                } else if (_Style > 21.5) {
+                    // White mist without an end, and golden sand that hangs in the air. Time is slow in here.
+                    float low = smoothstep(.75, .25, p.y);
+                    float mist = fbm(p * float2(1.4, 3.2) + float2(t * .09, -t * .03));
+                    color = lerp(color, float3(.82, .92, 1) * .5, smoothstep(.45, .8, mist) * (.2 + .4 * low));
+                    float2 sun = p - float2(-.05, 1.1);
+                    float ray = pow(.5 + .5 * noise(float2(atan2(sun.y, sun.x) * 9 + t * .1, 2)), 3);
+                    glow += _ColorA.rgb * ray * smoothstep(1.7, .1, length(sun)) * .26;
+                    float gold = saturate((art.r - art.b) * 2) * smoothstep(.4, .8, art.r);
+                    glow += _ColorB.rgb * gold * (.15 + .35 * pow(.5 + .5 * sin(t * .8 + p.x * 2), 4));
+                    float2 still = float2(p.x, -p.y);
+                    glow += _ColorB.rgb * (motes(still, 9, .025, t) + motes(still + 3.7, 14, .04, t)) * .75;
+                    float beat = frac(t * .125), wave = length((p - float2(_Aspect * .5, .55)) * float2(.7, 1.3));
+                    glow += _ColorA.rgb * smoothstep(.05, 0, abs(wave - beat * 1.5)) * (1 - beat) * .22;
+                } else if (_Style > 20.5) {
+                    // Clouds hurry over the ring, and somebody is already gathering strength on it.
+                    float cloud = fbm(p * float2(1.2, 2.1) + float2(-t * .1, 1));
+                    color *= .8 + .32 * smoothstep(.35, .65, cloud);
+                    float2 ring = (p - float2(_Aspect * .54, .5)) * float2(.75, 2.1);
+                    float d = length(ring);
+                    for (int w = 0; w < 2; w++) {
+                        float run = frac(t * .22 + w * .5);
+                        glow += _ColorB.rgb * smoothstep(.05, 0, abs(d - run * 1.1)) * (1 - run) * .4;
+                    }
+                    float flame = fbm(float2(p.x * 9, p.y * 4 - t * 2.2));
+                    glow += _ColorB.rgb * smoothstep(.34, 0, abs(p.x - _Aspect * .54)) * smoothstep(.42, .62, flame) * smoothstep(.35, .5, p.y) * smoothstep(1, .55, p.y) * .4;
+                    float slot = floor(t * .5), age = frac(t * .5);
+                    glow += _ColorA.rgb * bolt(p, _Aspect * (.4 + .28 * hash(float2(slot, 3.3))), slot * .37 + floor(age * 9) * .3) * exp(-age * 7) * step(.45, hash(float2(slot, 8.1))) * .8;
+                    float2 wind = float2(p.x - t * .16, p.y);
+                    glow += _ColorA.rgb * (motes(wind, 8, .05, t) + motes(wind + 5.3, 12, .08, t)) * .45;
                 } else if (_Style > 19.5) {
                     // Lightning, whirlwinds of ash and a ground that breaks open, more with every turn.
                     float rage = .45 + .75 * _Heat;

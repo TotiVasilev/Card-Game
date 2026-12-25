@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Cell
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: cell
+  faction: DB Cell Games Saga
+  isTroop: 0
+  baseForm:
+    displayName: Cell
+    artwork: {fileID: 21300000, guid: 3d045064913a44345bca68d0279fe2b5, type: 3}
+    attack: 4
+    defense: 5
+    effect: 'When he defeats an enemy in a fight, he absorbs it: +1 attack and +1 defense for good.'
+  signatureForm:
+    displayName: Cell
+    artwork: {fileID: 21300000, guid: 3b4afab29d9a89b4eab6ceb89115ce75, type: 3}
+    attack: 9
+    defense: 12
+    effect: 'When he defeats an enemy in a fight, he absorbs it: +2 attack and +2 defense for good.'
+  finalForm:
+    displayName: Cell
+    artwork: {fileID: 21300000, guid: 3757885d68f357d4f8bed83742025dd1, type: 3}
+    attack: 18
+    defense: 19
+    effect: 'When he defeats an enemy in a fight, he absorbs it: +4 attack and +4 defense for good.'
+  ability: {fileID: 11400000, guid: ec75bda3b4ba45147b25c78ffaf5a93f, type: 2}
+  face: {x: 0.52, y: 0.37}
+  faceSize: 0.26
+  finalFormMaterial: {fileID: 0}
+  livingPicture: Cell
+  fullArt: 1
+  auraColor: {r: 0.5, g: 1, b: 0.4, a: 1}

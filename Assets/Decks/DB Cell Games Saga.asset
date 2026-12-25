@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5364fd823b1c9084db9fb22fc4f47c0b, type: 3}
+  m_Name: DB Cell Games Saga
+  m_EditorClassIdentifier: Assembly-CSharp::DeckData
+  displayName: DB Cell Games Saga
+  description: One perfect enemy, one ring, and a boy who does not want to fight.
+  cover: {fileID: 11400000, guid: ed94a5293798c04419aa148313fa9d0b, type: 2}
+  coverFocus: 0.68
+  cards:
+  - {fileID: 11400000, guid: 144a28abe4b673b49a05bda17e346dbe, type: 2}
+  - {fileID: 11400000, guid: 95d6b7f00f3b74c459aef5ef4848b5a5, type: 2}
+  - {fileID: 11400000, guid: ed94a5293798c04419aa148313fa9d0b, type: 2}
+  - {fileID: 11400000, guid: aff0b14e42d15e6499c244f80e3802ba, type: 2}
+  - {fileID: 11400000, guid: f36767fdd6f6d8849990889395b6c451, type: 2}
+  - {fileID: 11400000, guid: b06248b18e58b484c8374a3961ad9004, type: 2}
+  - {fileID: 11400000, guid: f061dad7c9f62eb4c86787c042dd030b, type: 2}
+  - {fileID: 11400000, guid: 9880026d2f51d25498e34ae74bd0d60e, type: 2}
+  - {fileID: 11400000, guid: 5c3e4ab674c0df8459c98334a63db468, type: 2}
+  - {fileID: 11400000, guid: c247b9daeaa946f4091e9e99a3024370, type: 2}
+  - {fileID: 11400000, guid: 5557f132960d1be4db2da5603c9c8622, type: 2}
+  - {fileID: 11400000, guid: 3d5f260e5abcd5b4f9ace62e733ba7a9, type: 2}
+  - {fileID: 11400000, guid: 73fe6f8cfd2b3214fb9aad38596349a8, type: 2}
+  - {fileID: 11400000, guid: 51dff8009c0f9ed4ea9e49c45bccb685, type: 2}
+  - {fileID: 11400000, guid: 6938aae7574efb34daeee6855d3da87f, type: 2}
+  - {fileID: 11400000, guid: d1431a43b3d12d842a75988973c09d26, type: 2}
+  - {fileID: 11400000, guid: 9e9a875d48da8fd4d8ed15c0ab69b2c0, type: 2}
+  - {fileID: 11400000, guid: 5eca6f11da5b0d24fb793228c9caf631, type: 2}
+  - {fileID: 11400000, guid: a8c0ff86beb25434f92ac8d8a5ca1937, type: 2}
+  - {fileID: 11400000, guid: 442ce121135b6534ebaaa3b6aba2ef27, type: 2}
+  - {fileID: 11400000, guid: 9a08952d3597f904a800670e5ff04c73, type: 2}
+  - {fileID: 11400000, guid: 22b7522d217ded143b884c4609358353, type: 2}
+  - {fileID: 11400000, guid: cbd01f481c679e044a192637939381b8, type: 2}
+  - {fileID: 11400000, guid: fbef8e0dc92caae45a6931d1164ad7c1, type: 2}
+  - {fileID: 11400000, guid: 5dca40263c0b8a143ba1dc8b3dacf5d7, type: 2}
+  - {fileID: 11400000, guid: b6eeeee758c8f924cadd96c3fdd8b751, type: 2}
+  - {fileID: 11400000, guid: a09d077b5024f564f87061fc8a68093f, type: 2}
+  - {fileID: 11400000, guid: d10bcd2f3cc864f45b6ea5305b4360b6, type: 2}
+  - {fileID: 11400000, guid: 5ca6d8e70ef5a4543a9bb808236aa404, type: 2}
+  - {fileID: 11400000, guid: 139f4501c8f409647916272ada0aa3c0, type: 2}
+  - {fileID: 11400000, guid: 5a7820b7e5a1f4b40b092fe5cad8196d, type: 2}
+  - {fileID: 11400000, guid: 98326797f20d944449fc4d41f6ecd833, type: 2}
+  - {fileID: 11400000, guid: 32f2937ed73b74342b0e319e8c372cc3, type: 2}
+  - {fileID: 11400000, guid: 55f7586de956fed4a99cdf490fe322ee, type: 2}

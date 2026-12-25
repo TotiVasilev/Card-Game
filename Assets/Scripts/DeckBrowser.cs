@@ -6,16 +6,18 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// The list of decks. Clicking a deck unfolds it and shows every card in it, and a card under the pointer is shown large.
+// The list of decks: those the player has built, then the ready-made ones. Clicking a deck unfolds it and shows every card
+// in it, and holding a card shows it large. Ready-made decks can be bought, or copied into a new one.
 public class DeckBrowser : MonoBehaviour {
-    const float Width = 1160, BannerHeight = 168, Gap = 22, CardScale = .5f, CardStep = 105, RowHeight = 206, TopSpace = 104;
+    const float Width = 1160, BannerHeight = 168, Gap = 22, CardScale = .5f, CardStep = 105, RowHeight = 206, TopSpace = 104, NewHeight = 66;
     static readonly Color Dark = new Color(.03f, .035f, .07f, .94f), Quiet = new Color(.78f, .76f, .8f);
 
     // One deck in the list.
     class Entry {
         public DeckData deck;
         public RectTransform root, body;
-        public MenuButton use;
+        public MenuButton use, remove, buy;
+        public float removeUntil, buyUntil;
         public Image arrow, frame;
         public float bodyHeight, unfolded;
         public readonly List<Tile> tiles = new List<Tile>();
@@ -26,29 +28,35 @@ public class DeckBrowser : MonoBehaviour {
         public RectTransform rect;
         public CanvasGroup group;
         public float age;
+        // The player doesn't have the card.
+        public bool missing;
     }
 
     readonly List<Entry> entries = new List<Entry>();
     Func<CardData, Transform, GameObject> makeFace;
-    CardView championPrefab;
     ScreenLook look;
     ScrollRect scroll;
-    RectTransform preview;
-    CanvasGroup previewGroup;
-    CardData previewed;
+    CardPreview preview;
     Entry open;
+    RectTransform newDeck, start;
+    float message;
+    Text told;
+    Action<DeckData> edit;
+    int shownVersion = -1;
 
-    // MakeFace creates the picture of a card under the given parent.
-    public static DeckBrowser Create(RectTransform page, CardView championPrefab, Func<CardData, Transform, GameObject> makeFace) {
+    public RectTransform NewDeck => (RectTransform)newDeck.GetChild(0);
+
+    // MakeFace creates the picture of a card under the given parent. Edit opens the deck builder.
+    public static DeckBrowser Create(RectTransform page, CardView championPrefab, Func<CardData, Transform, GameObject> makeFace, Action<DeckData> edit) {
         var browser = page.gameObject.AddComponent<DeckBrowser>();
         browser.look = ScreenLook.Get;
-        browser.championPrefab = championPrefab;
         browser.makeFace = makeFace;
-        browser.Build(page);
+        browser.edit = edit;
+        browser.Build(page, championPrefab);
         return browser;
     }
 
-    void Build(RectTransform page) {
+    void Build(RectTransform page, CardView championPrefab) {
         var view = new GameObject("List", typeof(RectTransform)).AddComponent<Image>();
         CardChoice.Fill(view.transform, page);
         view.color = Color.clear;
@@ -60,12 +68,136 @@ public class DeckBrowser : MonoBehaviour {
         scroll.horizontal = false;
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.scrollSensitivity = 16;
-        foreach (var deck in DeckList.Get.decks) entries.Add(MakeEntry(deck, content));
+        told = look.Write(page, "", 24, Vector2.zero, new Vector2(900, 50), TextAnchor.MiddleCenter, ScreenLook.Gold);
+        told.rectTransform.anchorMin = told.rectTransform.anchorMax = new Vector2(.5f, 0);
+        told.rectTransform.anchoredPosition = new Vector2(0, 40);
+        told.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, .9f);
+        // Over the header as well, which lies above the list.
+        preview = CardPreview.Create((RectTransform)page.parent, championPrefab, makeFace);
+        MakeList();
+    }
 
-        preview = Box("Preview", page, 0, 0);
-        previewGroup = preview.gameObject.AddComponent<CanvasGroup>();
-        previewGroup.blocksRaycasts = false;
-        previewGroup.alpha = 0;
+    // Starts the list over, after decks or cards have changed.
+    void MakeList() {
+        shownVersion = Collection.Mine.Version;
+        foreach (Transform child in scroll.content) Destroy(child.gameObject);
+        entries.Clear();
+        open = null;
+        newDeck = Box("New deck", scroll.content, TopSpace, NewHeight);
+        var build = MenuButton.Create(newDeck, "Build a new deck", new Vector2(420, 58), 26, OpenStart);
+        build.Rect.anchoredPosition = Vector2.zero;
+        foreach (var deck in Collection.Mine.Decks.Concat(DeckList.Get.decks)) entries.Add(MakeEntry(deck, scroll.content));
+        ShowChosen();
+    }
+
+    // ---------- A new deck ----------
+
+    // The choice what a new deck begins with: nothing, or the cards the player has of a ready-made one.
+    void OpenStart() {
+        CloseStart();
+        var page = (RectTransform)transform;
+        start = new GameObject("New deck", typeof(RectTransform)).GetComponent<RectTransform>();
+        CardChoice.Fill(start, page);
+        var cover = start.gameObject.AddComponent<Image>();
+        cover.color = new Color(0, 0, 0, .72f);
+        var away = start.gameObject.AddComponent<Button>();
+        away.transition = Selectable.Transition.None;
+        away.onClick.AddListener(() => CloseStart());
+        var size = new Vector2(1030, 640);
+        var panel = ScreenLook.Add(start, "Panel", null, new Vector2(0, -36), size);
+        panel.color = new Color(.03f, .035f, .07f);
+        panel.raycastTarget = true;
+        look.AddFrame(panel.rectTransform, 3);
+        look.AddCrest(panel.rectTransform);
+        look.Write(panel.transform, "Build a new deck", 34, new Vector2(0, size.y / 2 - 44), new Vector2(700, 46), TextAnchor.MiddleCenter, ScreenLook.Cream);
+        look.Write(panel.transform, "Begin with nothing, or copy a ready-made deck. A copy has all of its cards that are yours.", 17, new Vector2(0, size.y / 2 - 82), new Vector2(900, 28), TextAnchor.MiddleCenter, Quiet);
+        var close = MenuButton.Create(panel.transform, "Close", new Vector2(110, 38), 17, () => CloseStart());
+        close.Rect.anchoredPosition = new Vector2(size.x / 2 - 72, size.y / 2 - 36);
+
+        var choices = new List<DeckData> { null };
+        choices.AddRange(DeckList.Get.decks);
+        const int Columns = 3;
+        var tile = new Vector2(316, 156);
+        for (int i = 0; i < choices.Count; i++) {
+            var place = new Vector2((i % Columns - 1) * (tile.x + 14), size.y / 2 - 190 - i / Columns * (tile.y + 12));
+            AddStart(panel.rectTransform, choices[i], place, tile);
+        }
+        SoundPlayer.Play(Sound.Page);
+    }
+
+    void AddStart(RectTransform panel, DeckData deck, Vector2 place, Vector2 size) {
+        var tile = ScreenLook.Add(panel, deck ? deck.Title : "Empty", null, place, size);
+        tile.color = Dark;
+        tile.raycastTarget = true;
+        int have = deck ? Collection.Mine.CountOf(deck) : 0;
+        if (deck && deck.cover) {
+            var picture = new GameObject("Picture", typeof(RectTransform)).AddComponent<RawImage>();
+            picture.transform.SetParent(tile.transform, false);
+            picture.rectTransform.sizeDelta = size;
+            picture.raycastTarget = false;
+            var art = deck.cover.finalForm.artwork;
+            picture.texture = art.texture;
+            float height = size.y / size.x * art.rect.width / art.rect.height;
+            picture.uvRect = new Rect(0, Mathf.Clamp(deck.coverFocus - height / 2, 0, 1 - height), 1, height);
+            picture.color = have > 0 ? Color.white : new Color(.35f, .35f, .4f);
+        }
+        var plate = ScreenLook.Add(tile.rectTransform, "Plate", null, new Vector2(0, deck ? -size.y / 2 + 29 : 0), new Vector2(size.x, 58));
+        plate.color = deck ? new Color(.015f, .02f, .045f, .88f) : Color.clear;
+        look.Write(plate.transform, deck ? deck.Title : "Empty deck", 22, new Vector2(0, 11), new Vector2(size.x - 20, 30), TextAnchor.MiddleCenter, ScreenLook.Cream);
+        look.Write(plate.transform, !deck ? "Choose every card yourself" : have == deck.cards.Count ? "All " + have + " cards" : "Your " + have + " of " + deck.cards.Count + " cards", 15,
+            new Vector2(0, -14), new Vector2(size.x - 20, 24), TextAnchor.MiddleCenter, have > 0 || !deck ? Quiet : new Color(1, .6f, .5f));
+        var frame = ScreenLook.Add(tile.rectTransform, "Frame", look.thinFrame, Vector2.zero, size + Vector2.one * 6);
+        frame.type = Image.Type.Sliced;
+        var calm = new Color(.55f, .55f, .62f);
+        frame.color = calm;
+        var hover = tile.gameObject.AddComponent<HoverSpot>();
+        hover.Entered += () => frame.color = new Color(1, .84f, .5f);
+        hover.Left += () => frame.color = calm;
+        var button = tile.gameObject.AddComponent<Button>();
+        button.transition = Selectable.Transition.None;
+        button.onClick.AddListener(() => {
+            if (deck && have == 0) { SoundPlayer.Play(Sound.Denied); return; }
+            CloseStart();
+            SoundPlayer.Play(Sound.CardShuffle);
+            Edit(Collection.Mine.AddDeck(deck));
+        });
+    }
+
+    // True when there was something to close.
+    public bool CloseStart() {
+        if (!start) return false;
+        start.gameObject.SetActive(false);
+        Destroy(start.gameObject);
+        start = null;
+        return true;
+    }
+
+    void Purchase(Entry entry) {
+        int lacking = Collection.Mine.PriceOf(entry.deck) - Collection.Mine.Crystals;
+        if (lacking > 0) {
+            SoundPlayer.Play(Sound.Denied);
+            Tell("You need " + lacking.ToString("N0") + " more crystals. You earn them with every match.");
+            return;
+        }
+        // Buying takes two clicks.
+        if (Time.unscaledTime > entry.buyUntil) { entry.buyUntil = Time.unscaledTime + 3; return; }
+        if (!Collection.Mine.Purchase(entry.deck)) return;
+        SoundPlayer.Play(Sound.RevealSuper);
+        float place = scroll.verticalNormalizedPosition;
+        MakeList();
+        scroll.verticalNormalizedPosition = place;
+        Tell(entry.deck.Title + " is yours now, with all " + entry.deck.cards.Count + " cards.");
+    }
+
+    void Tell(string words) {
+        told.text = words;
+        message = 4;
+    }
+
+    // Null when there is no room for another deck.
+    void Edit(DeckData deck) {
+        if (deck) edit(deck);
+        else { SoundPlayer.Play(Sound.Denied); Tell("You have " + Collection.MostDecks + " decks already. Delete one first."); }
     }
 
     // A box that hangs from the top middle of its parent.
@@ -116,20 +248,46 @@ public class DeckBrowser : MonoBehaviour {
         void Line(string words, int size, float y, Color color) =>
             look.Write(banner, words, size, new Vector2(-Width / 2 + 78 + 310, y), new Vector2(620, 40), TextAnchor.MiddleLeft, color);
         Line(deck.Title, 40, 36, ScreenLook.Cream);
-        Line(deck.description, 16, -2, Quiet);
-        Line(deck.cards.Count + " cards   <color=#A7A9B8>" + Contents(deck) + "</color>", 16, -38, ScreenLook.Gold);
+        Line(deck.IsOwn ? "Your own deck" + (deck.Problems().Count > 0 ? "   <color=#FF8C6B>" + deck.Problems()[0] + "</color>" : "") : deck.description, 16, -2, Quiet);
+        int have = Collection.Mine.CountOf(deck);
+        Line((have < deck.cards.Count ? have + " of " + deck.cards.Count + " cards" : deck.cards.Count + " cards") + "   <color=#A7A9B8>" + Contents(deck) + "</color>", 16, -38, ScreenLook.Gold);
 
         entry.use = MenuButton.Create(banner, "", new Vector2(190, 50), 20, () => {
             DeckList.Get.Chosen = deck;
             ShowChosen();
         });
-        entry.use.Rect.anchoredPosition = new Vector2(Width / 2 - 122, 0);
+        entry.use.Rect.anchoredPosition = new Vector2(Width / 2 - 122, 31);
+        if (deck.IsOwn) {
+            var change = MenuButton.Create(banner, "Change", new Vector2(92, 44), 17, () => Edit(deck));
+            change.Rect.anchoredPosition = new Vector2(Width / 2 - 171, -31);
+            entry.remove = MenuButton.Create(banner, "", new Vector2(92, 44), 17, () => {
+                // Deleting a deck takes two clicks.
+                if (Time.unscaledTime > entry.removeUntil) { entry.removeUntil = Time.unscaledTime + 3; return; }
+                Collection.Mine.RemoveDeck(deck);
+                SoundPlayer.Play(Sound.CardDiscard);
+                MakeList();
+            });
+            entry.remove.Rect.anchoredPosition = new Vector2(Width / 2 - 73, -31);
+        } else if (have < deck.cards.Count) {
+            entry.use.gameObject.SetActive(false);
+            int price = Collection.Mine.PriceOf(deck);
+            entry.buy = MenuButton.Create(banner, "Purchase", new Vector2(190, 74), 23, () => Purchase(entry), price.ToString("N0"));
+            entry.buy.Rect.anchoredPosition = new Vector2(Width / 2 - 122, 0);
+            entry.buy.Note.fontSize = 20;
+            entry.buy.Note.font = look.heading;
+            entry.buy.Note.color = price <= Collection.Mine.Crystals ? new Color(.62f, .9f, 1) : new Color(1, .6f, .5f);
+            entry.buy.Note.rectTransform.anchoredPosition = new Vector2(13, -17);
+            ScreenLook.Add(entry.buy.Rect, "Crystal", look.crystal, new Vector2(-34, -17), Vector2.one * 30);
+        } else entry.use.Rect.anchoredPosition = new Vector2(Width / 2 - 122, 0);
         return entry;
     }
 
     static string Contents(DeckData deck) {
         var parts = new List<string>();
-        foreach (var group in Groups(deck)) parts.Add(group.Cards.Count + " " + group.Name.ToLower().Replace("signature items", "signatures"));
+        foreach (var group in Groups(deck)) {
+            string name = group.Name.ToLower().Replace("signature items", "signatures");
+            parts.Add(group.Cards.Count + " " + (group.Cards.Count == 1 ? name.TrimEnd('s') : name));
+        }
         return string.Join("  •  ", parts);
     }
 
@@ -155,8 +313,9 @@ public class DeckBrowser : MonoBehaviour {
         var chosen = DeckList.Get.Chosen;
         foreach (var entry in entries) {
             bool used = entry.deck == chosen;
-            entry.use.Label.text = used ? "In use" : "Use this deck";
-            entry.use.Button.interactable = !used;
+            bool usable = Collection.Mine.CanUse(entry.deck);
+            entry.use.Label.text = used ? "In use" : usable ? "Use this deck" : "Not ready";
+            entry.use.Button.interactable = !used && usable;
             entry.frame.color = used ? Color.white : new Color(.62f, .62f, .68f);
         }
     }
@@ -165,7 +324,6 @@ public class DeckBrowser : MonoBehaviour {
 
     void Toggle(Entry entry) {
         StopAllCoroutines();
-        Preview(null, Vector2.zero);
         open = open == entry ? null : entry;
         SoundPlayer.Play(open != null ? Sound.Page : Sound.Close);
         if (open != null) StartCoroutine(Fill(open));
@@ -213,9 +371,8 @@ public class DeckBrowser : MonoBehaviour {
         Hang(tile.rect, place);
         tile.rect.localScale = Vector3.zero;
         tile.group.alpha = 0;
-        var hover = face.AddComponent<HoverSpot>();
-        hover.Entered += () => Preview(card, tile.rect.position);
-        hover.Left += () => { if (previewed == card) Preview(null, Vector2.zero); };
+        HoldSpot.Create(face, card, preview, new Vector2(190, 310));
+        tile.missing = !Collection.Mine.Has(card);
         return tile;
     }
 
@@ -224,55 +381,19 @@ public class DeckBrowser : MonoBehaviour {
         foreach (Transform child in entry.body) Destroy(child.gameObject);
     }
 
-    // ---------- The large card ----------
-
-    // Champions are shown in all three forms. Point is where the small card is.
-    void Preview(CardData card, Vector2 point) {
-        previewed = card;
-        if (card) SoundPlayer.Play(Sound.CardHover);
-        if (!card) return; // It fades out with what it was showing.
-        foreach (Transform child in preview) Destroy(child.gameObject);
-        const float Scale = 1.2f, Step = 190 * Scale + 16;
-        var champion = card is ChampionData { isTroop: false } evolving ? evolving : null;
-        int count = champion ? 3 : 1;
-        var size = new Vector2(Step * count + 24, 310 * Scale + (champion ? 74 : 40));
-        var panel = ScreenLook.Add(preview, "Panel", null, Vector2.zero, size);
-        panel.color = new Color(.02f, .025f, .05f);
-        look.AddFrame(panel.rectTransform, 3);
-        for (int i = 0; i < count; i++) {
-            GameObject face;
-            var place = new Vector2((i - (count - 1) / 2f) * Step, champion ? -14 : 0);
-            if (champion) {
-                var view = Instantiate(championPrefab, preview);
-                view.ShowForm(champion, i);
-                face = view.gameObject;
-                look.Write(preview, i == 0 ? "Base form" : i == 1 ? "With its signature item" : "Final form", 18, place + new Vector2(0, 155 * Scale + 18), new Vector2(Step, 30), TextAnchor.MiddleCenter, ScreenLook.Cream);
-            } else face = makeFace(card, preview);
-            face.GetComponent<CardMotion>().BecomePicture();
-            if (face.TryGetComponent<CardLights>(out var lights)) lights.InPlay = true;
-            face.transform.localScale = Vector3.one * Scale;
-            ((RectTransform)face.transform).anchoredPosition = place;
-        }
-
-        // Beside the small card, on the side with more room, and always completely on the screen.
-        var page = (RectTransform)transform;
-        Vector2 spot = page.InverseTransformPoint(point);
-        var room = page.rect.size / 2 - size / 2 - Vector2.one * 12;
-        float aside = size.x / 2 + 95 * CardScale + 14;
-        preview.anchorMin = preview.anchorMax = preview.pivot = Vector2.one * .5f;
-        preview.sizeDelta = Vector2.zero;
-        preview.anchoredPosition = new Vector2(Mathf.Clamp(spot.x + (spot.x > 0 ? -aside : aside), -room.x, room.x), Mathf.Clamp(spot.y, -room.y, room.y));
-    }
-
     // ---------- Movement ----------
 
-    void OnEnable() { if (look) ShowChosen(); }
+    void OnEnable() {
+        if (!look) return;
+        if (shownVersion != Collection.Mine.Version) MakeList();
+        else ShowChosen();
+    }
 
     // Leaving the page folds everything up again.
     void OnDisable() {
         open = null;
-        previewed = null;
-        if (previewGroup) previewGroup.alpha = 0;
+        CloseStart();
+        message = 0;
         foreach (var entry in entries) {
             entry.unfolded = 0;
             Empty(entry);
@@ -280,7 +401,7 @@ public class DeckBrowser : MonoBehaviour {
     }
 
     void Update() {
-        float dt = Mathf.Min(Time.unscaledDeltaTime, .05f), y = TopSpace;
+        float dt = Mathf.Min(Time.unscaledDeltaTime, .05f), y = TopSpace + NewHeight + Gap - 8;
         foreach (var entry in entries) {
             float before = entry.unfolded;
             entry.unfolded = Mathf.MoveTowards(entry.unfolded, entry == open ? 1 : 0, dt * 2.6f);
@@ -291,15 +412,20 @@ public class DeckBrowser : MonoBehaviour {
                 // Cards appear one after the other and leave together.
                 tile.age = entry == open ? Mathf.Min(1, tile.age + dt * 3.5f) : Mathf.Min(tile.age, ease);
                 float grown = 1 - (1 - tile.age) * (1 - tile.age);
-                tile.group.alpha = grown;
+                tile.group.alpha = grown * (tile.missing ? .3f : 1);
                 tile.rect.localScale = Vector3.one * (CardScale * Mathf.Lerp(.8f, 1, grown));
             }
+            if (entry.buy) entry.buy.Label.text = Time.unscaledTime < entry.buyUntil ? "Sure?" : "Purchase";
+            if (entry.remove) entry.remove.Label.text = Time.unscaledTime < entry.removeUntil ? "Sure?" : "Delete";
             entry.root.anchoredPosition = new Vector2(0, -y);
             float height = BannerHeight + (entry.bodyHeight + 10) * ease;
             entry.root.sizeDelta = new Vector2(Width, height);
             y += height + Gap;
         }
         scroll.content.sizeDelta = new Vector2(Width, y + 20);
-        previewGroup.alpha = Mathf.MoveTowards(previewGroup.alpha, previewed ? 1 : 0, dt * 7);
+        message = Mathf.Max(0, message - dt);
+        var color = told.color;
+        color.a = Mathf.Clamp01(message * 2);
+        told.color = color;
     }
 }

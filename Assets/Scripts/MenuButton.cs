@@ -12,8 +12,11 @@ public class MenuButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
     static readonly Color Resting = new Color(.8f, .8f, .84f);
     Image face, gem;
-    bool hovered;
+    bool hovered, wasUsable = true;
     float lit;
+
+    // Stays bright, for the one that is chosen in a row of buttons.
+    public bool Chosen { get; set; }
 
     public RectTransform Rect => (RectTransform)transform;
 
@@ -47,17 +50,21 @@ public class MenuButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     void OnDisable() { hovered = false; lit = 0; Paint(); }
 
     void Update() {
-        float target = hovered && Button.interactable ? 1 : 0;
-        if (lit == target) return;
+        float target = Chosen || hovered && Button.interactable ? 1 : 0;
+        bool usable = Button.interactable;
+        if (lit == target && usable == wasUsable) return;
         lit = Mathf.MoveTowards(lit, target, Time.unscaledDeltaTime * 7);
         Paint();
     }
 
     void Paint() {
         float ease = lit * lit * (3 - 2 * lit);
-        transform.localScale = Vector3.one * (1 + .045f * ease);
-        face.color = Color.Lerp(Resting, Color.white, ease);
-        Label.color = Color.Lerp(ScreenLook.Cream, Color.white, ease);
+        wasUsable = Button.interactable;
+        transform.localScale = Vector3.one * (1 + (Chosen ? 0 : .045f * ease));
+        // One that can't be used right now is dark.
+        float usable = Button.interactable || Chosen ? 1 : .5f;
+        face.color = Color.Lerp(Resting, Color.white, ease) * new Color(usable, usable, usable, 1);
+        Label.color = Color.Lerp(ScreenLook.Cream, Color.white, ease) * new Color(usable, usable, usable, 1);
         var gold = ScreenLook.Gold;
         gold.a = ease;
         gem.color = gold;

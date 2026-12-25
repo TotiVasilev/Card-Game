@@ -12,9 +12,13 @@ public class DeckList : ScriptableObject {
 
     public static DeckList Get => loaded ? loaded : loaded = Resources.Load<DeckList>("Decks");
 
-    // The deck the player plays with. It is remembered for the next time the game is started.
+    // The deck the player plays with. It is remembered for the next time the game is started. If it can't be used any
+    // more, for example because cards were taken out of it, another one takes its place.
     public DeckData Chosen {
-        get => decks.Find(d => d.name == PlayerPrefs.GetString(ChosenKey)) ?? decks[0];
+        get {
+            var usable = Collection.Mine.UsableDecks;
+            return usable.Find(d => d.name == PlayerPrefs.GetString(ChosenKey)) ?? (usable.Count > 0 ? usable[0] : decks[0]);
+        }
         set => PlayerPrefs.SetString(ChosenKey, value.name);
     }
 

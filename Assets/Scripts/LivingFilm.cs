@@ -54,6 +54,8 @@ public class LivingFilm {
     public void Return() {
         if (--users > 0) return;
         unusedSince = Time.unscaledTime;
+        // Some were given back before they had finished loading.
+        foreach (var film in films.Values) if (film.users <= 0 && !film.Ready && film.loading.TrueForAll(l => l.isDone)) film.FinishLoading();
         foreach (var film in films.Values.Where(f => f.users <= 0 && f.Ready).OrderByDescending(f => f.unusedSince).Skip(KeepUnused).ToList()) film.Unload();
     }
 
@@ -133,7 +135,8 @@ public class LivingFilm {
     }
 
     void Draw() {
-        if (!brush) brush = Resources.Load<Material>("Living Layer");
+        // A copy, because the pages it is given would be saved in the file by the editor.
+        if (!brush) brush = new Material(Resources.Load<Material>("Living Layer"));
         var before = RenderTexture.active;
         Graphics.SetRenderTarget(screen);
         GL.Clear(false, true, Color.black);

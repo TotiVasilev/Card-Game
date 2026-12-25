@@ -20,6 +20,8 @@ MonoBehaviour:
   glow: {fileID: 21300000, guid: 98443c5bf3bc3f5429c65e713603a335, type: 3}
   ring: {fileID: 21300000, guid: 2380ac541f3f7154b89cf80e3e412426, type: 3}
   fade: {fileID: 21300000, guid: 5d7a8c1e5150e4f43b053f61456a3c2d, type: 3}
+  crystal: {fileID: 21300000, guid: 8ba34cd008635a045afbc13bebb26bfd, type: 3}
+  echo: {fileID: 21300000, guid: 2e8ec8fc979f8274db6e3a31d332cf9b, type: 3}
   attackGem: {fileID: 21300000, guid: 52f503765635d3f45accdd170239d361, type: 3}
   defenseGem: {fileID: 21300000, guid: be53fd0e2d78f0f4cb3226a5340bab18, type: 3}
   gem: {fileID: 21300000, guid: 6122be65bcaef1346b09c4ab9660fc12, type: 3}

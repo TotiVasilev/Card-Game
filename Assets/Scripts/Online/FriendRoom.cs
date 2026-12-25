@@ -19,7 +19,7 @@ public class OnlineMatch {
 // A room for two players. One opens it and gets a code, the other one joins with it, and the match starts at once.
 public class FriendRoom {
     // Change this whenever different versions of the game can't play with each other any more.
-    const int Protocol = 5;
+    const int Protocol = 7;
     enum Message : byte { Hello, Start, Move, Again, Refused }
 
     public RoomState State { get; private set; }
@@ -67,7 +67,7 @@ public class FriendRoom {
         ranInBackground = Application.runInBackground;
         Application.runInBackground = true;
         link = new RelayLink();
-        link.Connected += () => { if (!hosting) Send(Message.Hello, w => { w.Write(Fingerprint()); w.Write(DeckList.Get.Chosen.name); }); };
+        link.Connected += () => { if (!hosting) Send(Message.Hello, w => { w.Write(Fingerprint()); WriteDeck(w, DeckList.Get.Chosen); }); };
         link.Received += Receive;
         link.Lost += OnLost;
         return link;
@@ -139,8 +139,8 @@ public class FriendRoom {
     void Read(Message kind, BinaryReader reader) {
         if (kind == Message.Hello && hosting && State != RoomState.Playing) {
             bool same = reader.ReadString() == Fingerprint();
-            var theirs = same ? FindDeck(reader.ReadString()) : null;
-            if (theirs == null) {
+            var theirs = same ? ReadDeck(reader) : null;
+            if (theirs == null || !IsAllowed(theirs)) {
                 Send(Message.Refused);
                 Problem = "Your friend has a different version of the game.";
                 return;
@@ -149,8 +149,8 @@ public class FriendRoom {
             StartMatch();
         } else if (kind == Message.Start && !hosting) {
             int seed = reader.ReadInt32();
-            var theirs = FindDeck(reader.ReadString());
-            var mine = FindDeck(reader.ReadString());
+            var theirs = ReadDeck(reader);
+            var mine = ReadDeck(reader);
             if (theirs != null && mine != null) Begin(new OnlineMatch { Mine = mine, Theirs = theirs, Seed = seed });
         } else if (kind == Message.Move && State == RoomState.Playing) moves.Enqueue(Move.Read(reader));
         else if (kind == Message.Again && State == RoomState.Playing) {
@@ -161,7 +161,7 @@ public class FriendRoom {
 
     void StartMatch() {
         match.Seed = Guid.NewGuid().GetHashCode();
-        Send(Message.Start, w => { w.Write(match.Seed); w.Write(match.Mine.name); w.Write(match.Theirs.name); });
+        Send(Message.Start, w => { w.Write(match.Seed); WriteDeck(w, match.Mine); WriteDeck(w, match.Theirs); });
         Begin(match);
     }
 
@@ -174,7 +174,27 @@ public class FriendRoom {
         Started?.Invoke(match);
     }
 
-    static DeckData FindDeck(string name) => DeckList.Get.decks.Find(d => d.name == name);
+    // Decks are sent as lists of cards, because the players build their own. Both computers know the cards by the same numbers.
+    static void WriteDeck(BinaryWriter writer, DeckData deck) {
+        var known = CardCatalog.All.ToList();
+        writer.Write(deck.Title);
+        writer.Write((byte)deck.cards.Count);
+        foreach (var card in deck.cards) writer.Write((ushort)known.IndexOf(card));
+    }
+
+    static DeckData ReadDeck(BinaryReader reader) {
+        var deck = ScriptableObject.CreateInstance<DeckData>();
+        deck.displayName = reader.ReadString();
+        for (int left = reader.ReadByte(); left > 0; left--) {
+            int number = reader.ReadUInt16();
+            if (number >= CardCatalog.All.Count) return null;
+            deck.cards.Add(CardCatalog.All[number]);
+        }
+        return deck;
+    }
+
+    // Either one of the ready-made decks, or one that follows the rules.
+    static bool IsAllowed(DeckData deck) => deck.Problems().Count == 0 || DeckList.Get.decks.Exists(d => d.cards.SequenceEqual(deck.cards));
 
     // Equal when both players have the same cards, which they need to play the same match.
     static string Fingerprint() {

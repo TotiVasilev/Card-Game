@@ -78,8 +78,8 @@ public class FriendPage : MonoBehaviour {
     }
 
     static void NextDeck() {
-        var decks = DeckList.Get.decks;
-        DeckList.Get.Chosen = decks[(decks.IndexOf(DeckList.Get.Chosen) + 1) % decks.Count];
+        var decks = Collection.Mine.UsableDecks;
+        if (decks.Count > 0) DeckList.Get.Chosen = decks[(decks.IndexOf(DeckList.Get.Chosen) + 1) % decks.Count];
     }
 
     void OnEnable() => typed = "";

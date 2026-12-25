@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Android 16
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: android 16
+  faction: DB Cell Games Saga
+  isTroop: 0
+  baseForm:
+    displayName: Android 16
+    artwork: {fileID: 21300000, guid: 8423b669b8d782441a7a720cacb56c14, type: 3}
+    attack: 3
+    defense: 6
+    effect: When he falls, your strongest champion gets +2 attack and +2 defense for good.
+  signatureForm:
+    displayName: Android 16
+    artwork: {fileID: 21300000, guid: fb595d9d588419e4a8af177d5849eca8, type: 3}
+    attack: 7
+    defense: 14
+    effect: When he falls, your strongest champion gets +4 attack and +4 defense for good.
+  finalForm:
+    displayName: Android 16
+    artwork: {fileID: 21300000, guid: df057afd74810c246bedb37c2bb11333, type: 3}
+    attack: 14
+    defense: 22
+    effect: When he falls, your strongest champion gets +8 attack and +8 defense for good.
+  ability: {fileID: 11400000, guid: 576a47a4d5384374b895315f52adc850, type: 2}
+  face: {x: 0.26, y: 0.38}
+  faceSize: 0.26
+  finalFormMaterial: {fileID: 0}
+  livingPicture: Android 16
+  fullArt: 1
+  auraColor: {r: 1, g: 0.36, b: 0.25, a: 1}

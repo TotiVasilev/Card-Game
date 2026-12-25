@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Trunks
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: trunks
+  faction: DB Cell Games Saga
+  isTroop: 0
+  baseForm:
+    displayName: Trunks
+    artwork: {fileID: 21300000, guid: 624c0972cd3584f4682194504b19ee9c, type: 3}
+    attack: 3
+    defense: 4
+    effect: When you play him, draw a card.
+  signatureForm:
+    displayName: Trunks
+    artwork: {fileID: 21300000, guid: 5cbc740d76309c5489b3012211d7381f, type: 3}
+    attack: 8
+    defense: 10
+    effect: When he reaches this form, draw a card.
+  finalForm:
+    displayName: Trunks
+    artwork: {fileID: 21300000, guid: ffc2abb0c90292f48b543980c4e0200d, type: 3}
+    attack: 16
+    defense: 17
+    effect: When he reaches this form, draw a card.
+  ability: {fileID: 11400000, guid: 029a2cefe6f04a844aabc56453a737b9, type: 2}
+  face: {x: 0.62, y: 0.33}
+  faceSize: 0.22
+  finalFormMaterial: {fileID: 0}
+  livingPicture: Trunks
+  fullArt: 1
+  auraColor: {r: 0.72, g: 0.42, b: 1, a: 1}

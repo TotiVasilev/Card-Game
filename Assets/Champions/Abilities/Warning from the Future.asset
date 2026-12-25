@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67a9b54e11c19d548a36c50bdae8491d, type: 3}
+  m_Name: Warning from the Future
+  m_EditorClassIdentifier: Assembly-CSharp::ForesightAbility
+  displayName: Warning from the Future
+  cards: 010000000100000001000000i

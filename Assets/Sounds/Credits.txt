@@ -1,6 +1,7 @@
 Thank you to the people who made the music and recorded the sounds of this game.
 The works marked CC BY may be used freely, also in games that are sold, as long as their makers are named.
 The game does that on the Options page. Everything else is in the public domain (CC0).
+The sounds of the summoning gate (Summon, Reveal, Grand, Echo) were made by calculation for this game.
 CC BY 4.0: creativecommons.org/licenses/by/4.0    CC BY 3.0: creativecommons.org/licenses/by/3.0
 
 Music by Alexandr Zhelanov

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Future Gohan
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: future gohan
+  faction: DB Cell Games Saga
+  isTroop: 0
+  baseForm:
+    displayName: Future Gohan
+    artwork: {fileID: 21300000, guid: 0c5b5a6f26c5e8b43a3620fc61f0ba07, type: 3}
+    attack: 4
+    defense: 5
+    effect: +3 attack while the enemy has more champions than you.
+  signatureForm:
+    displayName: Future Gohan
+    artwork: {fileID: 21300000, guid: 171aa361dd39d044296ec9f689e5cfae, type: 3}
+    attack: 9
+    defense: 11
+    effect: +5 attack while the enemy has more champions than you.
+  finalForm:
+    displayName: Future Gohan
+    artwork: {fileID: 21300000, guid: a7e7bceaafa588047bbb9597d137f257, type: 3}
+    attack: 18
+    defense: 18
+    effect: +9 attack while the enemy has more champions than you.
+  ability: {fileID: 11400000, guid: 6066dc56287e0a54cb04a332e14f4377, type: 2}
+  face: {x: 0.52, y: 0.19}
+  faceSize: 0.22
+  finalFormMaterial: {fileID: 0}
+  livingPicture: Future Gohan
+  fullArt: 1
+  auraColor: {r: 1, g: 0.8, b: 0.25, a: 1}

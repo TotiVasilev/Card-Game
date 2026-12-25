@@ -29,11 +29,14 @@ public class SoundPlayer : MonoBehaviour {
     readonly Dictionary<Sound, int> lastClips = new Dictionary<Sound, int>();
     SoundBank.Track[] playlist;
     int nextVoice, currentTable, currentTrack = -1;
-    float quietUntil, hush = 1;
+    AudioSource held;
+    float quietUntil, hush = 1, heldVolume;
+    int heldAt;
 
     void Awake() {
         for (int i = 0; i < Voices; i++) voices[i] = AddSource();
         foreach (var table in tables) table.source = AddSource();
+        held = AddSource();
     }
 
     AudioSource AddSource() {
@@ -44,12 +47,12 @@ public class SoundPlayer : MonoBehaviour {
 
     // ---------- Sounds ----------
 
-    public static void Play(Sound sound, float volume = 1, float delay = 0) {
+    public static void Play(Sound sound, float volume = 1, float delay = 0, float pitch = 1) {
         // Nothing can be heard while the game is being closed or edited.
-        if (Application.isPlaying) Get.PlayNow(sound, volume, delay);
+        if (Application.isPlaying) Get.PlayNow(sound, volume, delay, pitch);
     }
 
-    void PlayNow(Sound sound, float volume, float delay) {
+    void PlayNow(Sound sound, float volume, float delay, float pitch) {
         var effect = SoundBank.Get ? SoundBank.Get.Find(sound) : null;
         if (effect == null || effect.clips.Length == 0) return;
         volume *= effect.volume * Loudness(GameOptions.SoundVolume);
@@ -64,8 +67,25 @@ public class SoundPlayer : MonoBehaviour {
         var voice = FreeVoice();
         voice.clip = effect.clips[pick];
         voice.volume = volume;
-        voice.pitch = 1 + Random.Range(-effect.variation, effect.variation);
+        voice.pitch = pitch * (1 + Random.Range(-effect.variation, effect.variation));
         if (delay > 0) voice.PlayDelayed(delay); else voice.Play();
+    }
+
+    // A sound that goes on for as long as this is called in every frame, for example while something is charging.
+    public static void Hold(Sound sound, float volume, float pitch) { if (Application.isPlaying) Get.HoldNow(sound, volume, pitch); }
+
+    void HoldNow(Sound sound, float volume, float pitch) {
+        var effect = SoundBank.Get ? SoundBank.Get.Find(sound) : null;
+        if (effect == null || effect.clips.Length == 0) return;
+        if (held.clip != effect.clips[0] || !held.isPlaying) {
+            held.clip = effect.clips[0];
+            held.loop = true;
+            held.volume = 0;
+            held.Play();
+        }
+        heldVolume = volume * effect.volume * Loudness(GameOptions.SoundVolume);
+        held.pitch = pitch;
+        heldAt = Time.frameCount;
     }
 
     // The next one that is silent. If there is none, the oldest sound has to stop.
@@ -111,6 +131,11 @@ public class SoundPlayer : MonoBehaviour {
 
     void Update() {
         float dt = Mathf.Min(Time.unscaledDeltaTime, .1f), master = Loudness(GameOptions.MusicVolume);
+        if (held.isPlaying) {
+            bool wanted = Time.frameCount - heldAt < 3;
+            held.volume = Mathf.MoveTowards(held.volume, wanted ? heldVolume : 0, dt * (wanted ? 3 : 5));
+            if (!wanted && held.volume <= 0) held.Stop();
+        }
         hush = Mathf.MoveTowards(hush, Time.unscaledTime < quietUntil ? .22f : 1, dt * 1.6f);
         for (int i = 0; i < tables.Length; i++) {
             var table = tables[i];

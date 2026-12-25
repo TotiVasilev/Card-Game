@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Gohan
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: gohan
+  faction: DB Cell Games Saga
+  isTroop: 0
+  baseForm:
+    displayName: Gohan
+    artwork: {fileID: 21300000, guid: 6c003dad5a103a547844750b181deec4, type: 3}
+    attack: 4
+    defense: 5
+    effect: Deals 2 more damage to champions with more attack than he has.
+  signatureForm:
+    displayName: Gohan
+    artwork: {fileID: 21300000, guid: 37453e28e98209741853ec6575dd2d40, type: 3}
+    attack: 8
+    defense: 12
+    effect: Deals 4 more damage to champions with more attack than he has.
+  finalForm:
+    displayName: Gohan
+    artwork: {fileID: 21300000, guid: 36fa7a7d1ae40f4439ba163a93a0b9ce, type: 3}
+    attack: 18
+    defense: 18
+    effect: Deals 8 more damage to champions with more attack than he has.
+  ability: {fileID: 11400000, guid: 5956c7e1dc86b7e43a12d7aa4e9d4206, type: 2}
+  face: {x: 0.55, y: 0.25}
+  faceSize: 0.24
+  finalFormMaterial: {fileID: 0}
+  livingPicture: Gohan
+  fullArt: 1
+  auraColor: {r: 0.3, g: 0.62, b: 1, a: 1}

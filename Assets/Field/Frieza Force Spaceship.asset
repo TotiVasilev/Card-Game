@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9110f078a7720a04bbd0218fb94e8cae, type: 3}
+  m_Name: Frieza Force Spaceship
+  m_EditorClassIdentifier: Assembly-CSharp::TroopShipField
+  displayName: Frieza Force Spaceship
+  faction: DB Cell Games Saga
+  artwork: {fileID: 21300000, guid: f513ba161aae9c64c9fef417fc40a17b, type: 3}
+  light: {r: 0.8, g: 0.5, b: 1, a: 1}
+  effectDescription: Your troops have +2 attack and +2 defense. When you play this, draw a troop from your deck.
+  flavorText: Where it lands, the planet changes hands.
+  arenaMaterial: {fileID: 2100000, guid: 3e502e8afc7b3f548b6055acaa9aff06, type: 2}
+  attack: 2
+  defense: 2
