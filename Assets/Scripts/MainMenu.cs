@@ -252,7 +252,7 @@ public class MainMenu : MonoBehaviour {
         while (page.shown < 1) yield return null;
         yield return null;
         var steps = page == summon ? gate.Hints() : page == decks ? new[] {
-            new Coach.Step { Title = "Your decks", Words = "Click a deck to see every card in it. Decks you don't own can be purchased with crystals, and they get cheaper with every card you find." },
+            new Coach.Step { Title = "Your decks", Words = "Click a deck to see every card in it, and point at a card to see it large. Decks you don't own can be purchased with crystals, and they get cheaper with every card you find." },
             new Coach.Step { Title = "Build your own", Words = "Mix any cards you like. You can begin with nothing, or with the cards you have of a ready-made deck.", Spots = new[] { (RectTransform)decks.root.GetComponentInChildren<DeckBrowser>().NewDeck } }
         } : deckBuilder.Hints();
         for (int i = 0; i < steps.Length; i++) yield return coach.Show(steps[i], i == steps.Length - 1 ? "Got it" : "Next");

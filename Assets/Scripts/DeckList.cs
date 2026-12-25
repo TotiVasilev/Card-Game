@@ -6,6 +6,8 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Decks", menuName = "Cards/Deck List")]
 public class DeckList : ScriptableObject {
     public List<DeckData> decks = new List<DeckData>();
+    [Tooltip("Cards that are in none of the decks, for example new equipment or support cards. They can be summoned, exchanged and put into own decks like all others.")]
+    public List<CardData> extraCards = new List<CardData>();
 
     const string ChosenKey = "Chosen deck";
     static DeckList loaded;

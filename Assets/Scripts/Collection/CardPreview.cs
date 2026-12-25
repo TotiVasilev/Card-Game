@@ -77,45 +77,54 @@ public class CardPreview : MonoBehaviour {
         SoundPlayer.Play(Sound.Page);
         foreach (Transform child in content) Destroy(child.gameObject);
 
-        var champion = card is ChampionData { isTroop: false } evolving ? evolving : card is EquipmentData { signature: true } own ? DeckList.Get.OwnerOf(own) : null;
-        var signature = champion ? DeckList.Get.SignatureOf(champion) : null;
-        var cards = new List<(string words, Func<GameObject> make)>();
-        if (champion) {
-            void Form(string words, int level) => cards.Add((words, () => {
-                var view = Instantiate(championPrefab, content);
-                view.ShowForm(champion, level);
-                return view.gameObject;
-            }));
-            Form("Base form", 0);
-            if (signature) cards.Add(("Its signature item", () => makeFace(signature, content)));
-            Form("With the signature item", 1);
-            Form("With any second item", 2);
-        } else cards.Add(("", () => makeFace(card, content)));
-
         // As large as the page allows.
+        var champion = ChampionOf(card);
         var page = ((RectTransform)transform).rect.size;
-        float scale = Mathf.Min(champion ? 1.36f : 1.6f, (page.x - 70) / cards.Count / 206), step = 206 * scale;
-        for (int i = 0; i < cards.Count; i++) {
-            var face = cards[i].make();
-            face.GetComponent<CardMotion>().BecomePicture();
-            if (face.TryGetComponent<CardLights>(out var lights)) lights.InPlay = true;
-            var place = new Vector2((i - (cards.Count - 1) / 2f) * step, -14);
-            face.transform.localScale = Vector3.one * scale;
-            ((RectTransform)face.transform).anchoredPosition = place;
-            look.Write(content, cards[i].words, 18, place + new Vector2(0, 155 * scale + 38), new Vector2(step, 30), TextAnchor.MiddleCenter, ScreenLook.Cream);
-        }
+        float scale = Mathf.Min(champion ? 1.36f : 1.6f, (page.x - 70) / CountOf(card) / 206);
+        LayOut(card, content, championPrefab, makeFace, scale, -14, 18, 38);
 
         float top = 155 * scale + (champion ? 92 : 48);
-        var rarity = Rarities.Of(card);
-        string about = "<color=#" + ColorUtility.ToHtmlStringRGB(rarity.Color()) + ">" + rarity.Name() + "</color>  •  " + KindOf(card);
-        if (CardCatalog.FactionOf(card) is { Length: > 0 } faction) about += "  •  " + faction;
         look.Write(content, card.CardName, 40, new Vector2(0, top + 26), new Vector2(page.x - 60, 52), TextAnchor.MiddleCenter, ScreenLook.Cream);
-        look.Write(content, about, 18, new Vector2(0, top - 12), new Vector2(page.x - 60, 28), TextAnchor.MiddleCenter, Quiet).font = look.body;
+        look.Write(content, About(card), 18, new Vector2(0, top - 12), new Vector2(page.x - 60, 28), TextAnchor.MiddleCenter, Quiet).font = look.body;
         string words = Explain(card, champion);
         look.Write(content, words, 19, new Vector2(0, -155 * scale - 52), new Vector2(Mathf.Min(1040, page.x - 60), 60), TextAnchor.MiddleCenter, Quiet).font = look.body;
         look.Write(content, "Click anywhere to go back", 15, new Vector2(0, -page.y / 2 + 24), new Vector2(500, 26), TextAnchor.MiddleCenter, new Color(.6f, .6f, .68f));
         transform.SetAsLastSibling();
         ring.transform.SetAsLastSibling();
+    }
+
+    // The champion whose forms belong to a card. Null for cards that stand alone.
+    static ChampionData ChampionOf(CardData card) => card is ChampionData { isTroop: false } evolving ? evolving : card is EquipmentData { signature: true } own ? DeckList.Get.OwnerOf(own) : null;
+
+    // How many cards LayOut puts side by side.
+    public static int CountOf(CardData card) => ChampionOf(card) is { } champion ? DeckList.Get.SignatureOf(champion) ? 4 : 3 : 1;
+
+    // Puts a card into the middle of its parent. Champions get all three forms and their signature item, with a word above each.
+    public static void LayOut(CardData card, RectTransform parent, CardView championPrefab, Func<CardData, Transform, GameObject> makeFace, float scale, float y, int letters, float above) {
+        var champion = ChampionOf(card);
+        var cards = new List<(string words, Func<GameObject> make)>();
+        if (champion) {
+            var signature = DeckList.Get.SignatureOf(champion);
+            void Form(string words, int level) => cards.Add((words, () => {
+                var view = Instantiate(championPrefab, parent);
+                view.ShowForm(champion, level);
+                return view.gameObject;
+            }));
+            Form("Base form", 0);
+            if (signature) cards.Add(("Its signature item", () => makeFace(signature, parent)));
+            Form("With the signature item", 1);
+            Form("With any second item", 2);
+        } else cards.Add(("", () => makeFace(card, parent)));
+        float step = 206 * scale;
+        for (int i = 0; i < cards.Count; i++) {
+            var face = cards[i].make();
+            face.GetComponent<CardMotion>().BecomePicture();
+            if (face.TryGetComponent<CardLights>(out var lights)) lights.InPlay = true;
+            var place = new Vector2((i - (cards.Count - 1) / 2f) * step, y);
+            face.transform.localScale = Vector3.one * scale;
+            ((RectTransform)face.transform).anchoredPosition = place;
+            if (champion) ScreenLook.Get.Write(parent, cards[i].words, letters, place + new Vector2(0, 155 * scale + above), new Vector2(step, 30), TextAnchor.MiddleCenter, ScreenLook.Cream);
+        }
     }
 
     static string KindOf(CardData card) => card switch {
@@ -124,6 +133,13 @@ public class CardPreview : MonoBehaviour {
         FieldData => "Field card",
         _ => "Support card"
     };
+
+    // Its rank, what it is, and the faction it was made for.
+    public static string About(CardData card) {
+        var rarity = Rarities.Of(card);
+        string about = "<color=#" + ColorUtility.ToHtmlStringRGB(rarity.Color()) + ">" + rarity.Name() + "</color>  •  " + KindOf(card);
+        return CardCatalog.FactionOf(card) is { Length: > 0 } faction ? about + "  •  " + faction : about;
+    }
 
     static string Explain(CardData card, ChampionData champion) {
         string mine = Collection.Mine.Has(card) ? "This card is yours." : "You don't have this card yet.";

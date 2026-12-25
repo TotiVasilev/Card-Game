@@ -216,7 +216,8 @@ public class SummonPage : MonoBehaviour, IPointerMoveHandler, IPointerExitHandle
         wishGrid = CardGrid.Create(area, 7, 2, new int[0], small, makeFace, true);
         wishGrid.Belongs = card => card is ChampionData { isTroop: false };
         wishGrid.Owned = card => Collection.Mine.MissingOf((ChampionData)card).Count == 0;
-        wishGrid.ShowOnly(false, true);
+        wishGrid.StartOver(false, true);
+        wishGrid.CountWords = (complete, all) => "Complete: " + complete + " of " + all;
         wishGrid.MarkOf = card => {
             var missing = Collection.Mine.MissingOf((ChampionData)card);
             return card == Collection.Mine.Wish ? new CardGrid.Mark { Words = "Your wish", Color = ScreenLook.Gold }

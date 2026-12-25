@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Every card there is: all cards of the ready-made decks, each of them once and always in the same order.
+// Every card there is: all cards of the ready-made decks and the extra cards, each of them once and always in the same order.
 public static class CardCatalog {
     static List<CardData> all;
     static Dictionary<string, CardData> byId;
@@ -13,7 +13,7 @@ public static class CardCatalog {
     public static IReadOnlyList<CardData> All {
         get {
             if (all == null) {
-                all = DeckList.Get.decks.SelectMany(d => d.cards).Where(c => c).Distinct().ToList();
+                all = DeckList.Get.decks.SelectMany(d => d.cards).Concat(DeckList.Get.extraCards).Where(c => c).Distinct().ToList();
                 byId = new Dictionary<string, CardData>();
                 foreach (var card in all) byId.TryAdd(IdOf(card), card);
             }

@@ -37,6 +37,7 @@ public class DeckBrowser : MonoBehaviour {
     ScreenLook look;
     ScrollRect scroll;
     CardPreview preview;
+    CardBubble bubble;
     Entry open;
     RectTransform newDeck, start;
     float message;
@@ -74,6 +75,7 @@ public class DeckBrowser : MonoBehaviour {
         told.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, .9f);
         // Over the header as well, which lies above the list.
         preview = CardPreview.Create((RectTransform)page.parent, championPrefab, makeFace);
+        bubble = CardBubble.Create((RectTransform)page.parent, championPrefab, preview, makeFace);
         MakeList();
     }
 
@@ -371,7 +373,10 @@ public class DeckBrowser : MonoBehaviour {
         Hang(tile.rect, place);
         tile.rect.localScale = Vector3.zero;
         tile.group.alpha = 0;
-        HoldSpot.Create(face, card, preview, new Vector2(190, 310));
+        // Here a look at the details needs no holding.
+        HoldSpot.Create(face, card, preview, new Vector2(190, 310)).Pointed = on => {
+            if (on) bubble.Point(card, tile.rect); else bubble.Leave(card);
+        };
         tile.missing = !Collection.Mine.Has(card);
         return tile;
     }
@@ -393,6 +398,7 @@ public class DeckBrowser : MonoBehaviour {
     void OnDisable() {
         open = null;
         CloseStart();
+        if (bubble) bubble.Clear();
         message = 0;
         foreach (var entry in entries) {
             entry.unfolded = 0;

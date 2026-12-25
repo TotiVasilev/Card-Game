@@ -6,15 +6,15 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Pages of cards to choose from, with buttons for the kind, the faction, and for cards the player has or doesn't have.
+// Pages of cards to choose from, with buttons for the kind, for cards the player has or doesn't have, and for the faction.
 // Holding a card shows it large.
 public class CardGrid : MonoBehaviour, IScrollHandler {
     // Marks that a card can get.
     public struct Mark {
         public string Words;
         public Color Color;
-        // Darkens the card, for cards that are missing or used up.
-        public bool Dim;
+        // Darkens the card: a lot for cards that are missing, and a little for those that are in use.
+        public bool Dim, Used;
     }
 
     class Tile {
@@ -33,7 +33,9 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
     public Func<CardData, Mark> MarkOf = c => default;
     // Which cards belong here at all.
     public Func<CardData, bool> Belongs = c => true;
-    // What counts as owned for the two buttons.
+    // What the line under the cards says about how many of the chosen ones are owned.
+    public Func<int, int, string> CountWords = (have, all) => "You have " + have + " of " + all;
+    // What counts as owned.
     public Func<CardData, bool> Owned = c => Collection.Mine.Has(c);
     public bool ShowsOwned { get; private set; } = true;
     public bool ShowsMissing { get; private set; } = true;
@@ -45,8 +47,8 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
     CardPreview preview;
     RectTransform area, cards;
     readonly List<MenuButton> factionButtons = new List<MenuButton>();
-    MenuButton owned, missing, before, after;
-    Text pageText, emptyText;
+    MenuButton both, owned, missing, before, after;
+    Text pageText, emptyText, countText;
     List<CardData> fitting = new List<CardData>();
     List<string> factions;
     int columns, rows, page, faction, kind = -1, laid;
@@ -75,11 +77,11 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
         area.gameObject.AddComponent<Image>().color = Color.clear;
         float width = area.rect.width, top = area.rect.height / 2 - 20;
         var names = new[] { "Champions", "Signatures", "Troops", "Items", "Support", "Fields" };
-        const float Wide = 100;
+        float wide = choosesOwned ? 86 : 100;
         float x = -width / 2;
         if (kinds.Count > 1) {
             void AddKind(string words, int number) {
-                var button = MenuButton.Create(area, words, new Vector2(number < 0 ? 62 : Wide, 36), 15, () => { kind = kind == number ? -1 : number; page = 0; Refresh(); });
+                var button = MenuButton.Create(area, words, new Vector2(number < 0 ? 50 : wide, 36), choosesOwned ? 14 : 15, () => { kind = kind == number ? -1 : number; page = 0; Refresh(); });
                 float half = button.Rect.sizeDelta.x / 2;
                 button.Rect.anchoredPosition = new Vector2(x + half, top);
                 button.name = "Kind " + number;
@@ -90,20 +92,21 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
             foreach (int number in kinds) AddKind(names[number], number);
         }
         if (choosesOwned) {
-            MenuButton AddToggle(string words, float place, Action change) {
-                var button = MenuButton.Create(area, words, new Vector2(92, 36), 15, () => { change(); page = 0; Refresh(); });
+            // Exactly one of the three is on. They work together with whatever kind and faction is chosen.
+            MenuButton AddChoice(string words, float place, bool ownedOnes, bool missingOnes) {
+                var button = MenuButton.Create(area, words, new Vector2(82, 36), 15, () => { ShowOnly(ownedOnes, missingOnes); Refresh(); });
                 button.Rect.anchoredPosition = new Vector2(width / 2 - place, top);
                 return button;
             }
-            // One of them is always on.
-            owned = AddToggle("Owned", 142, () => { ShowsOwned = !ShowsOwned; ShowsMissing |= !ShowsOwned; });
-            missing = AddToggle("Missing", 46, () => { ShowsMissing = !ShowsMissing; ShowsOwned |= !ShowsMissing; });
+            both = AddChoice("Both", 213, true, true);
+            owned = AddChoice("Owned", 127, true, false);
+            missing = AddChoice("Missing", 41, false, true);
         }
 
         // One button with a portrait for every faction. A second click shows all of them again.
         factions = DeckList.Get.decks.Select(CardCatalog.FactionOf).Distinct().ToList();
         bool ownRow = kinds.Count > 1;
-        float reach = ownRow || !choosesOwned ? width : width - 200, each = Mathf.Min(150, reach / factions.Count);
+        float reach = ownRow || !choosesOwned ? width : width - 268, each = Mathf.Min(150, reach / factions.Count);
         if (ownRow) top -= 44;
         for (int i = 0; i < factions.Count; i++) {
             int number = i + 1;
@@ -114,9 +117,11 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
             button.Label.text = deck.ShortTitle;
             button.Label.rectTransform.anchoredPosition = new Vector2(16, 1);
             button.Label.rectTransform.sizeDelta = new Vector2(each - 48, 38);
-            button.Label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            button.Label.horizontalOverflow = each < 96 ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
+            if (each < 96) button.Label.fontSize = 12;
             button.Label.lineSpacing = .85f;
             AddPortrait(button.Rect, deck.cover, new Vector2(-each / 2 + 25, 0), 30);
+            button.gameObject.AddComponent<CanvasGroup>();
             factionButtons.Add(button);
         }
 
@@ -132,6 +137,8 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
         before.Rect.anchoredPosition = new Vector2(-110, -area.rect.height / 2 + 18);
         after.Rect.anchoredPosition = new Vector2(110, -area.rect.height / 2 + 18);
         pageText = look.Write(area, "", 18, new Vector2(0, -area.rect.height / 2 + 18), new Vector2(150, 30), TextAnchor.MiddleCenter, ScreenLook.Cream);
+        countText = look.Write(area, "", 16, new Vector2(-width / 2 + 134, -area.rect.height / 2 + 18), new Vector2(260, 30), TextAnchor.MiddleLeft, new Color(.72f, .72f, .78f));
+        countText.font = look.body;
         emptyText = look.Write(area, "", 22, Vector2.zero, new Vector2(500, 80), TextAnchor.MiddleCenter, new Color(.72f, .72f, .78f));
     }
 
@@ -151,7 +158,14 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
         frame.type = Image.Type.Sliced;
     }
 
-    // Which cards the two buttons show at first.
+    // Shows all kinds of all factions again.
+    public void StartOver(bool ownedOnes, bool missingOnes) {
+        kind = -1;
+        faction = 0;
+        ShowOnly(ownedOnes, missingOnes);
+    }
+
+    // Chooses between owned and missing cards. The kind and the faction stay.
     public void ShowOnly(bool ownedOnes, bool missingOnes) {
         ShowsOwned = ownedOnes;
         ShowsMissing = missingOnes;
@@ -179,9 +193,17 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
         Refresh();
     }
 
+    // Equipment and support cards belong to no faction, so that choice doesn't count for them.
+    bool FitsEveryone => kind == 3 || kind == 4;
+
     void Collect() {
-        string wanted = faction == 0 ? null : factions[faction - 1];
-        fitting = CardCatalog.Sorted(CardCatalog.All.Where(c => Belongs(c) && (!choosesOwned || (Owned(c) ? ShowsOwned : ShowsMissing)) && (kind < 0 || CardCatalog.KindOf(c) == kind) && (wanted == null || CardCatalog.FactionOf(c) == wanted))).ToList();
+        string wanted = faction == 0 || FitsEveryone ? null : factions[faction - 1];
+        var chosen = CardCatalog.All.Where(c => Belongs(c) && (kind < 0 || CardCatalog.KindOf(c) == kind) && (wanted == null || CardCatalog.FactionOf(c) == wanted)).ToList();
+        if (choosesOwned) {
+            countText.text = CountWords(chosen.Count(Owned), chosen.Count);
+            chosen.RemoveAll(c => Owned(c) ? !ShowsOwned : !ShowsMissing);
+        }
+        fitting = CardCatalog.Sorted(chosen).ToList();
     }
 
     // Brings the cards and their marks up to date. Cards that stay on the page don't move.
@@ -189,17 +211,26 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
         Collect();
         page = Mathf.Clamp(page, 0, Pages - 1);
         for (int i = 0; i < kindButtons.Count; i++) kindButtons[i].Chosen = kindButtons[i].name == "Kind " + kind;
-        for (int i = 0; i < factionButtons.Count; i++) factionButtons[i].Chosen = faction == i + 1;
-        if (choosesOwned) { owned.Chosen = ShowsOwned; missing.Chosen = ShowsMissing; }
+        for (int i = 0; i < factionButtons.Count; i++) {
+            factionButtons[i].Chosen = faction == i + 1 && !FitsEveryone;
+            factionButtons[i].Button.interactable = !FitsEveryone;
+            factionButtons[i].GetComponent<CanvasGroup>().alpha = FitsEveryone ? .35f : 1;
+        }
+        if (choosesOwned) {
+            both.Chosen = ShowsOwned && ShowsMissing;
+            owned.Chosen = ShowsOwned && !ShowsMissing;
+            missing.Chosen = ShowsMissing && !ShowsOwned;
+        }
         pageText.text = (page + 1) + " / " + Pages;
         before.Button.interactable = page > 0;
         after.Button.interactable = page < Pages - 1;
-        emptyText.text = fitting.Count == 0 ? ShowsMissing && !ShowsOwned ? "Nothing is missing here" : "No cards here yet" : "";
+        emptyText.text = fitting.Count > 0 ? "" : choosesOwned && ShowsOwned ? "You don't have any of these yet" : "You have all of these already";
 
         var wanted = fitting.Skip(page * PageSize).Take(PageSize).ToList();
         if (!wanted.SequenceEqual(tiles.Select(t => t.card))) {
             preview.Release();
-            foreach (var tile in tiles) Destroy(tile.rect.gameObject);
+            // Those that were chosen a moment ago may not be there yet.
+            foreach (var tile in tiles) if (tile.rect) Destroy(tile.rect.gameObject);
             tiles.Clear();
             foreach (var card in wanted) tiles.Add(new Tile { card = card });
             laid = 0;
@@ -244,7 +275,7 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
         foreach (var part in tile.rect.GetComponentsInChildren<CanvasGroup>()) if (part != tile.group) part.alpha = 1;
         var face = tile.rect.GetChild(0).gameObject;
         if (!face.TryGetComponent<CanvasGroup>(out var faded)) faded = face.AddComponent<CanvasGroup>();
-        faded.alpha = mark.Dim ? .3f : 1;
+        faded.alpha = mark.Dim ? .3f : mark.Used ? .6f : 1;
     }
 
     // Where the card is on the screen right now, or null when it is on another page.

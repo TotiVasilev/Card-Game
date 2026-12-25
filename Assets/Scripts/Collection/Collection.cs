@@ -7,7 +7,7 @@ using UnityEngine;
 // What belongs to the player: cards, crystals for summons, echoes for the exchange, and the decks they have built.
 // It is saved on this computer after every change.
 public class Collection {
-    public const int WelcomeCrystals = 10000, FirstWinCrystals = 600, LessonCrystals = 1000, MostDecks = 20;
+    public const int WelcomeCrystals = 100000, FirstWinCrystals = 600, LessonCrystals = 1000, MostDecks = 20;
 
     [Serializable]
     class SavedDeck {
@@ -70,11 +70,10 @@ public class Collection {
 
     void Unpack() {
         foreach (var card in saved.cards.Select(CardCatalog.Find).Where(c => c)) owned.Add(card);
-        if (saved.version < 2) {
-            // Whoever started with fewer crystals gets the rest.
-            if (HasStarted) saved.crystals += WelcomeCrystals - 3000;
-            saved.version = 2;
-        }
+        // Whoever started when there were fewer crystals gets more of them, once for every version.
+        if (HasStarted && saved.version < 2) saved.crystals += 7000;
+        if (HasStarted && saved.version < 3) saved.crystals += 100000;
+        saved.version = 3;
         RenewWish();
         foreach (var entry in saved.decks) {
             var deck = NewDeck(entry.id);

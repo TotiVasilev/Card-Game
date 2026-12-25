@@ -36,7 +36,7 @@ public class DeckBuilder : MonoBehaviour {
 
     // What the screen says on the first visit.
     public Coach.Step[] Hints() => new[] {
-        new Coach.Step { Title = "Your cards", Words = "Click a card to put it into the deck, and hold it to read it. The buttons above show one kind, one faction, or the cards you are still missing.", Spots = new[] { (RectTransform)grid.transform } },
+        new Coach.Step { Title = "Your cards", Words = "Click a card to put it into the deck, and hold it to read it. The buttons above show one kind, the cards you own or the ones you miss, and only one archetype if you like.", Spots = new[] { (RectTransform)grid.transform } },
         new Coach.Step { Title = "Your deck", Words = "A deck has " + DeckData.MinCards + " to " + DeckData.MaxCards + " cards, only one of each, and at least one champion. A smaller deck draws its best cards more often. Everything is saved at once.", Spots = new[] { panel } }
     };
 
@@ -100,7 +100,7 @@ public class DeckBuilder : MonoBehaviour {
     // Opens the screen for a deck. Call it while the page is visible.
     public void Open(DeckData deck) {
         Deck = deck;
-        grid.ShowOnly(true, false);
+        grid.StartOver(true, false);
         clearUntil = 0;
         title.Value = deck.Title;
         scroll.verticalNormalizedPosition = 1;
@@ -109,7 +109,7 @@ public class DeckBuilder : MonoBehaviour {
 
     CardGrid.Mark MarkOf(CardData card) {
         if (!Collection.Mine.Has(card)) return new CardGrid.Mark { Words = "Not yours yet", Color = Quiet, Dim = true };
-        if (Deck.cards.Contains(card)) return new CardGrid.Mark { Words = "In the deck", Color = Fine, Dim = true };
+        if (Deck.cards.Contains(card)) return new CardGrid.Mark { Words = "In the deck", Color = Fine, Used = true };
         if (PartnerOf(card) is { } partner && Deck.cards.Contains(partner)) return new CardGrid.Mark { Words = "Fits " + partner.CardName, Color = ScreenLook.Gold };
         return default;
     }
