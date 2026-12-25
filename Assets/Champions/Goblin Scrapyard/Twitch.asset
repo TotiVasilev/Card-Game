@@ -18,7 +18,7 @@ MonoBehaviour:
     displayName: Twitch
     artwork: {fileID: -4412992324685963885, guid: 1acf1322ef5667f4a84795722b88b6fa, type: 3}
     attack: 4
-    defense: 6
+    defense: 7
     effect: 'Start of your turn: 2 damage to a random champion on either side.'
   signatureForm:
     displayName: Twitch

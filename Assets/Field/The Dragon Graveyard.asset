@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbcb83454c5c50a4bbcf003e86820940, type: 3}
+  m_Name: The Dragon Graveyard
+  m_EditorClassIdentifier: Assembly-CSharp::FallenAttackField
+  displayName: The Dragon Graveyard
+  faction: Elder Brood
+  artwork: {fileID: 21300000, guid: 78d6bb33eacb0774587466bbfb0926f8, type: 3}
+  light: {r: 0.62, g: 1, b: 0.88, a: 1}
+  effectDescription: Your Dragons have +1 attack for each Dragon in your discard pile, up to 4.
+  flavorText: They come here to die. They do not come here to rest.
+  arenaMaterial: {fileID: 2100000, guid: ebf33bdee8a4b6442940dbaf73e8acd8, type: 2}
+  attack: 1
+  mostAttack: 4

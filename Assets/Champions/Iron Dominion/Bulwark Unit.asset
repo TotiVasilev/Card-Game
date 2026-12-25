@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Bulwark Unit
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: 
+  faction: Iron Dominion
+  isTroop: 1
+  baseForm:
+    displayName: Bulwark Unit
+    artwork: {fileID: 21300000, guid: 2969aeafc4c03e74183a6c3bb69a15a8, type: 3}
+    attack: 1
+    defense: 6
+    effect: Its last order was to hold. Nobody ever took it back.
+  signatureForm:
+    displayName: 
+    artwork: {fileID: 0}
+    attack: 0
+    defense: 0
+    effect: 
+  finalForm:
+    displayName: 
+    artwork: {fileID: 0}
+    attack: 0
+    defense: 0
+    effect: 
+  ability: {fileID: 0}
+  face: {x: 0.5, y: 0.36}
+  faceSize: 0.5
+  finalFormMaterial: {fileID: 0}
+  auraColor: {r: 1, g: 0.6, b: 0.2, a: 1}

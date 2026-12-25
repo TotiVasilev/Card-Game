@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // How the light looks that goes from an ability or field card to the champions it changes.
-public enum EffectLook { Beam, Blast, Lightning }
+public enum EffectLook { Beam, Blast, Lightning, FromAbove }
 
 // Common base for what a champion does while it is on the board. Each kind is a small class in the
 // "Champion Abilities" folder. Numbers come in threes: base form, signature form and final form. What the card
@@ -12,11 +12,23 @@ public abstract class ChampionAbility : ScriptableObject {
     // Attack that another champion of the same player has only because of this one.
     public virtual int AttackBonus(ChampionInPlay self, ChampionInPlay other) => 0;
 
+    // The same for defense. A champion that loses it again is never defeated by that.
+    public virtual int DefenseBonus(ChampionInPlay self, ChampionInPlay other) => 0;
+
     // Attack that the champion itself has only because of this.
     public virtual int OwnAttack(ChampionInPlay self) => 0;
 
     // Called when the champion is played, with -1 as the level before, and when it evolves.
     public virtual void OnGrown(MatchState match, ChampionInPlay self, int levelBefore, AbilityUse use) { }
+
+    // Called when its owner has played another champion.
+    public virtual void OnAllyPlayed(MatchState match, ChampionInPlay self, ChampionInPlay played, AbilityUse use) { }
+
+    // Attack that an enemy is missing only because of this one. It may depend on health, but not on attack.
+    public virtual int EnemyAttackLoss(ChampionInPlay self, ChampionInPlay enemy) => 0;
+
+    // True when its numbers change with the cards in its owner's hand.
+    public virtual bool CountsHand => false;
 
     // Called at the start of its owner's turn.
     public virtual void OnTurnStart(MatchState match, ChampionInPlay self, AbilityUse use) { }
@@ -66,6 +78,12 @@ public abstract class ChampionAbility : ScriptableObject {
     public virtual int Armor(ChampionInPlay self) => 0;
     public virtual int HitBack(ChampionInPlay self, int damage) => damage;
 
+    // The most damage that one hit can do to it.
+    public virtual int MostDamage(ChampionInPlay self) => int.MaxValue;
+
+    // How much of the damage that is left over when its attack defeats a champion hits the enemy player.
+    public virtual int BurnsThrough(ChampionInPlay self) => 0;
+
     // Health that a champion it has hit loses at the start of every turn from then on.
     public virtual int Poison(ChampionInPlay self) => 0;
 
@@ -75,6 +93,9 @@ public abstract class ChampionAbility : ScriptableObject {
     // Whether it steps in front of another champion that is attacked, and how much less damage it then takes.
     public virtual bool CanGuard(ChampionInPlay self) => false;
     public virtual int GuardArmor(ChampionInPlay self) => 0;
+
+    // Health it stands up again with when it would be defeated. That works once for each time it is played. 0 for never.
+    public virtual int Reboot(ChampionInPlay self) => 0;
 
     // True when it can keep another champion from being defeated. That works once per match for each player.
     public virtual bool CanSave(ChampionInPlay self) => false;

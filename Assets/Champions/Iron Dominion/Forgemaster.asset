@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Forgemaster
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: forgemaster
+  faction: Iron Dominion
+  isTroop: 0
+  baseForm:
+    displayName: Forgemaster
+    artwork: {fileID: 21300000, guid: dd5e95c0c8e8a7544981fb392f0e2526, type: 3}
+    attack: 3
+    defense: 6
+    effect: Your other Mechas have +2 attack and +2 defense while they hold an item.
+  signatureForm:
+    displayName: Forgemaster
+    artwork: {fileID: 21300000, guid: e7bccc923b038ea4892ff572649bad6e, type: 3}
+    attack: 7
+    defense: 11
+    effect: Your other Mechas have +3 attack and +3 defense while they hold an item.
+  finalForm:
+    displayName: Forgemaster
+    artwork: {fileID: 21300000, guid: 7a355a686eb72a544a4cb40a657edf8c, type: 3}
+    attack: 15
+    defense: 21
+    effect: Your other Mechas have +4 attack and +4 defense while they hold an item.
+  ability: {fileID: 11400000, guid: 0fbb3d30b548cdb4eab1cfefb7e73718, type: 2}
+  face: {x: 0.49, y: 0.27}
+  faceSize: 0.44
+  finalFormMaterial: {fileID: 2100000, guid: 6779c3d0e300f2a4696b3fe60835f518, type: 2}
+  auraColor: {r: 0.95, g: 0.55, b: 0.28, a: 1}

@@ -621,6 +621,11 @@ public class PrototypeGame : MonoBehaviour {
         }
         foreach (var result in results) {
             var end = views[result.Champion.Card].Rect.anchoredPosition;
+            if (look == EffectLook.FromAbove) {
+                effects.Beam(end + Vector2.up * 1000, end, color);
+                background.Shake(.8f);
+                continue;
+            }
             if (origin == null || look == EffectLook.Blast || (end - source).sqrMagnitude <= 100) continue;
             if (look == EffectLook.Lightning) effects.Bolt(source, end, color);
             else effects.Beam(source, end, color);
@@ -639,12 +644,21 @@ public class PrototypeGame : MonoBehaviour {
                 effects.Number(position, result.Amount);
                 view.Shake();
             } else if (result.Kind == EffectKind.Save) effects.Signs(position, Good, new Sign("", Icon.Health));
+            else if (result.Kind == EffectKind.Reboot) effects.Signs(position, Good, new Sign("+" + result.Amount, Icon.Reboot));
             else if (result.Kind == EffectKind.ExtraAttack) effects.Signs(position, Good, new Sign("", Icon.ExtraAttack));
             else if (result.Kind == EffectKind.Freeze) effects.Signs(position, Cold, new Sign("", Icon.Frozen));
             else if (result.Kind == EffectKind.Chill) effects.Signs(position, Cold, new Sign("-" + result.Amount, Icon.Chill));
+            else if (result.Kind == EffectKind.Dread) effects.Signs(position, color, new Sign("-" + result.Amount, Icon.Dread));
             else if (result.Kind == EffectKind.Poison) effects.Signs(position, Venom, new Sign("-" + result.Amount, Icon.Poison));
             else effects.Signs(position, Good, new Sign("+" + result.Amount,
-                result.Kind == EffectKind.Heal ? Icon.Health : result.Kind == EffectKind.Defense ? Icon.Defense : Icon.Attack));
+                result.Kind switch {
+                    EffectKind.Heal => Icon.Health,
+                    EffectKind.Defense => Icon.Defense,
+                    EffectKind.Both => Icon.Both,
+                    EffectKind.Shield => Icon.Barrier,
+                    EffectKind.Charge => Icon.Charge,
+                    _ => Icon.Attack
+                }));
         }
         if (results.Exists(r => r.Kind == EffectKind.Damage && !r.Blocked)) background.Shake(.4f);
         if (results.Exists(r => r.Defeated)) {
@@ -783,7 +797,12 @@ public class PrototypeGame : MonoBehaviour {
         opponent.life.SetAimed(target is LifeView && Match.CanAttackPlayer(attacker));
         if (target is ChampionInPlay enemy) {
             var defender = Match.DefenderOf(attacker, enemy, out int damage);
-            arrow.SetSigns(defender != enemy ? new[] { new Sign("", Icon.Guard) } : Sign.ForDamage(enemy, damage), Sign.ForDamage(attacker, Match.DamageBack(attacker, defender) + MatchState.Reflected(defender)));
+            var hit = defender != enemy ? new[] { new Sign("", Icon.Guard) } : Sign.ForDamage(enemy, damage);
+            // Damage that goes on to the player.
+            int burned = MatchState.BurnsThrough(attacker, defender, damage);
+            if (burned > 0) hit = hit.Append(new Sign("-" + burned, Icon.Health)).ToArray();
+            opponent.life.SetAimed(burned > 0);
+            arrow.SetSigns(hit, Sign.ForDamage(attacker, Match.DamageBack(attacker, defender) + MatchState.Reflected(defender)));
         }
         else if (target == null) arrow.SetSigns(Sign.None, Sign.None);
         else if (!Match.CanAttackPlayer(attacker)) arrow.SetSigns(new[] { new Sign("", Icon.Protected) }, Sign.None);
@@ -876,7 +895,14 @@ public class PrototypeGame : MonoBehaviour {
     AttackResult Impact(ChampionInPlay attacker, ChampionInPlay target, Vector2 point) {
         var view = views[attacker.Card];
         var direction = point - view.Rect.anchoredPosition;
+        int fieldDamage = attacker.FieldDamage;
         var result = target != null ? Match.Attack(attacker, target) : Match.AttackPlayer(attacker);
+        // The field has made this attack stronger.
+        if (fieldDamage > 0) {
+            var field = Match.Active.FieldCard;
+            ArenaOf(Match.Active).Pulse();
+            effects.Glimmer(views[field.Card].Rect.anchoredPosition, field.Data.LightOf(field));
+        }
         // An ability that answered may have defeated others.
         HoldFallen(Match.AbilityUses);
         effects.Hit(point, direction, attacker.Data.auraColor);
@@ -1499,6 +1525,11 @@ public class PrototypeGame : MonoBehaviour {
         if (guarding) guarding.transform.SetAsLastSibling();
         if (striking) striking.transform.SetAsLastSibling();
         if (shown) shown.transform.SetAsLastSibling();
+
+        // Some champions get stronger and weaker with the hand.
+        if (!resolving && !striking)
+            foreach (var champion in Match.Human.Field.Concat(Match.Opponent.Field))
+                if (champion.Ability && champion.Ability.CountsHand && views.TryGetValue(champion.Card, out var view)) view.GetComponent<CardView>().Show(champion);
 
         RefreshDetails();
 

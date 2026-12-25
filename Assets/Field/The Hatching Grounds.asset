@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ece4166498ac3214898065b2db132e0a, type: 3}
+  m_Name: The Hatching Grounds
+  m_EditorClassIdentifier: Assembly-CSharp::HatchingField
+  displayName: The Hatching Grounds
+  faction: Elder Brood
+  artwork: {fileID: 21300000, guid: 2f3b5489e7f77fc4db8f720a42b45653, type: 3}
+  light: {r: 1, g: 0.62, b: 0.3, a: 1}
+  effectDescription: When you play it, and when one of your Dragons grows into a new form, draw a card.
+  flavorText: Every one of them is somebody's end.
+  arenaMaterial: {fileID: 2100000, guid: f49058ff3bde35e44a62b778f0992a87, type: 2}
+  cards: 1

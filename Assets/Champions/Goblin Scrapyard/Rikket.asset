@@ -18,7 +18,7 @@ MonoBehaviour:
     displayName: Rikket
     artwork: {fileID: 2679781995792296991, guid: 1cd985858ffd8bc419e9be1fa94e90a8, type: 3}
     attack: 4
-    defense: 6
+    defense: 7
     effect: Her attacks deal 2 more damage, but she takes 1.
   signatureForm:
     displayName: Rikket

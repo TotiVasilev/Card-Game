@@ -23,7 +23,7 @@ public class CardView : MonoBehaviour {
     [Tooltip("Lit from the signature form on.")]
     public Image crest;
 
-    static readonly Color Hurt = new Color(1, .42f, .35f), Awaited = new Color(.46f, .46f, .54f);
+    static readonly Color Hurt = new Color(1, .42f, .35f), Empty = new Color(.3f, .3f, .3f);
     BuffColumn buffs;
     Color defenseColor;
 
@@ -56,8 +56,8 @@ public class CardView : MonoBehaviour {
         ShowLook(data, form, level);
         attack.text = form.attack.ToString();
         defense.text = form.defense.ToString();
-        SetSlot(signatureSlot, signatureLabel, null, "S", DeckList.Get.SignatureOf(data));
-        SetSlot(universalSlot, universalLabel, null, "U");
+        SetSlot(signatureSlot, signatureLabel, null, DeckList.Get.SignatureOf(data));
+        SetSlot(universalSlot, universalLabel, null);
     }
 
     // A troop has the border of a base form, but with a shield instead of the crown. Without a signature item there is
@@ -108,15 +108,18 @@ public class CardView : MonoBehaviour {
         tint.color = champion.Frozen ? new Color(.2f, .55f, 1, .32f) : Color.clear;
         buffs.Show(champion.Buffs);
         buffs.SetCardAngle(-numberAngle);
-        SetSlot(signatureSlot, signatureLabel, champion.Signature ? champion.Signature : items.Count > 1 ? items[1] : null, "S", DeckList.Get.SignatureOf(champion.Data));
-        SetSlot(universalSlot, universalLabel, items.Count > 0 ? items[0] : null, "U");
+        SetSlot(signatureSlot, signatureLabel, champion.Signature ? champion.Signature : items.Count > 1 ? items[1] : null, DeckList.Get.SignatureOf(champion.Data));
+        SetSlot(universalSlot, universalLabel, items.Count > 0 ? items[0] : null);
     }
 
-    // An empty slot can show a faint picture of the item it is waiting for.
-    static void SetSlot(Image image, Text label, EquipmentData item, string empty, EquipmentData awaited = null) {
-        image.sprite = item ? item.slotIcon : awaited ? awaited.slotIcon : null;
-        image.color = !image.sprite ? new Color(.10f, .09f, .12f) : item ? Color.white : Awaited;
-        CardArt.Cover(image, ((RectTransform)image.transform.parent).rect.size);
-        label.text = image.sprite ? "" : item ? item.displayName : empty;
+    // Only an item that is really there has colors. An empty slot shows a gray shadow of what belongs in it: the
+    // signature item the champion is waiting for, or the hammer of the equipment cards.
+    static void SetSlot(Image image, Text label, EquipmentData item, EquipmentData awaited = null) {
+        image.sprite = item ? item.slotIcon : awaited ? awaited.slotIcon : ScreenLook.Get.equipmentSeal;
+        image.material = item ? null : ScreenLook.Get.emptySlot;
+        image.color = item ? Color.white : Empty;
+        // The hammer has a rim of its own, which stays outside.
+        CardArt.Cover(image, ((RectTransform)image.transform.parent).rect.size * (item || awaited ? 1 : 1.3f));
+        label.text = item && !image.sprite ? item.displayName : "";
     }
 }

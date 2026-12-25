@@ -11,5 +11,5 @@ public class DamageSupport : SupportData {
     public override Sign[] Signs(ChampionInPlay champion) => Sign.ForDamage(champion, damage);
 
     public override float Value(MatchState match, PlayerState user, ChampionInPlay target, Card choice) =>
-        target.Warded ? 0 : target.Attack + (damage >= target.Health ? 100 : 0);
+        target.Warded || damage <= target.Shield ? 0 : target.Attack + (target.FallsTo(damage) ? 100 : 0);
 }

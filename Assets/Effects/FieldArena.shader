@@ -3,7 +3,7 @@
 Shader "Cards/Field Arena" {
     Properties {
         [PerRendererData] _MainTex ("Artwork", 2D) = "white" {}
-        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11)] _Style ("Style", Float) = 0
+        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11,Power Grid,12,Assembly Line,13,Orbital Lance,14,Hatching Grounds,15,Dragon Graveyard,16,Burning Peak,17)] _Style ("Style", Float) = 0
         _ColorA ("Main color", Color) = (1,.7,.3,1)
         _ColorB ("Highlight color", Color) = (1,.9,.6,1)
         _Focus ("Height in the artwork to show (0 to 1)", Range(0,1)) = .5
@@ -94,6 +94,13 @@ Shader "Cards/Field Arena" {
                 return lerp(_ColorB.rgb, float3(.8, .92, 1), .5) * shine * on + _ColorB.rgb * falling * on * 1.6;
             }
 
+            // Lightning from the top to the bottom of the field, around a place on its width.
+            float bolt(float2 p, float place, float seed) {
+                float x = place + ((noise(float2(p.y * 3, seed * 17.3)) - .5) * .45 + (noise(float2(p.y * 13, seed * 31.7)) - .5) * .16 + (noise(float2(p.y * 41, seed * 7.9)) - .5) * .06) * smoothstep(1.15, .7, p.y);
+                float d = abs(p.x - x);
+                return smoothstep(.007, 0, d) + .16 * smoothstep(.09, 0, d);
+            }
+
             fixed4 frag(v2f i) : SV_Target {
                 float t = _Time.y * _Speed;
                 float2 p = float2(i.uv.x * _Aspect, i.uv.y);
@@ -104,7 +111,11 @@ Shader "Cards/Field Arena" {
                 float2 drift = float2(sin(t * .11), cos(t * .13)) * .012;
                 float2 uv = float2(.5 + (i.uv.x - .5) * .94, lerp(strip / 2 + .03, 1 - strip / 2 - .03, _Focus) + (i.uv.y - .5) * strip) + drift;
 
-                if (_Style > 10.5) uv += float2(sin(p.y * 15 + t * 1.1), cos(p.x * 12 + t * .9)) * .0024;
+                if (_Style > 16.5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.7)) - .5) * .005;
+                else if (_Style > 15.5) uv += 0;
+                else if (_Style > 14.5) uv.x += (noise(p * float2(11, 7) - float2(0, t * 1.2)) - .5) * .003;
+                else if (_Style > 11.5) uv += 0;
+                else if (_Style > 10.5) uv += float2(sin(p.y * 15 + t * 1.1), cos(p.x * 12 + t * .9)) * .0024;
                 else if (_Style > 8.5) uv += 0;
                 else if (_Style > 7.5) uv.x += (noise(p * float2(9, 5) + float2(t * .8, 0)) - .5) * .003;
                 else if (_Style > 5.5) uv += (float2(noise(p * 3 + t * .25), noise(p * 3 - t * .22)) - .5) * .006;
@@ -210,6 +221,124 @@ Shader "Cards/Field Arena" {
                     float fog = fbm(p * float2(1.4, 3) + float2(-t * .14, fbm(p * 2 + t * .07) * 1.4));
                     glow += _ColorA.rgb * smoothstep(.42, .88, fog) * (.12 + .22 * _Heat);
                     glow += _ColorB.rgb * (motes(p, 8, .06, t) + motes(p + 2.9, 13, .1, t)) * (.3 + .7 * _Heat);
+                } else if (_Style > 16.5) {
+                    // The mountain burns, and the sky throws fire down on it.
+                    float warm = saturate((art.r - art.b) * 1.7) * smoothstep(.2, .75, art.r);
+                    float flare = fbm(float2(p.x * 6, p.y * 5 - t * 1.6));
+                    float breath = .5 + .5 * sin(t * 1.4);
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, smoothstep(.5, .85, flare)) * warm * (.14 + 1.15 * smoothstep(.35, .8, flare));
+                    float2 pit = (p - float2(_Aspect * .53, .3)) * float2(.6, 1.4);
+                    glow += _ColorA.rgb * smoothstep(.75, 0, length(pit)) * (.12 + .12 * breath);
+                    for (int n = 0; n < 4; n++) {
+                        float clock = t * (.23 + n * .03) + n * .29, slot = floor(clock), age = frac(clock);
+                        float side = hash(float2(slot, n + 3.3)) < .5 ? -1 : 1;
+                        float2 way = normalize(float2(side * .9, -.55));
+                        float2 from = float2(_Aspect * hash(float2(slot, n + 1.7)) - side * .5, 1.15);
+                        float2 rel = p - (from + way * age * 1.9);
+                        float behind_ = dot(rel, -way), across = abs(dot(rel, float2(-way.y, way.x)));
+                        float tail = smoothstep(.42, 0, behind_) * step(0, behind_) * smoothstep(.014 * (1 - behind_ / .5), 0, across);
+                        glow += (_ColorB.rgb * smoothstep(.028, 0, length(rel)) * 1.4 + lerp(_ColorB.rgb, _ColorA.rgb, saturate(behind_ * 4)) * tail) * smoothstep(1, .7, age);
+                    }
+                    float ash = fbm(p * float2(1.5, 2.6) + float2(t * .2, fbm(p * 2 - t * .08) * 1.4));
+                    color *= .8 + .4 * smoothstep(.3, .7, ash);
+                    glow += _ColorA.rgb * smoothstep(.5, .9, ash) * .16;
+                    float2 q = float2(p.x - t * .1, p.y);
+                    glow += _ColorB.rgb * (motes(q, 8, .16, t) + motes(q + 3.3, 13, .27, t)) * 1.05;
+                } else if (_Style > 15.5) {
+                    // Snow blows through the canyon, and the dead rise from their bones. The more there are, the more light.
+                    float power = .45 + .55 * _Heat;
+                    float2 sky = p - float2(_Aspect * .5, 1.25);
+                    float ray = noise(float2(atan2(sky.x, -sky.y) * 11 + t * .09, t * .08)) * noise(float2(atan2(sky.x, -sky.y) * 24 - t * .07, 4));
+                    glow += _ColorB.rgb * smoothstep(.15, .62, ray) * .2 * smoothstep(2.6, .3, length(sky));
+                    float mist = fbm(p * float2(1.1, 3.2) + float2(-t * .2, fbm(p * 2 - t * .08) * 1.2));
+                    glow += _ColorA.rgb * smoothstep(.44, .9, mist) * .26;
+                    for (int n = 0; n < 3; n++) {
+                        // A winding body with a head, like a dragon made of light.
+                        float clock = t * (.1 + n * .017) + n * .37, slot = floor(clock), age = frac(clock);
+                        float place = _Aspect * (.12 + .76 * hash(float2(slot, n + 2.6)));
+                        float head = age * 1.75 - .2, below = head - p.y;
+                        float body = step(0, below) * smoothstep(.62, .05, below);
+                        float x = place + sin(p.y * 7 + n * 2 + t * .8) * .07 + sin(p.y * 3 - t * .5) * .05;
+                        float thick = .012 + .02 * smoothstep(.0, .1, below) * smoothstep(.6, .15, below);
+                        float d = abs(p.x - x);
+                        float top = length((p - float2(x, head)) * float2(1, .7));
+                        float wings = smoothstep(.02, 0, abs(d * .55 - (below - .12) * .8 - .02 * sin(t * 5 + n))) * smoothstep(.17, .04, d) * step(.1, below);
+                        glow += (_ColorB.rgb * smoothstep(thick, 0, d) * body + _ColorA.rgb * smoothstep(.13, 0, d) * body * .45 + _ColorB.rgb * smoothstep(.03, 0, top) + _ColorB.rgb * wings * .5) * power * smoothstep(1, .75, age) * .75;
+                    }
+                    float pale = smoothstep(.55, .9, max(art.g, art.b));
+                    glow += _ColorA.rgb * pale * (.06 + .14 * power * (.5 + .5 * sin(t * 1.1)));
+                    float2 q = float2(p.x + t * .22, -p.y);
+                    glow += float3(.85, .95, 1) * (motes(q, 8, .12, t) + motes(q * 1.1 + 4.4, 14, .2, t)) * .75;
+                } else if (_Style > 14.5) {
+                    // Lava runs between the nests. The eggs glow with a heartbeat, each in its own time.
+                    float warm = saturate((art.r - art.b) * 1.6) * smoothstep(.3, .8, art.r);
+                    float flow = fbm(float2(p.x * 5 + sin(p.y * 7) * .3, p.y * 6 + t * .7));
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, smoothstep(.45, .8, flow)) * warm * (.1 + .5 * smoothstep(.35, .75, flow));
+                    float2 nest = floor(p * 3.2);
+                    float clock = frac(t * (.42 + .1 * hash(nest + 1.1)) + hash(nest));
+                    float beat = exp(-clock * 7) + .6 * exp(-frac(clock + .78) * 9);
+                    float2 inside = abs(frac(p * 3.2) - .5);
+                    glow += _ColorB.rgb * warm * beat * smoothstep(.5, .3, max(inside.x, inside.y)) * 1.1;
+                    float steam = fbm(float2(p.x * 1.9, p.y * 1.6 - t * .2) + fbm(p * 2.4 - t * .07) * 1.4);
+                    glow += lerp(float3(.6, .72, .72), _ColorA.rgb, .3) * smoothstep(.48, .92, steam) * .22;
+                    float2 roof = p - float2(_Aspect * .5, 1.35);
+                    float ray = noise(float2(atan2(roof.x, -roof.y) * 12 + t * .07, t * .07)) * noise(float2(atan2(roof.x, -roof.y) * 25 - t * .05, 5));
+                    glow += float3(.55, .78, .78) * smoothstep(.17, .64, ray) * .17 * smoothstep(2.2, .3, length(roof));
+                    glow += _ColorB.rgb * (motes(p, 7, .06, t) + motes(p + 4.7, 12, .11, t)) * .9;
+                } else if (_Style > 13.5) {
+                    // Far above a weapon charges. The closer the shot, the hotter the wound in the ground.
+                    float2 q = p - float2(_Aspect * .5, .3);
+                    float breath = .5 + .5 * sin(t * lerp(1.2, 4.5, _Heat));
+                    float beam = abs(q.x + (noise(float2(t * 9, 1)) - .5) * .004);
+                    float down = noise(float2(p.x * 20, p.y * 3 + t * 5));
+                    glow += _ColorB.rgb * smoothstep(.035 + .05 * _Heat, 0, beam) * smoothstep(-.12, .05, q.y) * (.25 + .35 * _Heat + .25 * down);
+                    glow += _ColorA.rgb * smoothstep(.45, 0, beam) * smoothstep(-.3, .4, q.y) * (.06 + .1 * _Heat);
+                    float ground = length(q * float2(.8, 2.4));
+                    float red = saturate((art.r - art.b) * 1.7) * smoothstep(.15, .6, art.r);
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, red * _Heat * .5) * red * (.12 + (.2 + .45 * _Heat) * breath);
+                    float wave = 1 - frac(t * lerp(.2, .5, _Heat));
+                    glow += _ColorA.rgb * smoothstep(.05, 0, abs(ground - wave * 1.6)) * (1 - wave) * lerp(.2, .6, _Heat);
+                    float cloud = fbm(p * float2(1.5, 2.6) + float2(t * .1, fbm(p * 2 - t * .07) * 1.5));
+                    color *= .78 + .45 * smoothstep(.3, .7, cloud);
+                    glow += _ColorA.rgb * smoothstep(.5, .9, cloud) * lerp(.05, .12, _Heat);
+                    glow += _ColorB.rgb * (motes(p, 8, .12, t) + motes(p + 2.9, 13, .2, t)) * (.3 + .6 * _Heat);
+                } else if (_Style > 12.5) {
+                    // Molten metal runs down the hall. Steam rises, and machines weld something together.
+                    float warm = saturate((art.r - art.b) * 1.7) * smoothstep(.3, .8, art.r);
+                    float flow = fbm(float2(p.x * 5 + sin(p.y * 6) * .3, p.y * 7 + t * .9));
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, smoothstep(.45, .8, flow)) * warm * (.12 + .95 * smoothstep(.32, .75, flow));
+                    float2 q = float2(p.x * 1.9, p.y * 1.5 - t * .22);
+                    float steam = fbm(q + fbm(q * 1.5 - t * .08) * 1.4);
+                    glow += lerp(float3(.55, .6, .62), _ColorA.rgb, .35) * smoothstep(.47, .92, steam) * .22;
+                    float2 roof = p - float2(_Aspect * .5, 1.5);
+                    float ray = noise(float2(atan2(roof.x, -roof.y) * 12 + t * .06, t * .07)) * noise(float2(atan2(roof.x, -roof.y) * 25 - t * .05, 5));
+                    glow += float3(.55, .72, .75) * smoothstep(.17, .6, ray) * .22 * smoothstep(2.2, .4, length(roof));
+                    glow += welding(p, t, 0) + welding(p, t * 1.13, 1) + welding(p, t * .9, 2);
+                    glow += _ColorB.rgb * (motes(p, 8, .13, t) + motes(p + 3.3, 12, .22, t)) * .8;
+                } else if (_Style > 11.5) {
+                    // Lightning feeds the towers, and the current runs over the plain.
+                    float flash = 0;
+                    for (int n = 0; n < 3; n++) {
+                        float clock = t * .33 + n * .37, slot = floor(clock), age = frac(clock);
+                        float seed = hash(float2(slot, n * 5.1 + 1.3));
+                        float now = exp(-age * 5) * (.45 + .55 * step(.35, noise(float2(t * 25, n * 9))));
+                        glow += lerp(_ColorA.rgb, _ColorB.rgb, .6) * bolt(p, (.08 + .84 * seed) * _Aspect, seed * 9 + floor(age * 8) * .31) * now * 1.1;
+                        flash += now;
+                    }
+                    float blue = saturate((art.b - art.r) * 1.6) * smoothstep(.3, .8, art.b);
+                    glow += _ColorA.rgb * flash * (.05 + .25 * blue);
+                    glow += _ColorB.rgb * blue * (.1 + .3 * noise(float2(t * 11, 4)));
+                    // Pulses along wires that hang from one side to the other.
+                    for (int k = 0; k < 3; k++) {
+                        float hang = .2 + k * .085 + .05 * cos(p.x * 5.5 + k * 1.7);
+                        float wire = smoothstep(.007, 0, abs(p.y - hang));
+                        float run = pow(.5 + .5 * sin((p.x * .55 * (k == 1 ? -1 : 1) - t * (.3 + k * .07) + k * .3) * 6.28318), 24);
+                        glow += _ColorA.rgb * wire * .1 + _ColorB.rgb * smoothstep(.014, 0, abs(p.y - hang)) * run * .7;
+                    }
+                    float cloud = fbm(p * float2(1.3, 2.6) + float2(-t * .09, fbm(p * 2 + t * .05) * 1.4));
+                    color *= .75 + .5 * smoothstep(.3, .7, cloud);
+                    glow += _ColorA.rgb * smoothstep(.48, .9, cloud) * .2;
+                    glow += _ColorB.rgb * (motes(p, 9, .05, t) + motes(p + 4.7, 14, .08, t)) * .6;
                 } else if (_Style > 10.5) {
                     // Souls rise out of the well like sparks from a fire, and light moves over the stone.
                     float2 well = (p - float2(_Aspect * .5, .3)) * float2(.62, 1.5);

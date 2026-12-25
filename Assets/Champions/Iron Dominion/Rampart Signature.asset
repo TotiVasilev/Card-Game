@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
+  m_Name: Rampart Signature
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  displayName: The Aegis Core
+  signature: 1
+  requiredChampionId: rampart
+  cardArtwork: {fileID: 21300000, guid: 7886f8db37287ec47b356c284b018bc9, type: 3}
+  slotIcon: {fileID: 21300000, guid: 7886f8db37287ec47b356c284b018bc9, type: 3}
+  faction: Iron Dominion
+  flavorText: It has been humming since before the first city.
+  attackBonus: 1
+  defenseBonus: 3
+  effect: 

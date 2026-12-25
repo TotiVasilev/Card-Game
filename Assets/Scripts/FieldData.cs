@@ -16,6 +16,12 @@ public abstract class FieldData : SupportData {
     // The same for defense. A champion that loses it again is never defeated by that.
     public virtual int DefenseBonus(FieldInPlay field, ChampionInPlay champion) => 0;
 
+    // Damage that an attack of this champion does on top. FieldInPlay.UsesThisTurn counts the attacks that had it.
+    public virtual int AttackDamage(FieldInPlay field, ChampionInPlay attacker) => 0;
+
+    // Called when a champion of its owner has evolved.
+    public virtual void OnEvolved(MatchState match, FieldInPlay field, ChampionInPlay champion, AbilityUse use) { }
+
     // Damage that both champions take on top in every fight, no matter whose they are.
     public virtual int FightDamage => 0;
 

@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5364fd823b1c9084db9fb22fc4f47c0b, type: 3}
+  m_Name: Iron Dominion
+  m_EditorClassIdentifier: Assembly-CSharp::DeckData
+  displayName: Iron Dominion
+  description: Machines from a war that everyone has forgotten. They haven't, and they are waking up.
+  cover: {fileID: 11400000, guid: 8da4e7418c0baeb49a4cfcfbca3b7af5, type: 2}
+  coverFocus: 0.7
+  cards:
+  - {fileID: 11400000, guid: 8da4e7418c0baeb49a4cfcfbca3b7af5, type: 2}
+  - {fileID: 11400000, guid: 4b0ea55e09093db4b8fa387c51f7a79c, type: 2}
+  - {fileID: 11400000, guid: 17322c3fdb7b036449c686919be7ecf0, type: 2}
+  - {fileID: 11400000, guid: 27dc0f6fa055ddd448f77e726e645376, type: 2}
+  - {fileID: 11400000, guid: 9eb59f7ae71ed1149bac78fcc8881aca, type: 2}
+  - {fileID: 11400000, guid: 089ecca302f29294595769be2ffae895, type: 2}
+  - {fileID: 11400000, guid: 2967cc0b34f157a429cb74037c2ed769, type: 2}
+  - {fileID: 11400000, guid: 57ae20f401155654dad7cf895454da3e, type: 2}
+  - {fileID: 11400000, guid: 3b99954cfe022eb4387fbf308ef333df, type: 2}
+  - {fileID: 11400000, guid: 75ddcdbff8f4b1a45925892ea0ecbb93, type: 2}
+  - {fileID: 11400000, guid: b165558ca19730c41a6a5a292b07ab07, type: 2}
+  - {fileID: 11400000, guid: 49a8005664503174f901d01390591412, type: 2}
+  - {fileID: 11400000, guid: 95162083d6700ed4bab9f658aa92af94, type: 2}
+  - {fileID: 11400000, guid: 040657a6d14e1444f966f2c06d7cfc53, type: 2}
+  - {fileID: 11400000, guid: e6180eee2d8762642b91467923cc1849, type: 2}
+  - {fileID: 11400000, guid: 963c5e6022e130e4cad947e462bfeddf, type: 2}
+  - {fileID: 11400000, guid: 5bcbcc5d40adbec49b9a89b26cfa1707, type: 2}
+  - {fileID: 11400000, guid: 5eca6f11da5b0d24fb793228c9caf631, type: 2}
+  - {fileID: 11400000, guid: a8c0ff86beb25434f92ac8d8a5ca1937, type: 2}
+  - {fileID: 11400000, guid: 442ce121135b6534ebaaa3b6aba2ef27, type: 2}
+  - {fileID: 11400000, guid: 9a08952d3597f904a800670e5ff04c73, type: 2}
+  - {fileID: 11400000, guid: 22b7522d217ded143b884c4609358353, type: 2}
+  - {fileID: 11400000, guid: cbd01f481c679e044a192637939381b8, type: 2}
+  - {fileID: 11400000, guid: fbef8e0dc92caae45a6931d1164ad7c1, type: 2}
+  - {fileID: 11400000, guid: 5dca40263c0b8a143ba1dc8b3dacf5d7, type: 2}
+  - {fileID: 11400000, guid: b6eeeee758c8f924cadd96c3fdd8b751, type: 2}
+  - {fileID: 11400000, guid: a09d077b5024f564f87061fc8a68093f, type: 2}
+  - {fileID: 11400000, guid: d10bcd2f3cc864f45b6ea5305b4360b6, type: 2}
+  - {fileID: 11400000, guid: d65ffeafc55a99b4393b11126fd0c440, type: 2}
+  - {fileID: 11400000, guid: 5ca6d8e70ef5a4543a9bb808236aa404, type: 2}
+  - {fileID: 11400000, guid: 139f4501c8f409647916272ada0aa3c0, type: 2}
+  - {fileID: 11400000, guid: 5a7820b7e5a1f4b40b092fe5cad8196d, type: 2}
+  - {fileID: 11400000, guid: 98326797f20d944449fc4d41f6ecd833, type: 2}
+  - {fileID: 11400000, guid: 32f2937ed73b74342b0e319e8c372cc3, type: 2}

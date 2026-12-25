@@ -20,6 +20,8 @@ public class ScreenLook : ScriptableObject {
     [Header("Ornaments")]
     public Sprite attackGem;
     public Sprite defenseGem, gem, gemRim, supportSeal, fieldSeal, equipmentSeal;
+    [Tooltip("Takes the colors out of what an empty item slot shows.")]
+    public Material emptySlot;
     [Tooltip("The shape and the rim of a round picture.")]
     public Sprite medallion, medallionRim;
     [Header("Troops")]

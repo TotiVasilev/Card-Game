@@ -108,18 +108,23 @@ public static class OpponentBrain {
 
     static float Score(MatchState match, ChampionInPlay attacker, ChampionInPlay target) {
         // A defeat is worth the whole champion. Damage that does not defeat is worth half of the share it removes.
-        float Harm(ChampionInPlay victim, int damage) =>
-            victim.Warded ? 0 : Worth(victim) * (damage >= victim.Health ? 1 : .5f * damage / victim.Health);
+        // One that stands up again has only lost its spare life.
+        float Harm(ChampionInPlay victim, int damage) {
+            damage -= victim.Shield;
+            return victim.Warded || damage <= 0 ? 0
+                : Worth(victim) * (damage < victim.Health ? .5f * damage / victim.Health : victim.WillReboot ? .6f : 1);
+        }
         // Somebody else may step in front of the target.
         target = match.DefenderOf(attacker, target, out int dealt);
         int taken = match.DamageBack(attacker, target) + MatchState.Reflected(target);
         float spread = MatchState.SplashTargets(attacker, target).Sum(c => Harm(c, attacker.Ability.Splash(attacker)));
-        return spread + Harm(target, dealt) + Poisoning(attacker, target, dealt) - .9f * (Harm(attacker, taken) + Poisoning(target, attacker, taken));
+        float burned = LifeWorth * MatchState.BurnsThrough(attacker, target, dealt) / match.Inactive.Life;
+        return spread + burned + Harm(target, dealt) + Poisoning(attacker, target, dealt) - .9f * (Harm(attacker, taken) + Poisoning(target, attacker, taken));
     }
 
     // Poison will take some turns of health from a victim that survives the hit.
     static float Poisoning(ChampionInPlay source, ChampionInPlay victim, int damage) =>
-        !source.Ability || victim.Warded || damage <= 0 || damage >= victim.Health ? 0 : 2 * System.Math.Max(0, source.Ability.Poison(source) - victim.Poison);
+        !source.Ability || victim.Warded || damage <= victim.Shield || victim.FallsTo(damage) ? 0 : 2 * System.Math.Max(0, source.Ability.Poison(source) - victim.Poison);
 
     // Abilities grow with every form, so evolved champions are worth more than their numbers.
     static float Worth(ChampionInPlay champion) => champion.Attack + champion.Health + (champion.Ability ? 3 * (champion.Level + 1) : 0);

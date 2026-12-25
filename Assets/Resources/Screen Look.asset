@@ -27,6 +27,7 @@ MonoBehaviour:
   supportSeal: {fileID: 21300000, guid: 1783bde0aa92f0e43b4bfc5dc5308a91, type: 3}
   fieldSeal: {fileID: 21300000, guid: ad2d0739d63b26c43a12e523989462b2, type: 3}
   equipmentSeal: {fileID: 21300000, guid: d7b7a9bd5029f0f40a66cafddb0b7a4a, type: 3}
+  emptySlot: {fileID: 2100000, guid: 667a2a1ce17fdab4ab17192963e22dcc, type: 2}
   medallion: {fileID: 21300000, guid: a350d61f9e91f0148a0e57e97cde263e, type: 3}
   medallionRim: {fileID: 21300000, guid: d1e4a9a41c6075c478bdaab3398e67e1, type: 3}
   troopFrame: {fileID: 21300000, guid: e91d3fc558fabc64da7bc7a6642926b6, type: 3}

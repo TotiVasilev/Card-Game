@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Rampart
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: rampart
+  faction: Iron Dominion
+  isTroop: 0
+  baseForm:
+    displayName: Rampart
+    artwork: {fileID: 21300000, guid: 2fd900794de7b354391fd4e4f2deef6f, type: 3}
+    attack: 2
+    defense: 7
+    effect: At the start of your turn it gets a shield that absorbs 2 damage.
+  signatureForm:
+    displayName: Rampart
+    artwork: {fileID: 21300000, guid: a938df0d4ed70db4f845009e29b0ddf3, type: 3}
+    attack: 6
+    defense: 15
+    effect: At the start of your turn it gets a shield that absorbs 4 damage.
+  finalForm:
+    displayName: Rampart
+    artwork: {fileID: 21300000, guid: 234053f32002595468b4ca51c3236b67, type: 3}
+    attack: 12
+    defense: 28
+    effect: At the start of your turn it gets a shield that absorbs 8 damage.
+  ability: {fileID: 11400000, guid: 9e6b3f49096e40b488c1a9f72c8a7c5b, type: 2}
+  face: {x: 0.5, y: 0.24}
+  faceSize: 0.42
+  finalFormMaterial: {fileID: 2100000, guid: e180d5222c8fcbb4d91c9bbe829ae38c, type: 2}
+  auraColor: {r: 0.3, g: 0.68, b: 1, a: 1}

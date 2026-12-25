@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
+  m_Name: Matriarch Signature
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  displayName: The Hive Crown
+  signature: 1
+  requiredChampionId: matriarch
+  cardArtwork: {fileID: 21300000, guid: 66b94cf15a3ae2a4fa00e7818c047744, type: 3}
+  slotIcon: {fileID: 21300000, guid: 66b94cf15a3ae2a4fa00e7818c047744, type: 3}
+  faction: Iron Dominion
+  flavorText: Put it on, and a thousand eyes open.
+  attackBonus: 2
+  defenseBonus: 2
+  effect: 
