@@ -38,7 +38,7 @@ Shader "Cards/Card Sheen" {
 
             sampler2D _MainTex;
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
 
             v2f vert(appdata v) {
                 v2f o;
@@ -48,15 +48,15 @@ Shader "Cards/Card Sheen" {
                 return o;
             }
 
-            fixed4 _Shine;
+            float4 _Shine;
             float _Clock;
 
             // The sizes of the picture and of the card in it, and the seconds from corner to corner (also in CardLights).
             static const float2 Picture = float2(230, 350), Card = float2(190, 310);
             static const float Sweep = .9;
 
-            fixed4 frag(v2f i) : SV_Target {
-                fixed4 color = tex2D(_MainTex, i.uv) * i.color;
+            float4 frag(v2f i) : SV_Target {
+                float4 color = tex2D(_MainTex, i.uv) * i.color;
                 float t = _Clock / Sweep;
                 if (t < 0 || t > 1) return color;
 

@@ -15,6 +15,13 @@ public class HoldRing : MaskableGraphic {
         return ring;
     }
 
+    // Large enough to be seen around a finger.
+    public void FitFinger() {
+        if (!Phone.On) return;
+        radius = 66;
+        width = 10;
+    }
+
     protected override void Awake() {
         base.Awake();
         raycastTarget = false;

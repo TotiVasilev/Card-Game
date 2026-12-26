@@ -33,13 +33,15 @@ public class ExchangePage : MonoBehaviour {
     void Build(RectTransform page) {
         var area = new GameObject("Cards", typeof(RectTransform)).GetComponent<RectTransform>();
         area.SetParent(page, false);
-        area.sizeDelta = new Vector2(1220, 612);
+        float less = 800 - Phone.HeightOf(page), width = Phone.On ? Mathf.Max(1220, page.rect.width - 2 * Phone.EdgeOf(page) - 40) : 1220;
+        area.sizeDelta = new Vector2(width, 612 - less);
         area.anchoredPosition = new Vector2(0, -4);
 
-        var bar = ScreenLook.Add(page, "Bar", null, new Vector2(0, -356), new Vector2(1220, 66));
+        var bar = ScreenLook.Add(page, "Bar", null, new Vector2(0, -356 + less / 2), new Vector2(1220, 66));
         bar.color = new Color(.03f, .035f, .07f, .94f);
         look.AddFrame(bar.rectTransform, 3);
         words = look.Write(bar.transform, "", 20, new Vector2(-120, 0), new Vector2(900, 60), TextAnchor.MiddleLeft, Quiet);
+        Phone.Fit(words, 16);
         take = MenuButton.Create(bar.transform, "Take it", new Vector2(220, 48), 21, Take);
         take.Rect.anchoredPosition = new Vector2(484, 0);
         icon = ScreenLook.Add(bar.rectTransform, "Echo", look.echo, new Vector2(346, 0), Vector2.one * 44);

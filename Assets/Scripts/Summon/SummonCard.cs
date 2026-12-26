@@ -43,7 +43,7 @@ public class SummonCard : MonoBehaviour {
     Canvas canvas;
     int order;
 
-    public static SummonCard Create(SummonStage stage, Summoned result, CardView championPrefab, Func<CardData, Transform, GameObject> makeFace, int order) {
+    public static SummonCard Create(SummonStage stage, Summoned result, CardView championPrefab, Func<CardData, Transform, GameObject> makeFace, int order, bool many) {
         var root = SummonStage.Group("Card " + result.Card.CardName, stage.World);
         var card = root.gameObject.AddComponent<SummonCard>();
         card.stage = stage;
@@ -74,6 +74,8 @@ public class SummonCard : MonoBehaviour {
             view.ShowForm(champion, 2);
             front = view.gameObject;
         } else front = makeFace(result.Card, rect);
+        // Several cards at once are too small to read.
+        if (many && front.TryGetComponent<ClearFace>(out var clear)) clear.Always = true;
         card.motion = front.GetComponent<CardMotion>();
         card.motion.BecomePicture();
         card.motion.back.SetActive(true);

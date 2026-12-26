@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Video;
 
 // A painting made of many layers that are moved, turned and faded in every frame. All cards that show it share one
 // picture. The files are in "Resources/Living Pictures" in a folder with the name of the film: pages with all layers,
-// and a list of what to draw in each frame. They are only in memory while the film is needed.
+// and a list of what to draw in each frame. Films with too many large layers are a video instead. They are only in memory
+// while the film is needed.
 public class LivingFilm {
     // The films were made for this many pictures per second.
     const float Speed = 30;
@@ -19,7 +21,7 @@ public class LivingFilm {
     struct Frame { public int ticks; public Layer[] layers; }
 
     static readonly Dictionary<string, LivingFilm> films = new Dictionary<string, LivingFilm>();
-    static readonly int Film = Shader.PropertyToID("_Film");
+    static readonly int Film = Shader.PropertyToID("_Film"), Converted = Shader.PropertyToID("_Converted");
     static Material brush;
 
     readonly string name;
@@ -30,6 +32,8 @@ public class LivingFilm {
     int width, height, users, current, tickedAt = -1;
     float clock, unusedSince;
     RenderTexture screen;
+    VideoPlayer video;
+    long shown = -1;
 
     public Material Material { get; private set; }
     public bool Ready { get; private set; }
@@ -47,20 +51,28 @@ public class LivingFilm {
             film.Load();
         }
         // It starts from the beginning when nobody was watching.
-        if (film.users++ == 0 && film.Ready && Time.unscaledTime - film.unusedSince > .5f) film.Rewind();
+        if (film.users++ == 0) {
+            if (film.Ready && Time.unscaledTime - film.unusedSince > .5f) film.Rewind();
+            if (film.video) film.video.Play();
+        }
         return film;
     }
 
     public void Return() {
         if (--users > 0) return;
         unusedSince = Time.unscaledTime;
+        if (video) {
+            video.Pause();
+            if (!Ready) Unload();
+        }
         // Some were given back before they had finished loading.
-        foreach (var film in films.Values) if (film.users <= 0 && !film.Ready && film.loading.TrueForAll(l => l.isDone)) film.FinishLoading();
+        foreach (var film in films.Values) if (film.users <= 0 && !film.Ready && !film.video && film.loading.TrueForAll(l => l.isDone)) film.FinishLoading();
         foreach (var film in films.Values.Where(f => f.users <= 0 && f.Ready).OrderByDescending(f => f.unusedSince).Skip(KeepUnused).ToList()) film.Unload();
     }
 
     void Load() {
         string folder = "Living Pictures/" + name + "/" + name;
+        if (Resources.Load<VideoClip>(folder) is { } clip) { LoadVideo(clip); return; }
         using (var file = new BinaryReader(new MemoryStream(Resources.Load<TextAsset>(folder).bytes))) {
             width = file.ReadUInt16();
             height = file.ReadUInt16();
@@ -82,10 +94,46 @@ public class LivingFilm {
         for (int i = 0; i < pages.Length; i++) loading.Add(Resources.LoadAsync<Texture2D>(folder + " " + (i + 1)));
     }
 
+    // A video that can't be played never gets ready, so the painting just stays.
+    void LoadVideo(VideoClip clip) {
+        width = (int)clip.width;
+        height = (int)clip.height;
+        MakeScreen(1, RenderTextureReadWrite.sRGB, false);
+        Material.SetFloat(Converted, 1);
+        var player = new GameObject("Film " + name);
+        Object.DontDestroyOnLoad(player);
+        video = player.AddComponent<VideoPlayer>();
+        video.playOnAwake = false;
+        video.clip = clip;
+        video.isLooping = true;
+        video.audioOutputMode = VideoAudioOutputMode.None;
+        video.renderMode = VideoRenderMode.RenderTexture;
+        video.targetTexture = screen;
+        video.Play();
+    }
+
+    void TickVideo() {
+        if (video.frame < 0 || video.frame == shown) return;
+        shown = video.frame;
+        screen.GenerateMips();
+        Ready = true;
+    }
+
+    void MakeScreen(int scale, RenderTextureReadWrite colors, bool mips) {
+        screen = new RenderTexture(width * scale, height * scale, 0, RenderTextureFormat.ARGB32, colors) {
+            name = name, useMipMap = true, autoGenerateMips = mips, filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp
+        };
+        Material = new Material(Resources.Load<Material>("Living Picture")) { name = name };
+        Material.SetTexture(Film, screen);
+    }
+
     void Unload() {
         films.Remove(name);
         Ready = false;
-        foreach (var page in pages) if (page) Resources.UnloadAsset(page);
+        if (video) {
+            Resources.UnloadAsset(video.clip);
+            Object.Destroy(video.gameObject);
+        } else foreach (var page in pages) if (page) Resources.UnloadAsset(page);
         screen.Release();
         Object.Destroy(screen);
         Object.Destroy(Material);
@@ -103,16 +151,13 @@ public class LivingFilm {
             pieces[i].uv = new Rect(place.x / w, 1 - place.y / h, place.width / w, -place.height / h);
         }
         // Layers are mixed in the colors of the files, without any conversion, exactly as they were painted.
-        screen = new RenderTexture(width * Scale, height * Scale, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear) {
-            name = name, useMipMap = true, autoGenerateMips = true, filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp
-        };
-        Material = new Material(Resources.Load<Material>("Living Picture")) { name = name };
-        Material.SetTexture(Film, screen);
+        MakeScreen(Scale, RenderTextureReadWrite.Linear, true);
         Rewind();
         Ready = true;
     }
 
     void Rewind() {
+        if (video) { video.frame = 0; return; }
         clock = 0;
         current = 0;
         Draw();
@@ -121,6 +166,7 @@ public class LivingFilm {
     public void Tick() {
         if (tickedAt == Time.frameCount) return;
         tickedAt = Time.frameCount;
+        if (video) { TickVideo(); return; }
         if (!Ready) {
             if (loading.TrueForAll(l => l.isDone)) FinishLoading();
             return;

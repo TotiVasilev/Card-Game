@@ -37,6 +37,6 @@ MonoBehaviour:
   face: {x: 0.52, y: 0.32}
   faceSize: 0.24
   finalFormMaterial: {fileID: 2100000, guid: 4c0c9f694fff2da44b3331a3b3605db6, type: 2}
-  livingPicture: 
+  livingPicture: Majin Vegeta
   fullArt: 1
   auraColor: {r: 1, g: 0.6, b: 0.2, a: 1}

@@ -38,7 +38,7 @@ Shader "Cards/Card Edge" {
 
             sampler2D _MainTex;
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
 
             v2f vert(appdata v) {
                 v2f o;
@@ -69,7 +69,7 @@ Shader "Cards/Card Edge" {
             static const float2 Size = float2(460, 700);
             float distanceAt(float2 uv) { return (tex2D(_MainTex, uv).r - .5) * 64; }
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float2 p = i.uv * Size;
                 float t = _Time.y * _Speed;
                 float2 middle = i.uv - .5;
@@ -83,7 +83,7 @@ Shader "Cards/Card Edge" {
                     float tail = pow(run, 9) * smoothstep(1, .965, run);
                     float glow = exp(-away / 5) * (1 - smoothstep(8, 22, away)) * tail;
                     float core = smoothstep(3.2, .8, away) * pow(tail, 2);
-                    return fixed4(lerp(color, pale, core), saturate(glow * 1.1 + core) * i.color.a);
+                    return float4(lerp(color, pale, core), saturate(glow * 1.1 + core) * i.color.a);
                 }
                 // The outline is pushed around by rising noise, more to the outside than to the inside.
                 float2 rise = float2(0, -t * 46);
@@ -97,7 +97,7 @@ Shader "Cards/Card Edge" {
                 float halo = exp(-still / 10) * (1 - smoothstep(12, 29, still)) * .3;
                 float3 fire = lerp(color * .42, color, body);
                 fire = lerp(fire, pale, core);
-                return fixed4(fire, saturate(max(max(outer * .8, body), halo)) * i.color.a);
+                return float4(fire, saturate(max(max(outer * .8, body), halo)) * i.color.a);
             }
             ENDCG
         }

@@ -57,6 +57,7 @@ public partial class PrototypeGame {
     IEnumerator Teach() {
         if (!coach) {
             coach = Coach.Create(cardLayer.parent, false, "Skip tutorial", () => { Collection.Mine.Learn(false); OpenMenu(); });
+            Phone.Enlarge((RectTransform)coach.transform, 1.25f);
             // Below the panels that cover the table.
             coach.transform.SetSiblingIndex(details.transform.GetSiblingIndex());
         }

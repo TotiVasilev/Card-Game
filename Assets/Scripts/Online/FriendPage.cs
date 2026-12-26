@@ -17,6 +17,8 @@ public class FriendPage : MonoBehaviour {
     readonly Image[] boxes = new Image[CodeLength];
     string typed = "";
     float copied;
+    // The one that a phone shows on its screen.
+    TouchScreenKeyboard touch;
 
     public static FriendPage Create(RectTransform parent, FriendRoom room) {
         var root = new GameObject("Friend page", typeof(RectTransform));
@@ -65,6 +67,12 @@ public class FriendPage : MonoBehaviour {
             letters[i] = look.Write(joinPanel.transform, "", 38, place, new Vector2(54, 66), TextAnchor.MiddleCenter, ScreenLook.Cream);
             letters[i].font = look.body;
         }
+        if (Phone.On) {
+            var row = ScreenLook.Add((RectTransform)joinPanel.transform, "Type", null, new Vector2(0, -10), new Vector2(380, 80));
+            row.color = Color.clear;
+            row.raycastTarget = true;
+            row.gameObject.AddComponent<Button>().onClick.AddListener(OpenKeyboard);
+        }
         paste = AddButton(joinPanel, "Paste", new Vector2(-104, -112), new Vector2(190, 54), Paste);
         join = AddButton(joinPanel, "Join", new Vector2(104, -112), new Vector2(190, 54), () => {
             if (room.State == RoomState.Joining) room.Close();
@@ -84,16 +92,43 @@ public class FriendPage : MonoBehaviour {
 
     void OnEnable() => typed = "";
 
+    void OnDisable() {
+        if (touch != null) touch.active = false;
+        touch = null;
+    }
+
     void Update() {
         // Only while this screen is the one in front.
         if (room.State == RoomState.Closed && GetComponentInParent<CanvasGroup>().blocksRaycasts) ReadKeys();
         copied -= Time.unscaledDeltaTime;
+        // The keyboard of a phone covers the lower half of the screen. The boxes move up, to stay visible.
+        var panel = (RectTransform)joinPanel.transform;
+        panel.anchoredPosition = new Vector2(260, Mathf.MoveTowards(panel.anchoredPosition.y, touch != null ? 145 : 20, 900 * Time.unscaledDeltaTime));
         Show();
     }
 
     // ---------- Typing the code ----------
 
+    void OpenKeyboard() {
+        if (room.State != RoomState.Closed) return;
+        SoundPlayer.Play(Sound.CardPick);
+        touch = TouchScreenKeyboard.Open(typed, TouchScreenKeyboardType.ASCIICapable, false, false, false, false, "Room code");
+    }
+
+    void ReadTouchKeyboard() {
+        string before = typed;
+        typed = "";
+        Type(touch.text);
+        // Takes away letters that codes don't have.
+        if (before != typed && touch.text.Length > CodeLength) touch.text = typed;
+        if (touch.status == TouchScreenKeyboard.Status.Visible) return;
+        bool done = touch.status == TouchScreenKeyboard.Status.Done;
+        touch = null;
+        if (done) TryJoin();
+    }
+
     void ReadKeys() {
+        if (touch != null) { ReadTouchKeyboard(); return; }
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
         if (keyboard.ctrlKey.isPressed) {
@@ -140,7 +175,7 @@ public class FriendPage : MonoBehaviour {
         SetUsable(hostPanel, !joining);
         SetUsable(joinPanel, !hosting);
 
-        hostHint.text = state == RoomState.Waiting ? "Give this code to your friend.\nThe match starts when they join."
+        hostHint.text = state == RoomState.Waiting ? Phone.On ? "Give this code to your friend. You can\nleave the game to send it to them." : "Give this code to your friend.\nThe match starts when they join."
             : "You get a code to send to your friend.";
         code.text = state == RoomState.Waiting ? room.Code : state == RoomState.Opening ? "..." : "";
         create.gameObject.SetActive(!hosting);
@@ -149,7 +184,7 @@ public class FriendPage : MonoBehaviour {
         closeRoom.gameObject.SetActive(hosting);
         closeRoom.Rect.anchoredPosition = new Vector2(state == RoomState.Waiting ? 104 : 0, -112);
 
-        joinHint.text = joining ? "Joining the room..." : "Type the code your friend gave you.";
+        joinHint.text = joining ? room.HostIsOut ? "Your friend is not in the game right now.\nThe match starts when they are back." : "Joining the room..." : Phone.On ? "Tap here and type the code\nyour friend gave you." : "Type the code your friend gave you.";
         for (int i = 0; i < CodeLength; i++) {
             letters[i].text = i < typed.Length ? typed[i].ToString() : "";
             bool next = i == typed.Length && state == RoomState.Closed;

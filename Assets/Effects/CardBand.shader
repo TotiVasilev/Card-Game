@@ -40,7 +40,7 @@ Shader "Cards/Card Band" {
 
             sampler2D _MainTex;
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
 
             v2f vert(appdata v) {
                 v2f o;
@@ -52,10 +52,10 @@ Shader "Cards/Card Band" {
 
             float _Speed, _Glow, _Clock, _Life;
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float shape = tex2D(_MainTex, float2(i.uv.x - _Clock * _Speed, i.uv.y)).a;
                 float light = pow(.5 + .5 * sin(i.uv.x * 6.28318 - _Clock * .9), 6) * _Glow * _Life;
-                return fixed4(lerp(i.color.rgb, 1, saturate(light * .7)), shape * i.color.a * saturate(.62 + light * .5));
+                return float4(lerp(i.color.rgb, 1, saturate(light * .7)), shape * i.color.a * saturate(.62 + light * .5));
             }
             ENDCG
         }

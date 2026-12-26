@@ -42,7 +42,7 @@ Shader "Cards/Final Form" {
             #pragma target 3.0
             #include "FinalForm.cginc"
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float t = _Time.y * _Speed;
                 float2 uv = i.uv;
                 float2 scale = float2(_MainTex_TexelSize.z / _MainTex_TexelSize.w, 1);
@@ -56,7 +56,7 @@ Shader "Cards/Final Form" {
                 else if (_Style > 3.5) bend = (float2(noise(uv * 7 - float2(0, t * .9)), noise(uv * 7 + float2(9, t * .5))) - .5) * .012 * smoothstep(.14, .4, r);
                 else if (_Style > 2.5) bend = float2(sin(uv.y * 26 + t * 2), cos(uv.x * 20 + t * 1.6)) * .0045 * smoothstep(.12, .45, r);
 
-                fixed4 art = tex2D(_MainTex, uv + bend);
+                float4 art = tex2D(_MainTex, uv + bend);
                 float light = sqrt(dot(saturate(art.rgb), float3(.3, .59, .11)));
                 float behind = smoothstep(.1, .42, light);
                 float bright = smoothstep(.55, .95, light);
@@ -144,7 +144,7 @@ Shader "Cards/Final Form" {
                 // Screen blend keeps the painting visible under strong light.
                 float3 light3 = saturate(glow * _Strength);
                 float3 color = 1 - (1 - saturate(art.rgb)) * (1 - light3);
-                return fixed4(color * i.color.rgb, art.a * i.color.a);
+                return float4(color * i.color.rgb, art.a * i.color.a);
             }
             ENDCG
         }

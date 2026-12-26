@@ -40,7 +40,7 @@ Shader "Cards/Card Backdrop" {
 
             sampler2D _MainTex;
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
 
             v2f vert(appdata v) {
                 v2f o;
@@ -54,7 +54,7 @@ Shader "Cards/Card Backdrop" {
 
             // The red of the image is the width of the painting on the card, 1 when it fills its window. The green is the
             // part of the height of the window that it fills.
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 // A few taps on a small version of the picture. The picture needs mip maps for this.
                 float3 blur = 0;
                 for (int x = -1; x <= 1; x++)
@@ -71,7 +71,7 @@ Shader "Cards/Card Backdrop" {
                 float inside = smoothstep(bottom - .004, bottom + _Fade, i.uv.y) * smoothstep(top + .004, top - _Fade, i.uv.y);
                 float side = abs(i.uv.x - .5) * 2;
                 if (i.color.r < .99) inside *= smoothstep(i.color.r + .006, i.color.r - _Fade * 3, side);
-                return fixed4(blur * lerp(_Floor, _Light, down * down), (1 - inside) * i.color.a);
+                return float4(blur * lerp(_Floor, _Light, down * down), (1 - inside) * i.color.a);
             }
             ENDCG
         }

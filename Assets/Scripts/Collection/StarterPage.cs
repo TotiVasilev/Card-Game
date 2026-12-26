@@ -28,17 +28,20 @@ public class StarterPage : MonoBehaviour {
 
     void Build(RectTransform page, Action done) {
         var look = ScreenLook.Get;
-        look.Write(page, "Choose your first deck", 50, new Vector2(0, 336), new Vector2(900, 70), TextAnchor.MiddleCenter, ScreenLook.Cream);
+        // Closer together on a phone.
+        float high = Phone.HeightOf(page), less = 800 - high;
+        look.Write(page, "Choose your first deck", 50, new Vector2(0, 336 - less * .33f), new Vector2(900, 70), TextAnchor.MiddleCenter, ScreenLook.Cream);
         look.Write(page, "All of its cards are yours at once. You summon the rest with the crystals you earn by playing, and mix them as you like.", 18,
-            new Vector2(0, 288), new Vector2(1100, 30), TextAnchor.MiddleCenter, Quiet);
+            new Vector2(0, 288 - less * .29f), new Vector2(1100, 30), TextAnchor.MiddleCenter, Quiet);
 
         var decks = DeckList.Get.decks;
-        const float Gap = 12, Height = 400;
-        float width = Mathf.Min(170, (1200 - Gap * (decks.Count - 1)) / decks.Count);
-        for (int i = 0; i < decks.Count; i++) banners.Add(MakeBanner(page, decks[i], new Vector2((i - (decks.Count - 1) / 2f) * (width + Gap), 50), new Vector2(width, Height)));
+        const float Gap = 12;
+        float height = 400 - less * .32f, reach = Phone.On ? Mathf.Max(1200, page.rect.width - 2 * Phone.EdgeOf(page) - 60) : 1200;
+        float width = Mathf.Min(170, (reach - Gap * (decks.Count - 1)) / decks.Count);
+        for (int i = 0; i < decks.Count; i++) banners.Add(MakeBanner(page, decks[i], new Vector2((i - (decks.Count - 1) / 2f) * (width + Gap), 50 - less * .1f), new Vector2(width, height)));
 
-        title = look.Write(page, "", 36, new Vector2(0, -196), new Vector2(900, 50), TextAnchor.MiddleCenter, ScreenLook.Cream);
-        words = look.Write(page, "", 18, new Vector2(0, -238), new Vector2(980, 60), TextAnchor.MiddleCenter, Quiet);
+        title = look.Write(page, "", 36, new Vector2(0, -196 + less * .14f), new Vector2(900, 50), TextAnchor.MiddleCenter, ScreenLook.Cream);
+        words = look.Write(page, "", 18, new Vector2(0, -238 + less * .12f), new Vector2(980, 60), TextAnchor.MiddleCenter, Quiet);
         begin = MenuButton.Create(page, "Begin", new Vector2(300, 62), 28, () => {
             if (chosen == null) return;
             Collection.Mine.Start(chosen.deck);
@@ -46,7 +49,7 @@ public class StarterPage : MonoBehaviour {
             SoundPlayer.Play(Sound.FinalForm);
             done();
         });
-        begin.Rect.anchoredPosition = new Vector2(0, -316);
+        begin.Rect.anchoredPosition = new Vector2(0, -316 + less * .19f);
         Choose(null);
     }
 
@@ -90,7 +93,7 @@ public class StarterPage : MonoBehaviour {
     void Choose(Banner banner) {
         chosen = banner;
         title.text = banner == null ? "" : banner.deck.Title;
-        words.text = banner == null ? "Click a deck to look closer." : banner.deck.description + "\n" + string.Join("  •  ", banner.deck.cards.OfType<ChampionData>().Where(c => !c.isTroop).Select(c => c.CardName));
+        words.text = banner == null ? Phone.Words("Click a deck to look closer.") : banner.deck.description + "\n" + string.Join("  •  ", banner.deck.cards.OfType<ChampionData>().Where(c => !c.isTroop).Select(c => c.CardName));
         begin.Button.interactable = banner != null;
         begin.gameObject.SetActive(banner != null);
     }

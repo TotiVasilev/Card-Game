@@ -31,6 +31,7 @@ public class CardView : MonoBehaviour {
     void Awake() {
         defenseColor = defense.color;
         buffs = BuffColumn.Create(transform, GetComponent<CardMotion>().back.transform, effect.font);
+        ClearFace.Add(this, title, -4, 92, new[] { effect, faction }, attack, defense, attackBadge, defenseBadge);
     }
 
     // On cards that face the other player the numbers and their badges stay readable, even while turning. Otherwise a 6 would look like a 9.

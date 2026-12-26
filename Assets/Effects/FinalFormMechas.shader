@@ -58,7 +58,7 @@ Shader "Cards/Final Form Mechas" {
                 return smoothstep(.43, .49, max(dot(q, s * .5), q.x));
             }
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float t = _Time.y * _Speed;
                 float2 uv = i.uv;
                 float2 scale = float2(_MainTex_TexelSize.z / _MainTex_TexelSize.w, 1);
@@ -79,7 +79,7 @@ Shader "Cards/Final Form Mechas" {
                 else if (_Style < 3.5) bend = float2(noise(uv * float2(16, 9) - float2(0, t * 1.9)) - .5, 0) * .005 * smoothstep(.5, .15, r);
                 else bend = dir * sin(r * 22 + t * 3) * .0035 * smoothstep(.12, .4, r);
 
-                fixed4 art = tex2D(_MainTex, uv + bend);
+                float4 art = tex2D(_MainTex, uv + bend);
                 float light = sqrt(dot(saturate(art.rgb), float3(.3, .59, .11)));
                 float behind = smoothstep(.12, .42, light);
                 float bright = smoothstep(.55, .95, light);
@@ -210,7 +210,7 @@ Shader "Cards/Final Form Mechas" {
                 // Screen blend keeps the painting visible under strong light.
                 float3 light3 = saturate(glow * _Strength);
                 float3 color = 1 - (1 - saturate(art.rgb)) * (1 - light3);
-                return fixed4(color * i.color.rgb, art.a * i.color.a);
+                return float4(color * i.color.rgb, art.a * i.color.a);
             }
             ENDCG
         }

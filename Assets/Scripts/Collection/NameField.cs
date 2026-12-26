@@ -14,6 +14,8 @@ public class NameField : MonoBehaviour, IPointerClickHandler {
     string value = "", before = "";
     int longest;
     Keyboard heard;
+    // The one that a phone shows on its screen.
+    TouchScreenKeyboard touch;
 
     public static NameField Create(RectTransform parent, Vector2 position, Vector2 size, int longest) {
         var look = ScreenLook.Get;
@@ -24,7 +26,7 @@ public class NameField : MonoBehaviour, IPointerClickHandler {
         field.box = box;
         field.longest = longest;
         field.words = look.Write(box.transform, "", 22, new Vector2(0, 1), size - new Vector2(16, 0), TextAnchor.MiddleCenter, ScreenLook.Cream);
-        field.hint = look.Write(box.transform, "Click to rename", 12, new Vector2(0, -size.y / 2 - 9), size, TextAnchor.MiddleCenter, new Color(.72f, .72f, .78f, .8f));
+        field.hint = look.Write(box.transform, Phone.Words("Click to rename"), 12, new Vector2(0, -size.y / 2 - 9), size, TextAnchor.MiddleCenter, new Color(.72f, .72f, .78f, .8f));
         field.Paint();
         return field;
     }
@@ -39,7 +41,8 @@ public class NameField : MonoBehaviour, IPointerClickHandler {
         Typing = true;
         before = value;
         heard = Keyboard.current;
-        if (heard != null) heard.onTextInput += Hear;
+        if (TouchScreenKeyboard.isSupported) touch = TouchScreenKeyboard.Open(value, TouchScreenKeyboardType.Default, false, false, false, false, "", longest);
+        else if (heard != null) heard.onTextInput += Hear;
         SoundPlayer.Play(Sound.CardPick);
         Paint();
     }
@@ -53,6 +56,8 @@ public class NameField : MonoBehaviour, IPointerClickHandler {
     void Stop(bool keep) {
         if (heard != null) heard.onTextInput -= Hear;
         heard = null;
+        if (touch != null) touch.active = false;
+        touch = null;
         if (!Typing) return;
         Typing = false;
         if (!keep) return;
@@ -66,6 +71,13 @@ public class NameField : MonoBehaviour, IPointerClickHandler {
 
     void Update() {
         if (!Typing) return;
+        if (touch != null) {
+            value = touch.text;
+            if (value.Length > longest) value = value.Substring(0, longest);
+            if (touch.status == TouchScreenKeyboard.Status.Canceled) value = before;
+            if (touch.status != TouchScreenKeyboard.Status.Visible) Stop(true); else Paint();
+            return;
+        }
         var keyboard = Keyboard.current;
         var pointer = Pointer.current;
         bool elsewhere = pointer != null && pointer.press.wasPressedThisFrame && !RectTransformUtility.RectangleContainsScreenPoint(box.rectTransform, pointer.position.ReadValue(), box.canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : box.canvas.worldCamera);

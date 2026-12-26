@@ -163,7 +163,8 @@ public class CardMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public void OnDrag(PointerEventData e) {
         if (!Carried) return;
         RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)Rect.parent, e.position, e.pressEventCamera, out var point);
-        MoveTo(point, .8f);
+        // On a phone the card stays visible above the finger.
+        MoveTo(Phone.On ? point + new Vector2(0, 80) : point, .8f);
     }
 
     public void OnEndDrag(PointerEventData e) {

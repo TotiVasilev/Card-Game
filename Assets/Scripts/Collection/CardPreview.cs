@@ -41,10 +41,11 @@ public class CardPreview : MonoBehaviour {
         preview.group.blocksRaycasts = false;
         preview.group.alpha = 0;
         var cover = preview.gameObject.AddComponent<Image>();
-        cover.color = new Color(.008f, .01f, .025f, .985f);
+        cover.color = new Color(.008f, .01f, .025f, Phone.On ? .996f : .985f);
         preview.content = new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>();
         preview.content.SetParent(preview.transform, false);
         preview.ring = HoldRing.Create(page);
+        preview.ring.FitFinger();
         return preview;
     }
 
@@ -77,6 +78,13 @@ public class CardPreview : MonoBehaviour {
         SoundPlayer.Play(Sound.Page);
         foreach (Transform child in content) Destroy(child.gameObject);
 
+        if (Phone.On) {
+            ShowOnPhone(card);
+            transform.SetAsLastSibling();
+            ring.transform.SetAsLastSibling();
+            return;
+        }
+
         // As large as the page allows.
         var champion = ChampionOf(card);
         var page = ((RectTransform)transform).rect.size;
@@ -91,6 +99,75 @@ public class CardPreview : MonoBehaviour {
         look.Write(content, "Click anywhere to go back", 15, new Vector2(0, -page.y / 2 + 24), new Vector2(500, 26), TextAnchor.MiddleCenter, new Color(.6f, .6f, .68f));
         transform.SetAsLastSibling();
         ring.transform.SetAsLastSibling();
+    }
+
+    // The words are written in large letters beside the cards, because on the cards they would be too small.
+    void ShowOnPhone(CardData card) {
+        var area = (RectTransform)transform;
+        var champion = ChampionOf(card);
+        float wide = area.rect.width - 2 * Phone.EdgeOf(area) - 40, high = area.rect.height;
+        Text Say(string words, int size, float x, float y, float width, float height, TextAnchor anchor, Color color, bool sentence = true) {
+            var text = look.Write(content, words, size, new Vector2(x, y - height / 2), new Vector2(width, height), anchor, color);
+            if (sentence) text.font = look.body;
+            text.supportRichText = true;
+            Phone.Fit(text, 15);
+            return text;
+        }
+        Say("Tap anywhere to go back", 13, 0, -high / 2 + 34, 500, 30, TextAnchor.MiddleCenter, new Color(.6f, .6f, .68f));
+        if (!champion) {
+            float size = Mathf.Min(1.9f, (high - 96) / 322), middle = -wide / 2 + 105 * size + 30, left = middle + 105 * size + 40, room = wide / 2 - left;
+            Picture(makeFace(card, content), new Vector2(middle, 12), size, false);
+            float at = high / 2 - 70;
+            Say(card.CardName, 46, left, at, room, 62, TextAnchor.MiddleLeft, ScreenLook.Cream, false).rectTransform.anchoredPosition += Vector2.right * room / 2;
+            Say(About(card), 24, left, at - 64, room, 36, TextAnchor.MiddleLeft, Quiet).rectTransform.anchoredPosition += Vector2.right * room / 2;
+            Say(Tell(card), 31, left, at - 122, room, high - 320, TextAnchor.UpperLeft, Color.white).rectTransform.anchoredPosition += Vector2.right * room / 2;
+            Say(Explain(card, null), 22, left, -high / 2 + 128, room, 66, TextAnchor.LowerLeft, Quiet).rectTransform.anchoredPosition += Vector2.right * room / 2;
+            return;
+        }
+
+        // All forms side by side, each with what it does under it.
+        var signature = DeckList.Get.SignatureOf(champion);
+        var cards = new List<(string words, string effect, Func<GameObject> make)>();
+        void Form(string words, ChampionData.Form form, int level) => cards.Add((words, form.effect, () => {
+            var view = Instantiate(championPrefab, content);
+            view.ShowForm(champion, level);
+            return view.gameObject;
+        }));
+        Form("Base form", champion.baseForm, 0);
+        if (signature) cards.Add(("Its signature item", "Evolves " + champion.CardName + " into the next form.", () => makeFace(signature, content)));
+        Form("With this item", champion.signatureForm, 1);
+        Form("With any second item", champion.finalForm, 2);
+        const float Words = 172;
+        float step = Mathf.Min(370, wide / cards.Count), top = high / 2 - 8, faces = high - 8 - 88 - 34 - Words - 40, scale = Mathf.Min(step / 214, faces / 336);
+        Say(card.CardName + (champion.ability ? "  <color=#FFD27A>" + champion.ability.displayName + "</color>" : ""), 40, 0, top, wide, 52, TextAnchor.MiddleCenter, ScreenLook.Cream, false);
+        Say(About(card) + "  •  " + (Collection.Mine.Has(card) ? "Yours" : "Not yours yet"), 22, 0, top - 52, wide, 34, TextAnchor.MiddleCenter, Quiet);
+        for (int i = 0; i < cards.Count; i++) {
+            float x = (i - (cards.Count - 1) / 2f) * step;
+            Say(cards[i].words, 22, x, top - 88, step - 14, 32, TextAnchor.MiddleCenter, ScreenLook.Gold);
+            Picture(cards[i].make(), new Vector2(x, top - 122 - faces / 2), scale, true);
+            Say(cards[i].effect, 27, x, top - 122 - faces, step - 18, Words, TextAnchor.UpperCenter, Color.white);
+        }
+    }
+
+    static void Picture(GameObject face, Vector2 place, float scale, bool clear) {
+        face.GetComponent<CardMotion>().BecomePicture();
+        if (face.TryGetComponent<CardLights>(out var lights)) lights.InPlay = true;
+        if (face.TryGetComponent<ClearFace>(out var words)) words.Always = clear;
+        face.transform.localScale = Vector3.one * scale;
+        ((RectTransform)face.transform).anchoredPosition = place;
+    }
+
+    // Everything a card says about itself.
+    static string Tell(CardData card) {
+        string numbers = "", effect = "", story = "";
+        if (card is ChampionData champion) (numbers, story) = (champion.baseForm.attack + " attack, " + champion.baseForm.defense + " defense", champion.baseForm.effect);
+        else if (card is EquipmentData item) (numbers, effect, story) = ("+" + item.attackBonus + " attack, +" + item.defenseBonus + " defense", item.effect, item.flavorText);
+        else if (card is SupportData support) (effect, story) = (support.effectDescription, support.flavorText);
+        var parts = new List<string>();
+        if (!string.IsNullOrEmpty(numbers)) parts.Add("<color=#FFD27A>" + numbers + "</color>");
+        if (!string.IsNullOrEmpty(effect)) parts.Add(effect);
+        if (!string.IsNullOrEmpty(story)) parts.Add("<color=#B9B9C6><i>" + story + "</i></color>");
+        return string.Join("\n\n", parts);
     }
 
     // The champion whose forms belong to a card. Null for cards that stand alone.
@@ -164,6 +241,8 @@ public class CardPreview : MonoBehaviour {
         float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
         group.alpha = Mathf.MoveTowards(group.alpha, shown ? 1 : 0, dt * 8);
         group.blocksRaycasts = shown;
+        // Closed cards don't stay, because their films would go on playing.
+        if (!shown && group.alpha == 0 && content.childCount > 0) foreach (Transform child in content) Destroy(child.gameObject);
         content.localScale = Vector3.one * Mathf.Lerp(.94f, 1, group.alpha);
         var pointer = Pointer.current;
         // The press that opened it is still being held at first.

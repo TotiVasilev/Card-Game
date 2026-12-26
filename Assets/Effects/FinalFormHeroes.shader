@@ -86,7 +86,7 @@ Shader "Cards/Final Form Heroes" {
                 return bolt(p, hash(float2(slot, n + 1.3)) * 6.28318, hash(float2(slot + floor(age * 7), n)) * 9, width) * smoothstep(.62, .3, length(p)) * on;
             }
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float t = _Time.y * _Speed;
                 float2 uv = i.uv;
                 float2 scale = float2(_MainTex_TexelSize.z / _MainTex_TexelSize.w, 1);
@@ -108,7 +108,7 @@ Shader "Cards/Final Form Heroes" {
                     bend = float2(sin(uv.y * 24 - t * 5) + .6 * sin(uv.y * 41 - t * 7.3), 0) * .0035 * hair;
                 } else bend = (float2(noise(uv * 9 - float2(t * 2.6, 0)), noise(uv * 9 + float2(t * 2.2, 5))) - .5) * .014 * around(uv, float2(.1, .57), float2(.36, .3)) * smoothstep(.4, .2, uv.x);
 
-                fixed4 art = tex2D(_MainTex, uv + bend);
+                float4 art = tex2D(_MainTex, uv + bend);
                 float light = sqrt(dot(saturate(art.rgb), float3(.3, .59, .11)));
                 float2 p = (uv - _Center.xy) * scale;
                 float r = length(p);
@@ -220,7 +220,7 @@ Shader "Cards/Final Form Heroes" {
                 // Screen blend keeps the painting visible under strong light.
                 float3 light3 = saturate(glow * _Strength);
                 float3 color = 1 - (1 - saturate(art.rgb)) * (1 - light3);
-                return fixed4(color * i.color.rgb, art.a * i.color.a);
+                return float4(color * i.color.rgb, art.a * i.color.a);
             }
             ENDCG
         }

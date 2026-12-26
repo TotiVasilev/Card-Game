@@ -13,6 +13,6 @@ public class ButtonSound : MonoBehaviour, IPointerEnterHandler {
     }
 
     public void OnPointerEnter(PointerEventData e) {
-        if (button.interactable) SoundPlayer.Play(Sound.Hover);
+        if (button.interactable && !Phone.On) SoundPlayer.Play(Sound.Hover);
     }
 }

@@ -93,7 +93,7 @@ public class ScreenLook : ScriptableObject {
         text.rectTransform.sizeDelta = room;
         text.rectTransform.anchoredPosition = position;
         text.font = size >= headingFrom ? heading : body;
-        text.fontSize = size;
+        text.fontSize = Phone.Letters(size);
         text.alignment = anchor;
         text.color = color;
         text.text = words;

@@ -3,6 +3,7 @@ Shader "Cards/Living Picture" {
     Properties {
         [PerRendererData] _MainTex ("Painting", 2D) = "white" {}
         [HideInInspector] _Film ("Film", 2D) = "black" {}
+        [HideInInspector] _Converted ("Film is linear already", Float) = 0
         [HideInInspector] _StencilComp ("Stencil Comparison", Float) = 8
         [HideInInspector] _Stencil ("Stencil ID", Float) = 0
         [HideInInspector] _StencilOp ("Stencil Operation", Float) = 0
@@ -33,6 +34,7 @@ Shader "Cards/Living Picture" {
             #include "UnityCG.cginc"
 
             sampler2D _MainTex, _Film;
+            float _Converted;
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
 
@@ -46,7 +48,7 @@ Shader "Cards/Living Picture" {
 
             float4 frag(v2f i) : SV_Target {
                 float3 c = tex2D(_Film, i.uv).rgb;
-                c = c <= .04045 ? c / 12.92 : pow((c + .055) / 1.055, 2.4);
+                if (_Converted < .5) c = c <= .04045 ? c / 12.92 : pow((c + .055) / 1.055, 2.4);
                 return float4(c * i.color.rgb, i.color.a);
             }
             ENDCG

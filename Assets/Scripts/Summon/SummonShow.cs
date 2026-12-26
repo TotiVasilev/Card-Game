@@ -305,7 +305,7 @@ public class SummonShow : MonoBehaviour {
     // ---------- The cards arrive ----------
 
     void MakeCard(int index) {
-        var card = SummonCard.Create(stage, results[index], championPrefab, makeFace, index);
+        var card = SummonCard.Create(stage, results[index], championPrefab, makeFace, index, results.Count > 1);
         (card.Home, card.HomeTurn) = SeatOf(index, results.Count);
         card.Seat = card.Home;
         card.SeatTurn = card.HomeTurn;
@@ -604,8 +604,8 @@ public class SummonShow : MonoBehaviour {
         Spotlight(null);
         stage.Mood = Look.gate;
         int fresh = results.Count(r => r.IsNew);
-        Hint = results.Count == 1 ? fresh == 1 ? "New in your collection" : "You have this one already, so it became echoes"
-            : fresh == results.Count ? "All of them are new" : fresh == 0 ? "All of them became echoes" : fresh + (fresh == 1 ? " new card, the others became echoes" : " new cards, the others became echoes");
+        Hint = results.Count == 1 ? fresh == 1 ? "New in your collection" : Phone.On ? "It became echoes" : "You have this one already, so it became echoes"
+            : fresh == results.Count ? "All of them are new" : fresh == 0 ? "All of them became echoes" : Phone.On ? fresh + " new, " + (results.Count - fresh) + " became echoes" : fresh + (fresh == 1 ? " new card, the others became echoes" : " new cards, the others became echoes");
         foreach (var card in cards.Where(c => !c.Result.IsNew)) StartCoroutine(SendEchoes(card, .35f + .12f * cards.IndexOf(card)));
     }
 
@@ -668,6 +668,12 @@ public class SummonShow : MonoBehaviour {
         if (Now != Step.Finished) SoundPlayer.Hush(.4f);
         if (tunnel) stage.SetTunnel(tunnelColor, tunnelLight, 3);
 
+        Point();
+    }
+
+    // Finds the card at the pointer.
+    public void Point() {
+        if (Now == Step.Idle) return;
         var card = Now == Step.Opening || star || revealingAll ? null : Under();
         if (card && card.Busy || Frozen) card = null;
         if (card != Pointed) {

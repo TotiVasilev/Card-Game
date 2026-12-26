@@ -33,11 +33,11 @@ Shader "Cards/Field Arena" {
 
             sampler2D _MainTex;
             float4 _MainTex_TexelSize, _Origin;
-            half4 _ColorA, _ColorB;
+            float4 _ColorA, _ColorB;
             float _Style, _Focus, _Brightness, _Speed, _Aspect, _FadeTop, _Reveal, _Pulse, _Heat;
 
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
 
             v2f vert(appdata v) {
                 v2f o;
@@ -101,7 +101,7 @@ Shader "Cards/Field Arena" {
                 return smoothstep(.007, 0, d) + .16 * smoothstep(.09, 0, d);
             }
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float t = _Time.y * _Speed;
                 float2 p = float2(i.uv.x * _Aspect, i.uv.y);
 
@@ -560,7 +560,7 @@ Shader "Cards/Field Arena" {
                 float toMiddle = _FadeTop > .5 ? 1 - i.uv.y : i.uv.y;
                 float alpha = smoothstep(0, .13, toMiddle) * smoothstep(-.02, .06, edge);
                 color = 1 - (1 - saturate(color)) * (1 - saturate(glow));
-                return fixed4(color, alpha * i.color.a);
+                return float4(color, alpha * i.color.a);
             }
             ENDCG
         }

@@ -27,17 +27,70 @@ public class CardDetailView : MonoBehaviour {
             var icon = transform.Find(old);
             if (icon) icon.gameObject.SetActive(false);
         }
+        var mask = (RectTransform)artwork.transform.parent;
+        // On a tablet the text needs the space more than the painting does.
+        float less = Phone.On ? 36 : 0;
+        if (less > 0) {
+            artworkWindow.y -= less;
+            mask.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, mask.rect.height - less);
+            mask.anchoredPosition += Vector2.up * less / 2;
+            attack.rectTransform.anchoredPosition += Vector2.up * less;
+            defense.rectTransform.anchoredPosition += Vector2.up * less;
+        }
         attackGem = AddGem(look.attackGem, attack, -92, out attackLabel);
         defenseGem = AddGem(look.defenseGem, defense, 22, out defenseLabel);
-        var mask = (RectTransform)artwork.transform.parent;
         var frame = ScreenLook.Add((RectTransform)transform, "Frame", look.thinFrame, mask.anchoredPosition, mask.rect.size + Vector2.one * 4);
         frame.type = Image.Type.Sliced;
         crest = look.AddCrest((RectTransform)transform);
 
         var rect = body.rectTransform;
         bodyBottom = rect.anchoredPosition.y - rect.rect.height / 2;
-        bodyTop = rect.anchoredPosition.y + rect.rect.height / 2;
+        bodyTop = rect.anchoredPosition.y + rect.rect.height / 2 + less;
         bodyTopAlone = mask.anchoredPosition.y - mask.rect.height / 2 - 10;
+    }
+
+    // For phones: the painting is small and beside the name, and everything else is large enough to read.
+    public void BecomeLarge(Vector2 size) {
+        const float Art = 178, ArtHeight = 132, Edge = 18;
+        ((RectTransform)transform).sizeDelta = size;
+        float left = -size.x / 2 + Edge, top = size.y / 2 - Edge, beside = left + Art + 16, wide = size.x / 2 - Edge - beside;
+        void Put(Text text, float x, float y, float width, float height, int letters, TextAnchor anchor) {
+            text.rectTransform.anchoredPosition = new Vector2(x + width / 2, y - height / 2);
+            text.rectTransform.sizeDelta = new Vector2(width, height);
+            text.fontSize = letters;
+            text.alignment = anchor;
+        }
+        var mask = (RectTransform)artwork.transform.parent;
+        mask.sizeDelta = artworkWindow = new Vector2(Art, ArtHeight);
+        var frame = (RectTransform)transform.Find("Frame");
+        frame.sizeDelta = artworkWindow + Vector2.one * 4;
+        frame.anchoredPosition = mask.anchoredPosition = new Vector2(left + Art / 2, top - ArtHeight / 2);
+        crest.rectTransform.anchoredPosition = new Vector2(0, size.y / 2 - 2);
+
+        Put(title, beside, top, wide - 46, 56, 38, TextAnchor.MiddleLeft);
+        Put(subtitle, beside, top - 58, wide, 74, 24, TextAnchor.UpperLeft);
+        Phone.Fit(subtitle, 17);
+        var cross = (RectTransform)close.transform;
+        cross.anchoredPosition = new Vector2(size.x / 2 - 34, size.y / 2 - 34);
+        cross.localScale = Vector3.one * 1.6f;
+
+        float row = top - ArtHeight - 38, half = (size.x - 2 * Edge) / 2;
+        for (int i = 0; i < 2; i++) {
+            var (gem, number, label) = i == 0 ? (attackGem, attack, attackLabel) : (defenseGem, defense, defenseLabel);
+            float x = left + half * i;
+            gem.rectTransform.anchoredPosition = new Vector2(x + 28, row);
+            gem.rectTransform.sizeDelta = Vector2.one * 58;
+            Put(number, x - 2, row + 26, 60, 50, 32, TextAnchor.MiddleCenter);
+            Put(label, x + 66, row + 30, half - 70, 60, 25, TextAnchor.MiddleLeft);
+        }
+        bodyTopAlone = top - ArtHeight - 14;
+        bodyTop = row - 38;
+        bodyBottom = -size.y / 2 + Edge;
+        body.rectTransform.anchoredPosition = Vector2.zero;
+        body.rectTransform.sizeDelta = new Vector2(size.x - 2 * Edge, 100);
+        body.fontSize = body.resizeTextMaxSize = 29;
+        body.resizeTextMinSize = 18;
+        titleSize = 0;
     }
 
     // Moves a number into a gem and writes its name beside it.

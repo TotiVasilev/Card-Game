@@ -16,6 +16,7 @@ public static class GameOptions {
     // Always in the full resolution of the monitor. Without this the game starts in the size it had the last time,
     // and switching to fullscreen would only stretch the picture of the window.
     static void ApplyScreen() {
+        if (Phone.On) { ApplyPhone(); return; }
         int width = Display.main.systemWidth, height = Display.main.systemHeight;
         if (Fullscreen) Screen.SetResolution(width, height, FullScreenMode.FullScreenWindow);
         else Screen.SetResolution(width * 3 / 4, height * 3 / 4, FullScreenMode.Windowed);
@@ -25,6 +26,26 @@ public static class GameOptions {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void ApplyAtStart() => ApplyScreen();
 #endif
+
+    // Only on phones: less to draw, so the battery lasts longer and slow phones keep up.
+    public static bool Saver {
+        get => PlayerPrefs.GetInt("Battery saver", 0) == 1;
+        set {
+            PlayerPrefs.SetInt("Battery saver", value ? 1 : 0);
+            ApplyPhone();
+        }
+    }
+
+    static void ApplyPhone() {
+        // Phones only draw 30 pictures a second unless they are asked for more.
+        Application.targetFrameRate = Saver ? 30 : 60;
+        int wide = Mathf.Max(Display.main.systemWidth, Display.main.systemHeight), high = Mathf.Min(Display.main.systemWidth, Display.main.systemHeight);
+        // Every point of the screen, unless the player wants to save the battery. Only screens with far more points than an
+        // eye can see get fewer.
+        float share = Mathf.Min(1, (Saver ? 720f : 1440) / high);
+        int width = Mathf.RoundToInt(wide * share), height = Mathf.RoundToInt(high * share);
+        if (Screen.width != width || Screen.height != height) Screen.SetResolution(width, height, true);
+    }
 
     public static bool ScreenShake {
         get => PlayerPrefs.GetInt("Screen shake", 1) == 1;

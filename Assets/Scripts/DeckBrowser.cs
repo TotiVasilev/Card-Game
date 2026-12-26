@@ -105,7 +105,18 @@ public class DeckBrowser : MonoBehaviour {
         var away = start.gameObject.AddComponent<Button>();
         away.transition = Selectable.Transition.None;
         away.onClick.AddListener(() => CloseStart());
+        var choices = new List<DeckData> { null };
+        choices.AddRange(DeckList.Get.decks);
+        int columns = 4;
+        var tile = new Vector2(236, 156);
         var size = new Vector2(1030, 640);
+        if (Phone.On) {
+            // Lower, and wider if there is room.
+            size.y -= 800 - Phone.HeightOf(page);
+            columns = Mathf.Clamp(Mathf.FloorToInt((page.rect.width - 2 * Phone.EdgeOf(page) - 40) / (tile.x + 14)), 4, 6);
+            size.x = columns * (tile.x + 14) + 30;
+            tile.y = Mathf.Min(156, (size.y - 124) / Mathf.Ceil(choices.Count / (float)columns) - 12);
+        }
         var panel = ScreenLook.Add(start, "Panel", null, new Vector2(0, -36), size);
         panel.color = new Color(.03f, .035f, .07f);
         panel.raycastTarget = true;
@@ -116,12 +127,8 @@ public class DeckBrowser : MonoBehaviour {
         var close = MenuButton.Create(panel.transform, "Close", new Vector2(110, 38), 17, () => CloseStart());
         close.Rect.anchoredPosition = new Vector2(size.x / 2 - 72, size.y / 2 - 36);
 
-        var choices = new List<DeckData> { null };
-        choices.AddRange(DeckList.Get.decks);
-        const int Columns = 4;
-        var tile = new Vector2(236, 156);
         for (int i = 0; i < choices.Count; i++) {
-            var place = new Vector2((i % Columns - (Columns - 1) / 2f) * (tile.x + 14), size.y / 2 - 190 - i / Columns * (tile.y + 12));
+            var place = new Vector2((i % columns - (columns - 1) / 2f) * (tile.x + 14), size.y / 2 - 112 - tile.y / 2 - i / columns * (tile.y + 12));
             AddStart(panel.rectTransform, choices[i], place, tile);
         }
         SoundPlayer.Play(Sound.Page);
@@ -143,11 +150,12 @@ public class DeckBrowser : MonoBehaviour {
             picture.uvRect = new Rect(0, Mathf.Clamp(deck.coverFocus - height / 2, 0, 1 - height), 1, height);
             picture.color = have > 0 ? Color.white : new Color(.35f, .35f, .4f);
         }
-        var plate = ScreenLook.Add(tile.rectTransform, "Plate", null, new Vector2(0, deck ? -size.y / 2 + 29 : 0), new Vector2(size.x, 58));
+        float high = Phone.On ? 64 : 58;
+        var plate = ScreenLook.Add(tile.rectTransform, "Plate", null, new Vector2(0, deck ? -size.y / 2 + high / 2 : 0), new Vector2(size.x, high));
         plate.color = deck ? new Color(.015f, .02f, .045f, .88f) : Color.clear;
-        look.Write(plate.transform, deck ? deck.Title : "Empty deck", 22, new Vector2(0, 11), new Vector2(size.x - 20, 30), TextAnchor.MiddleCenter, ScreenLook.Cream);
-        look.Write(plate.transform, !deck ? "Choose every card yourself" : have == deck.cards.Count ? "All " + have + " cards" : "Your " + have + " of " + deck.cards.Count + " cards", 15,
-            new Vector2(0, -14), new Vector2(size.x - 20, 24), TextAnchor.MiddleCenter, have > 0 || !deck ? Quiet : new Color(1, .6f, .5f));
+        Phone.Fit(look.Write(plate.transform, deck ? deck.Title : "Empty deck", 22, new Vector2(0, Phone.On ? 15 : 11), new Vector2(size.x - 16, 32), TextAnchor.MiddleCenter, ScreenLook.Cream), 15);
+        Phone.Fit(look.Write(plate.transform, !deck ? "Choose every card yourself" : have == deck.cards.Count ? "All " + have + " cards" : "Your " + have + " of " + deck.cards.Count + " cards", 15,
+            new Vector2(0, -14), new Vector2(size.x - 16, Phone.On ? 28 : 24), TextAnchor.MiddleCenter, have > 0 || !deck ? Quiet : new Color(1, .6f, .5f)), 15);
         var frame = ScreenLook.Add(tile.rectTransform, "Frame", look.thinFrame, Vector2.zero, size + Vector2.one * 6);
         frame.type = Image.Type.Sliced;
         var calm = new Color(.55f, .55f, .62f);
@@ -240,6 +248,8 @@ public class DeckBrowser : MonoBehaviour {
             picture.uvRect = new Rect(0, Mathf.Clamp(deck.coverFocus - height / 2, 0, 1 - height), 1, height);
             var fade = ScreenLook.Add(banner, "Fade", look.fade, new Vector2((Width - PictureWidth) / 2 - PictureWidth * .2f - 1, 0), new Vector2(PictureWidth * .6f + 2, BannerHeight));
             fade.color = new Color(Dark.r, Dark.g, Dark.b, 1);
+            // The larger words of a phone reach further into the painting, so it is darker behind them.
+            if (Phone.On) ScreenLook.Add(banner, "Deep fade", look.fade, new Vector2((Width - PictureWidth) / 2 - 1, 0), new Vector2(PictureWidth + 2, BannerHeight)).color = fade.color;
         }
         entry.frame = ScreenLook.Add(banner, "Frame", look.thinFrame, Vector2.zero, new Vector2(Width + 6, BannerHeight + 6));
         entry.frame.type = Image.Type.Sliced;
@@ -247,12 +257,15 @@ public class DeckBrowser : MonoBehaviour {
         entry.arrow = ScreenLook.Add(banner, "Gem", look.gem, new Vector2(-Width / 2 + 46, 34), Vector2.one * 30);
         entry.arrow.color = deck.cover ? deck.cover.auraColor : ScreenLook.Gold;
         ScreenLook.Add(entry.arrow.rectTransform, "Rim", look.gemRim, Vector2.zero, Vector2.one * 33);
-        void Line(string words, int size, float y, Color color) =>
-            look.Write(banner, words, size, new Vector2(-Width / 2 + 78 + 310, y), new Vector2(620, 40), TextAnchor.MiddleLeft, color);
-        Line(deck.Title, 40, 36, ScreenLook.Cream);
-        Line(deck.IsOwn ? "Your own deck" + (deck.Problems().Count > 0 ? "   <color=#FF8C6B>" + deck.Problems()[0] + "</color>" : "") : deck.description, 16, -2, Quiet);
+        // The small lines are larger on a phone and take all the room up to the button.
+        void Line(string words, int size, float y, Color color) {
+            float room = Phone.On && size < 27 ? 800 : 620;
+            Phone.Fit(look.Write(banner, words, size, new Vector2(-Width / 2 + 78 + room / 2, y), new Vector2(room, Phone.On ? size < 27 ? 32 : 52 : 40), TextAnchor.MiddleLeft, color), 15);
+        }
+        Line(deck.Title, 40, Phone.On ? 42 : 36, ScreenLook.Cream);
+        Line(deck.IsOwn ? "Your own deck" + (deck.Problems().Count > 0 ? "   <color=#FF8C6B>" + deck.Problems()[0] + "</color>" : "") : deck.description, 16, Phone.On ? -4 : -2, Quiet);
         int have = Collection.Mine.CountOf(deck);
-        Line((have < deck.cards.Count ? have + " of " + deck.cards.Count + " cards" : deck.cards.Count + " cards") + "   <color=#A7A9B8>" + Contents(deck) + "</color>", 16, -38, ScreenLook.Gold);
+        Line((have < deck.cards.Count ? have + " of " + deck.cards.Count + " cards" : deck.cards.Count + " cards") + "   <color=#" + (Phone.On ? "D6D7E2" : "A7A9B8") + ">" + Contents(deck) + "</color>", 16, -38, ScreenLook.Gold);
 
         entry.use = MenuButton.Create(banner, "", new Vector2(190, 50), 20, () => {
             DeckList.Get.Chosen = deck;
@@ -374,7 +387,9 @@ public class DeckBrowser : MonoBehaviour {
         tile.rect.localScale = Vector3.zero;
         tile.group.alpha = 0;
         // Here a look at the details needs no holding.
-        HoldSpot.Create(face, card, preview, new Vector2(190, 310)).Pointed = on => {
+        var spot = HoldSpot.Create(face, card, preview, new Vector2(190, 310));
+        if (Phone.On) spot.Clicked = () => preview.Show(card);
+        else spot.Pointed = on => {
             if (on) bubble.Point(card, tile.rect); else bubble.Leave(card);
         };
         tile.missing = !Collection.Mine.Has(card);

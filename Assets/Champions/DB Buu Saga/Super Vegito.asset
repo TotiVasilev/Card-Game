@@ -37,6 +37,6 @@ MonoBehaviour:
   face: {x: 0.52, y: 0.48}
   faceSize: 0.44
   finalFormMaterial: {fileID: 2100000, guid: 866a567bb11d61d4da3eaf4f35cb886b, type: 2}
-  livingPicture: 
+  livingPicture: Super Vegito
   fullArt: 1
   auraColor: {r: 0.4, g: 0.75, b: 1, a: 1}

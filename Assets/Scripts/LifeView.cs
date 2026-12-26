@@ -10,6 +10,9 @@ public class LifeView : MonoBehaviour {
 
     public RectTransform Rect => (RectTransform)transform;
 
+    // How large the panel is when nothing happens.
+    public float Size { get; private set; } = 1;
+
     float shown, shake;
     bool aimed;
     int life;
@@ -20,6 +23,12 @@ public class LifeView : MonoBehaviour {
         home = Rect.anchoredPosition;
         numberColor = number.color;
         glow.color = Color.clear;
+    }
+
+    public void Place(Vector2 place, float size) {
+        home = place;
+        Size = size;
+        Rect.localScale = Vector3.one * size;
     }
 
     public void ResetTo(int value) {
@@ -49,7 +58,7 @@ public class LifeView : MonoBehaviour {
         bar.rectTransform.anchorMax = new Vector2(share, 1);
         bar.color = Color.Lerp(low, full, share);
         glow.color = Color.Lerp(glow.color, targetGlow, 1 - Mathf.Exp(-11 * dt));
-        Rect.localScale = Vector3.one * Mathf.Lerp(Rect.localScale.x, aimed ? 1.08f : 1, 1 - Mathf.Exp(-16 * dt));
+        Rect.localScale = Vector3.one * Mathf.Lerp(Rect.localScale.x, aimed ? 1.08f * Size : Size, 1 - Mathf.Exp(-16 * dt));
         Rect.anchoredPosition = home + Random.insideUnitCircle * (shake * shake * 12);
     }
 }

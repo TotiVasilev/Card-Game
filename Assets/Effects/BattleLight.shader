@@ -74,7 +74,7 @@ Shader "Cards/Battle Light" {
                 return lerp(lerp(cool, color, smoothstep(.1, .5, heat)), pale, smoothstep(.62, 1, heat));
             }
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 // From -1 to 1 in the shape. x of the longer shapes counts in heights.
                 float2 p = i.uv.xy * 2 - 1;
                 float style = floor(i.uv.z), seed = frac(i.uv.z) * 40;
@@ -98,7 +98,7 @@ Shader "Cards/Battle Light" {
                     float body = saturate(smoothstep(.2, .72, roll + (1 - r) * .55 - .18 - age * .32)) * smoothstep(1, .55, r);
                     cover = body * smoothstep(0, .08, age) * (1 - age) * i.color.a;
                     light = lerp(float3(.03, .027, .026), color * .3, saturate(roll * 1.6 - .5 - age)) * cover;
-                    return fixed4(light, cover);
+                    return float4(light, cover);
                 } else if (style < 2.5) {
                     // Fire: a torn cloud that burns away from the outside and leaves a little smoke.
                     float2 q = p * 1.5 + seed;
@@ -151,7 +151,7 @@ Shader "Cards/Battle Light" {
                     cover = body * .86 * i.color.a;
                     float rule = smoothstep(.022, 0, abs(abs(p.y) - .6)) * pow(saturate(1 - x * 1.35), 1.3) * smoothstep(0, .2, age) * smoothstep(1, .78, age);
                     light = (float3(.004, .004, .006) + color * .006) * body * i.color.a + burn(color, .55) * rule * .5 * i.color.a;
-                    return fixed4(light * _Strength, cover);
+                    return float4(light * _Strength, cover);
                 } else if (style < 7.5) {
                     // Shafts of light that rise from the ground around a champion. The middle stays clear.
                     float high = i.uv.y, x = p.x * (1 - high * .12);
@@ -173,7 +173,7 @@ Shader "Cards/Battle Light" {
                     float glow = smoothstep(.3, 0, edge) * body * (1 - smoothstep(.1, .55, age));
                     cover = body * fade * .85;
                     light = float3(.11, .1, .095) * cover + burn(color, .75) * glow * fade;
-                    return fixed4(light * i.color.a, cover * i.color.a);
+                    return float4(light * i.color.a, cover * i.color.a);
                 } else {
                     // Lightning along the shape. It takes a new way several times and reaches the end at .56.
                     float x = i.uv.x * wide, now = seed + floor(age * 11) * 3.7;
@@ -186,7 +186,7 @@ Shader "Cards/Battle Light" {
                     float fade = (1 - smoothstep(.56, 1, age)) * (.65 + .35 * noise(float2(age * 60, seed)));
                     light = (burn(color, 1.2) * smoothstep(.05, .012, d) * 1.2 + color * .6 * smoothstep(.3, 0, d) * smoothstep(1, .6, abs(p.y)) + burn(color, .8) * branch * .5) * reach * fade;
                 }
-                return fixed4(light * i.color.a * _Strength, saturate(cover * i.color.a));
+                return float4(light * i.color.a * _Strength, saturate(cover * i.color.a));
             }
             ENDCG
         }

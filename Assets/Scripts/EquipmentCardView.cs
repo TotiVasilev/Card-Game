@@ -10,6 +10,10 @@ public class EquipmentCardView : MonoBehaviour {
 
     GameObject ownerSigns;
 
+    void Awake() {
+        ClearFace.Add(this, title, 6, 98, new[] { effect, kind }, attack, defense, transform.Find("Front/Attack gem"), transform.Find("Front/Defense gem"));
+    }
+
     public void Show(EquipmentData item) {
         CardArt.Show(item.cardArtwork, artwork, backdrop, artworkWindow);
         title.text = item.displayName;

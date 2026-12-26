@@ -15,7 +15,7 @@ public class Coach : MonoBehaviour {
         public Func<bool> Done;
     }
 
-    const float Width = 430;
+    static float Width => Phone.On ? 540 : 430;
     static readonly Color Quiet = new Color(.84f, .84f, .9f);
 
     CoachShade shade;
@@ -71,7 +71,7 @@ public class Coach : MonoBehaviour {
         wantsNext = false;
         gameObject.SetActive(true);
         title.text = what.Title;
-        words.text = what.Words;
+        words.text = Phone.Words(what.Words);
         next.Label.text = button;
         bool asks = what.Done == null;
         next.gameObject.SetActive(asks);
@@ -90,6 +90,9 @@ public class Coach : MonoBehaviour {
     }
 
     public void Hide() => step = null;
+
+    // As if its button was pressed.
+    public void GoOn() => wantsNext = true;
 
     // Goes away at once.
     public void Stop() {
@@ -131,7 +134,7 @@ public class Coach : MonoBehaviour {
     // The place that covers least of what the step is about, close to it.
     Vector2 BestPlace() {
         var size = panel.sizeDelta;
-        var room = Area.rect.size / 2 - size / 2 - Vector2.one * 24;
+        var room = Area.rect.size / 2 - size / 2 - new Vector2(24 + Phone.EdgeOf(Area), 24);
         var tries = new List<Vector2> { Vector2.zero };
         foreach (var hole in shade.Holes) {
             tries.Add(new Vector2(hole.center.x, hole.yMax + size.y / 2 + 18));

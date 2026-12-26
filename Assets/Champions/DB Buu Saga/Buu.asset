@@ -37,6 +37,6 @@ MonoBehaviour:
   face: {x: 0.5, y: 0.3}
   faceSize: 0.26
   finalFormMaterial: {fileID: 2100000, guid: 81c7fb9aa1a21014090d6347744d9fe3, type: 2}
-  livingPicture: 
+  livingPicture: Buu
   fullArt: 1
   auraColor: {r: 1, g: 0.42, b: 0.75, a: 1}

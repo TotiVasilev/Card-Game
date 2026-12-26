@@ -398,34 +398,10 @@ public class SummonStage : MonoBehaviour {
     void OnEnable() { if (Camera) Camera.enabled = true; }
     void OnDisable() { if (Camera) Camera.enabled = false; }
 
-    // Computers that can't keep up get a smaller picture, step by step, until it moves smoothly. All others keep every pixel.
-    static readonly float[] Sharpness = { 1, .8f, .64f, .5f };
-    const float SlowFrame = 1 / 36f;
-    static int sharpness;
-    float watched;
-    int frames, slow;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Forget() => sharpness = 0;
-
-    public static float SharpnessNow => Sharpness[sharpness];
-
-    public void Watch(float seconds) {
-        // A single long wait, like a window that was dragged, says nothing.
-        if (seconds > .5f) return;
-        watched += seconds;
-        frames++;
-        if (seconds > SlowFrame) slow++;
-        if (watched < 1.2f) return;
-        if (slow > frames * .7f && sharpness < Sharpness.Length - 1) sharpness++;
-        watched = 0;
-        frames = slow = 0;
-    }
-
+    // Always as sharp as the screen.
     void FitPicture() {
         if (Application.isBatchMode && Picture) return;
-        if (Application.isFocused) Watch(Time.unscaledDeltaTime);
-        int wide = Mathf.Max(64, Mathf.RoundToInt(Screen.width * SharpnessNow)), high = Mathf.Max(64, Mathf.RoundToInt(Screen.height * SharpnessNow));
+        int wide = Mathf.Max(64, Screen.width), high = Mathf.Max(64, Screen.height);
         if (Picture && Picture.width == wide && Picture.height == high) return;
         SetPicture(wide, high);
     }

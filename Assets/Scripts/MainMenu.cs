@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // The screens before a match: home, the summoning gate, the decks and the options. It covers the table until a match is started.
@@ -27,12 +26,15 @@ public class MainMenu : MonoBehaviour {
     MenuButton play, solo, friend, lesson, summonButton, deckButton, optionsButton, exit;
     // How far the ways to play are folded out under the play button.
     float unfolded;
+    // What the camera of a phone takes from the sides.
+    float edge;
     bool choosing, open;
     Action startSolo, startTutorial;
     // Hints for the first visit of a screen.
     Coach coach;
     SummonPage gate;
     FriendRoom room;
+    int openedAt;
     Action refreshOptions;
 
     public bool IsOpen => open;
@@ -41,13 +43,17 @@ public class MainMenu : MonoBehaviour {
     public static MainMenu Create(Transform parent, CardView championPrefab, Func<CardData, Transform, GameObject> makeFace, Action startSolo, Action startTutorial, FriendRoom room) {
         var menu = new GameObject("Main menu", typeof(RectTransform)).AddComponent<MainMenu>();
         CardChoice.Fill(menu.transform, parent);
+        Phone.Enlarge((RectTransform)menu.transform, 1.2f);
         var floor = menu.gameObject.AddComponent<Image>();
         floor.color = new Color(.02f, .025f, .05f);
         menu.group = menu.gameObject.AddComponent<CanvasGroup>();
         menu.startSolo = startSolo;
         menu.startTutorial = startTutorial;
         menu.room = room;
-        menu.showcase = ChampionShowcase.Create(menu.transform, championPrefab, DeckList.Get.decks, new Vector2(-385, -4));
+        // On a wide phone the champions are in the middle of the room beside the buttons.
+        var area = (RectTransform)menu.transform;
+        float right = Phone.On ? Mathf.Max(385, (area.rect.width - 480 - Phone.EdgeOf(area)) / 2) : 385;
+        menu.showcase = ChampionShowcase.Create(menu.transform, championPrefab, DeckList.Get.decks, new Vector2(-right, -4));
         menu.BuildHome();
         menu.BuildDecks(championPrefab, makeFace);
         menu.BuildSummon(championPrefab, makeFace);
@@ -78,7 +84,8 @@ public class MainMenu : MonoBehaviour {
         var column = new GameObject("Column", typeof(RectTransform)).GetComponent<RectTransform>();
         column.SetParent(home.root, false);
         column.anchorMin = column.anchorMax = new Vector2(0, .5f);
-        column.anchoredPosition = new Vector2(246, 0);
+        edge = Phone.EdgeOf(home.root);
+        column.anchoredPosition = new Vector2(246 + edge, 0);
 
         var title = look.Write(column, Application.productName, 92, new Vector2(60, 226), new Vector2(460, 110), TextAnchor.MiddleLeft, ScreenLook.Cream);
         title.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -99,10 +106,12 @@ public class MainMenu : MonoBehaviour {
         deckButton = MenuButton.Create(column, "Decks", large, 30, () => Go(decks));
         optionsButton = MenuButton.Create(column, "Options", large, 30, () => Go(options));
         exit = MenuButton.Create(column, "Exit", large, 30, Quit);
+        // Nobody closes a game on a phone like that.
+        exit.gameObject.SetActive(!Phone.On);
         foreach (var button in new[] { solo, friend, lesson })
             if (!button.TryGetComponent<CanvasGroup>(out _)) button.gameObject.AddComponent<CanvasGroup>();
         // Friends need the same version to play together, so everybody can see theirs.
-        var version = look.Write(home.root, "Version " + Application.version, 15, new Vector2(-92, 20), new Vector2(160, 24), TextAnchor.MiddleRight, new Color(.72f, .72f, .78f, .8f));
+        var version = look.Write(home.root, "Version " + Application.version, 15, new Vector2(-92 - edge, 20), new Vector2(160, 24), TextAnchor.MiddleRight, new Color(.72f, .72f, .78f, .8f));
         version.rectTransform.anchorMin = version.rectTransform.anchorMax = new Vector2(1, 0);
         ArrangeHome();
     }
@@ -110,7 +119,7 @@ public class MainMenu : MonoBehaviour {
     void ArrangeHome() {
         float ease = unfolded * unfolded * (3 - 2 * unfolded), y = 102;
         // Everything moves up a little to make room for the buttons that unfold.
-        ((RectTransform)play.transform.parent).anchoredPosition = new Vector2(246, 40 * ease);
+        ((RectTransform)play.transform.parent).anchoredPosition = new Vector2(246 + edge, 40 * ease);
         void Put(MenuButton button, float x, float step) {
             button.Rect.anchoredPosition = new Vector2(x, y);
             y -= step;
@@ -160,7 +169,7 @@ public class MainMenu : MonoBehaviour {
         look.Write(rect, words, 44, Vector2.zero, new Vector2(500, 70), TextAnchor.MiddleCenter, ScreenLook.Cream);
         var back = MenuButton.Create(rect, "Back", new Vector2(150, 48), 22, () => StepBack());
         back.Rect.anchorMin = back.Rect.anchorMax = new Vector2(0, .5f);
-        back.Rect.anchoredPosition = new Vector2(110, 0);
+        back.Rect.anchoredPosition = new Vector2(110 + Phone.EdgeOf(rect), 0);
         return rect;
     }
 
@@ -169,7 +178,7 @@ public class MainMenu : MonoBehaviour {
         // The list slides under the header.
         var list = new GameObject("Browser", typeof(RectTransform)).GetComponent<RectTransform>();
         CardChoice.Fill(list, decks.root);
-        Wallet.Create(AddHeader(decks, "Decks"), new Vector2(-30, 0));
+        Wallet.Create(AddHeader(decks, "Decks"), new Vector2(-30 - edge, 0));
         builder = AddPage("Deck builder");
         builder.parent = decks;
         AddHeader(builder, "Build your deck");
@@ -184,11 +193,11 @@ public class MainMenu : MonoBehaviour {
         summon = AddPage("Summon");
         gate = SummonPage.Create(summon.root, championPrefab, makeFace, () => Go(exchange));
         var header = AddHeader(summon, "", true);
-        gate.Use(Wallet.Create(header, new Vector2(-30, 0)), header.GetComponentInChildren<MenuButton>());
+        gate.Use(Wallet.Create(header, new Vector2(-30 - edge, 0)), header.GetComponentInChildren<MenuButton>());
         summon.stepBack = gate.StepBack;
         exchange = AddPage("Exchange");
         exchange.parent = summon;
-        Wallet.Create(AddHeader(exchange, "Exchange"), new Vector2(-30, 0));
+        Wallet.Create(AddHeader(exchange, "Exchange"), new Vector2(-30 - edge, 0));
         ExchangePage.Create(exchange.root, championPrefab, makeFace);
     }
 
@@ -196,22 +205,25 @@ public class MainMenu : MonoBehaviour {
         var look = ScreenLook.Get;
         options = AddPage("Options");
         AddHeader(options, "Options");
-        var panel = ScreenLook.Add(options.root, "Panel", null, new Vector2(0, -40), new Vector2(640, 522));
+        // On a phone everything moves together, and the last lines are wider.
+        float less = 800 - Phone.HeightOf(options.root), high = 522 - less * .33f;
+        var panel = ScreenLook.Add(options.root, "Panel", null, new Vector2(0, -40 + less * .21f), new Vector2(Phone.On ? 900 : 640, high));
         panel.color = new Color(.03f, .035f, .07f, .94f);
         look.AddFrame(panel.rectTransform, 3);
         look.AddCrest(panel.rectTransform);
 
-        float y = 192;
+        float step = high / 5.44f, y = step * 2, room = Phone.On ? 620 : 380, middle = Phone.On ? -105 : -90;
         void Row(string words, string note, Func<string> value, Action change) {
-            look.Write(panel.transform, words, 26, new Vector2(-90, y + 11), new Vector2(380, 34), TextAnchor.MiddleLeft, ScreenLook.Cream);
-            look.Write(panel.transform, note, 16, new Vector2(-90, y - 17), new Vector2(380, 24), TextAnchor.MiddleLeft, new Color(.72f, .72f, .78f));
+            look.Write(panel.transform, words, Phone.On ? 30 : 26, new Vector2(middle, y + (Phone.On ? 15 : 11)), new Vector2(room, 38), TextAnchor.MiddleLeft, ScreenLook.Cream);
+            look.Write(panel.transform, note, 16, new Vector2(middle, y - 17), new Vector2(room, 24), TextAnchor.MiddleLeft, new Color(.72f, .72f, .78f));
             MenuButton button = null;
-            button = MenuButton.Create(panel.transform, "", new Vector2(170, 52), 22, () => { change(); refreshOptions(); });
-            button.Rect.anchoredPosition = new Vector2(195, y);
+            button = MenuButton.Create(panel.transform, "", new Vector2(170, Phone.On ? 62 : 52), 22, () => { change(); refreshOptions(); });
+            button.Rect.anchoredPosition = new Vector2(Phone.On ? 325 : 195, y);
             refreshOptions += () => button.Label.text = value();
-            y -= 96;
+            y -= step;
         }
-        Row("Fullscreen", "The game fills the whole screen", () => OnOff(GameOptions.Fullscreen), () => GameOptions.Fullscreen = !GameOptions.Fullscreen);
+        if (Phone.On) Row("Battery saver", "Fewer pictures per second, and less sharp ones", () => OnOff(GameOptions.Saver), () => GameOptions.Saver = !GameOptions.Saver);
+        else Row("Fullscreen", "The game fills the whole screen", () => OnOff(GameOptions.Fullscreen), () => GameOptions.Fullscreen = !GameOptions.Fullscreen);
         Row("Music", "In the menu and during a match", () => Volume(GameOptions.MusicVolume), GameOptions.NextMusicVolume);
         Row("Sounds", "Cards, fights and buttons", () => Volume(GameOptions.SoundVolume), GameOptions.NextSoundVolume);
         Row("Screen shake", "The table rattles when something hits hard", () => OnOff(GameOptions.ScreenShake), () => GameOptions.ScreenShake = !GameOptions.ScreenShake);
@@ -219,8 +231,9 @@ public class MainMenu : MonoBehaviour {
         // Their licenses ask for this.
         var credits = look.Write(options.root, "Music by Alexandr Zhelanov: Dark Lands, Inevitability, Dark Forest, Dark Quest, Darkness March, Intrigue, Magic of the North (CC BY 4.0), " +
             "Caves of Sorrow (CC BY 3.0). Sounds, changed for this game: Fantasy SFX Pack Vol. 1 by JC Sounds (CC BY 4.0), Fantasy Sound Library by Little Robot Sound Factory (CC BY 3.0). " +
-            "All from opengameart.org, licenses at creativecommons.org", 14, new Vector2(0, -372), new Vector2(860, 90), TextAnchor.UpperCenter, new Color(.72f, .72f, .78f, .85f));
-        credits.lineSpacing = 1.1f;
+            "All from opengameart.org, licenses at creativecommons.org", 14, new Vector2(0, Phone.On ? less / 2 - 361 : -372), new Vector2(Phone.On ? Mathf.Min(1300, options.root.rect.width - 60) : 860, Phone.On ? 68 : 90), TextAnchor.UpperCenter, new Color(.72f, .72f, .78f, .85f));
+        credits.lineSpacing = Phone.On ? .95f : 1.1f;
+        Phone.Fit(credits, 14);
     }
 
     static string OnOff(bool on) => on ? "On" : "Off";
@@ -237,7 +250,7 @@ public class MainMenu : MonoBehaviour {
         look.AddCrest(panel.rectTransform);
         look.Write(panel.transform, "Welcome", 54, new Vector2(0, 130), new Vector2(700, 70), TextAnchor.MiddleCenter, ScreenLook.Cream);
         look.Write(panel.transform, "Is this your first time here? A short match shows you everything you need.\nIt takes about three minutes and gives you " + Collection.LessonCrystals.ToString("N0") + " crystals.", 20,
-            new Vector2(0, 54), new Vector2(680, 70), TextAnchor.MiddleCenter, new Color(.84f, .84f, .9f)).font = look.body;
+            new Vector2(0, 54), new Vector2(740, 70), TextAnchor.MiddleCenter, new Color(.84f, .84f, .9f)).font = look.body;
         MenuButton.Create(panel.transform, "Play the tutorial", new Vector2(360, 66), 27, () => startTutorial()).Rect.anchoredPosition = new Vector2(0, -46);
         MenuButton.Create(panel.transform, "I know how to play", new Vector2(300, 50), 20, () => {
             Collection.Mine.Learn(false);
@@ -263,6 +276,7 @@ public class MainMenu : MonoBehaviour {
 
     public void Open() {
         open = true;
+        openedAt = Time.frameCount;
         choosing = false;
         unfolded = 0;
         gameObject.SetActive(true);
@@ -293,10 +307,21 @@ public class MainMenu : MonoBehaviour {
 
     // From the way back of a screen, or the escape key.
     void StepBack() {
-        if (coach.IsBusy || CardPreview.CloseOpen()) return;
+        if (coach.IsBusy) { coach.GoOn(); return; }
+        if (CardPreview.CloseOpen()) return;
         if (current.stepBack != null && current.stepBack()) return;
-        if (current == home) choosing = false;
+        if (current == home && Phone.On && !choosing) LeaveToPhone();
+        else if (current == home) choosing = false;
         else if (current != starter && current != welcome) Go(current.parent ?? home);
+    }
+
+    // The game waits in the background, like every app after the way back of the phone.
+    static void LeaveToPhone() {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+        using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+        activity.Call<bool>("moveTaskToBack", true);
+#endif
     }
 
     void Update() {
@@ -305,7 +330,7 @@ public class MainMenu : MonoBehaviour {
         group.blocksRaycasts = open;
         if (!open && group.alpha <= 0) { gameObject.SetActive(false); return; }
 
-        if (open && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) StepBack();
+        if (Phone.Escapes && open && Time.frameCount > openedAt) StepBack();
         foreach (var page in pages) page.shown = Mathf.MoveTowards(page.shown, page == current ? 1 : 0, dt * 4);
         showcase.Focus = home.shown;
         unfolded = Mathf.MoveTowards(unfolded, choosing ? 1 : 0, dt * 3.6f);

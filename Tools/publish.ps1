@@ -61,12 +61,12 @@ if (Test-Path $zip) { Remove-Item $zip }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory($out, $zip, "Optimal", $true)
 Write-Output ("{0:0} MB in {1}" -f ((Get-Item $zip).Length / 1MB), $zip)
-if ($BuildOnly) { return }
+if ($BuildOnly) { $global:LASTEXITCODE = 0; return }
 
 Write-Output "Uploading ..."
-$how = "$Notes`n`n**How to play:** download CardGame.zip, unzip all of it, and start CardGame.exe. If Windows warns about it, choose More info, then Run anyway. Everybody needs the same version to play together."
+$how = "$Notes`n`n**How to play:** download CardGame.zip, unzip all of it, and start CardGame.exe. If Windows warns about it, choose More info, then Run anyway. Everybody needs the same version to play together. The version for Android phones is on the [list of all releases](https://github.com/$repo/releases)."
 $notesFile = "$work\notes.md"
 [IO.File]::WriteAllText($notesFile, $how)
-& $gh release create "v$version" $zip --repo $repo --title "Card Game $version" --notes-file $notesFile --latest
+& $gh release create "v$version" $zip --repo $repo --title "Card Game $version for Windows" --notes-file $notesFile --latest
 if ($LASTEXITCODE -ne 0) { throw "The upload failed." }
 Write-Output "Done: https://github.com/$repo/releases/latest"

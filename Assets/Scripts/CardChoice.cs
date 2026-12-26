@@ -79,6 +79,8 @@ public class CardChoice : MonoBehaviour {
         gameObject.SetActive(false);
     }
 
+    public void Cancel() => Finish(null);
+
     void Finish(Card card) {
         var answer = chosen;
         Close();

@@ -7,8 +7,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Pages of cards to choose from, with buttons for the kind, for cards the player has or doesn't have, and for the faction.
-// Holding a card shows it large.
-public class CardGrid : MonoBehaviour, IScrollHandler {
+// Holding a card shows it large, and wiping to a side turns the page.
+public class CardGrid : MonoBehaviour, IScrollHandler, IBeginDragHandler, IDragHandler, IEndDragHandler {
     // Marks that a card can get.
     public struct Mark {
         public string Words;
@@ -75,13 +75,14 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
     void Build(List<int> kinds) {
         // Catches the mouse wheel between the cards.
         area.gameObject.AddComponent<Image>().color = Color.clear;
-        float width = area.rect.width, top = area.rect.height / 2 - 20;
+        // On a phone the buttons are as large as the room allows.
+        float width = area.rect.width, grow = Phone.On ? Mathf.Clamp(width / 866, 1, 1.25f) : 1, high = Phone.On ? 46 : 36, top = area.rect.height / 2 - high / 2 - 2;
         var names = new[] { "Champions", "Signatures", "Troops", "Items", "Support", "Fields" };
-        float wide = choosesOwned ? 86 : 100;
+        float wide = (choosesOwned ? 86 : 100) * grow;
         float x = -width / 2;
         if (kinds.Count > 1) {
             void AddKind(string words, int number) {
-                var button = MenuButton.Create(area, words, new Vector2(number < 0 ? 50 : wide, 36), choosesOwned ? 14 : 15, () => { kind = kind == number ? -1 : number; page = 0; Refresh(); });
+                var button = MenuButton.Create(area, words, new Vector2(number < 0 ? 50 * grow : wide, high), Mathf.RoundToInt((choosesOwned ? 14 : 15) * grow), () => { kind = kind == number ? -1 : number; page = 0; Refresh(); });
                 float half = button.Rect.sizeDelta.x / 2;
                 button.Rect.anchoredPosition = new Vector2(x + half, top);
                 button.name = "Kind " + number;
@@ -94,8 +95,8 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
         if (choosesOwned) {
             // Exactly one of the three is on. They work together with whatever kind and faction is chosen.
             MenuButton AddChoice(string words, float place, bool ownedOnes, bool missingOnes) {
-                var button = MenuButton.Create(area, words, new Vector2(82, 36), 15, () => { ShowOnly(ownedOnes, missingOnes); Refresh(); });
-                button.Rect.anchoredPosition = new Vector2(width / 2 - place, top);
+                var button = MenuButton.Create(area, words, new Vector2(82 * grow, high), Mathf.RoundToInt(15 * grow), () => { ShowOnly(ownedOnes, missingOnes); Refresh(); });
+                button.Rect.anchoredPosition = new Vector2(width / 2 - place * grow, top);
                 return button;
             }
             both = AddChoice("Both", 213, true, true);
@@ -106,11 +107,13 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
         // One button with a portrait for every faction. A second click shows all of them again.
         factions = DeckList.Get.decks.Select(CardCatalog.FactionOf).Distinct().ToList();
         bool ownRow = kinds.Count > 1;
-        float reach = ownRow || !choosesOwned ? width : width - 268, each = Mathf.Min(150, reach / factions.Count);
-        if (ownRow) top -= 44;
+        // A phone has room for the pages beside the kinds, which leaves more for the cards.
+        bool pagesOnTop = Phone.On && ownRow && !choosesOwned;
+        float reach = ownRow || !choosesOwned ? width : width - 268 * grow, each = Mathf.Min(150, reach / factions.Count);
+        if (ownRow) top -= high + 8;
         for (int i = 0; i < factions.Count; i++) {
             int number = i + 1;
-            var button = MenuButton.Create(area, "", new Vector2(each - 4, 40), 13, () => { faction = faction == number ? 0 : number; page = 0; Refresh(); });
+            var button = MenuButton.Create(area, "", new Vector2(each - 4, Phone.On ? 46 : 40), 13, () => { faction = faction == number ? 0 : number; page = 0; Refresh(); });
             button.name = "Faction " + factions[i];
             button.Rect.anchoredPosition = new Vector2(-width / 2 + each * (i + .5f), top);
             var deck = DeckList.Get.decks.Find(d => CardCatalog.FactionOf(d) == factions[number - 1]);
@@ -120,25 +123,37 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
             button.Label.horizontalOverflow = each < 96 ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
             if (each < 96) button.Label.fontSize = 12;
             button.Label.lineSpacing = .85f;
-            AddPortrait(button.Rect, deck.cover, new Vector2(-each / 2 + 25, 0), 30);
+            // Without room for a name that can be read on a phone, a larger portrait stands alone.
+            bool alone = Phone.On && each < 125 && deck.cover;
+            button.Label.enabled = !alone;
+            Phone.Fit(button.Label, 14);
+            AddPortrait(button.Rect, deck.cover, new Vector2(alone ? 0 : -each / 2 + 25, 0), alone ? 38 : 30);
             button.gameObject.AddComponent<CanvasGroup>();
             factionButtons.Add(button);
         }
 
         cards = new GameObject("Cards", typeof(RectTransform)).GetComponent<RectTransform>();
         cards.SetParent(area, false);
-        var size = new Vector2(width, area.rect.height - (ownRow ? 84 : 40) - 44);
+        var size = new Vector2(width, area.rect.height - (Phone.On ? ownRow ? 106 : 50 : ownRow ? 84 : 40) - (pagesOnTop ? 0 : Phone.On ? 52 : 44));
         cards.sizeDelta = size;
-        cards.anchoredPosition = new Vector2(0, ownRow ? -20 : 2);
-        scale = Mathf.Min((size.x / columns - 8) / CardSize.x, (size.y / rows - 26) / CardSize.y);
+        cards.anchoredPosition = new Vector2(0, pagesOnTop ? -53 : Phone.On ? ownRow ? -27 : 1 : ownRow ? -20 : 2);
+        // More cards side by side on a wide screen.
+        if (Phone.On) columns = Mathf.Max(columns, Mathf.FloorToInt(width / ((size.y / rows - 32) / CardSize.y * CardSize.x + 12)));
+        scale = Mathf.Min((size.x / columns - 8) / CardSize.x, (size.y / rows - (Phone.On ? 32 : 26)) / CardSize.y);
 
-        before = MenuButton.Create(area, "<", new Vector2(64, 36), 20, () => Turn(-1));
-        after = MenuButton.Create(area, ">", new Vector2(64, 36), 20, () => Turn(1));
-        before.Rect.anchoredPosition = new Vector2(-110, -area.rect.height / 2 + 18);
-        after.Rect.anchoredPosition = new Vector2(110, -area.rect.height / 2 + 18);
-        pageText = look.Write(area, "", 18, new Vector2(0, -area.rect.height / 2 + 18), new Vector2(150, 30), TextAnchor.MiddleCenter, ScreenLook.Cream);
-        countText = look.Write(area, "", 16, new Vector2(-width / 2 + 134, -area.rect.height / 2 + 18), new Vector2(260, 30), TextAnchor.MiddleLeft, new Color(.72f, .72f, .78f));
+        before = MenuButton.Create(area, "<", new Vector2(Phone.On ? 96 : 64, high), 20, () => Turn(-1));
+        after = MenuButton.Create(area, ">", new Vector2(Phone.On ? 96 : 64, high), 20, () => Turn(1));
+        before.Rect.anchoredPosition = new Vector2(-110, -area.rect.height / 2 + high / 2);
+        after.Rect.anchoredPosition = new Vector2(110, -area.rect.height / 2 + high / 2);
+        pageText = look.Write(area, "", 18, new Vector2(0, -area.rect.height / 2 + high / 2), new Vector2(150, 30), TextAnchor.MiddleCenter, ScreenLook.Cream);
+        countText = look.Write(area, "", 16, new Vector2(-width / 2 + 134, -area.rect.height / 2 + high / 2), new Vector2(260, 30), TextAnchor.MiddleLeft, new Color(.72f, .72f, .78f));
         countText.font = look.body;
+        if (pagesOnTop) {
+            var corner = new Vector2(width / 2 - 158, area.rect.height / 2 - high / 2 - 2);
+            before.Rect.anchoredPosition = corner - new Vector2(110, 0);
+            after.Rect.anchoredPosition = corner + new Vector2(110, 0);
+            pageText.rectTransform.anchoredPosition = corner;
+        }
         emptyText = look.Write(area, "", 22, Vector2.zero, new Vector2(500, 80), TextAnchor.MiddleCenter, new Color(.72f, .72f, .78f));
     }
 
@@ -182,6 +197,14 @@ public class CardGrid : MonoBehaviour, IScrollHandler {
 
     public void OnScroll(PointerEventData e) {
         if (Mathf.Abs(e.scrollDelta.y) > .01f) Turn(e.scrollDelta.y > 0 ? -1 : 1);
+    }
+
+    public void OnBeginDrag(PointerEventData e) => preview.Release();
+    public void OnDrag(PointerEventData e) { }
+
+    public void OnEndDrag(PointerEventData e) {
+        var way = e.position - e.pressPosition;
+        if (Mathf.Abs(way.x) > Screen.height * .07f && Mathf.Abs(way.x) > Mathf.Abs(way.y)) Turn(way.x < 0 ? 1 : -1);
     }
 
     // Shows the page with this card, whatever is chosen above.

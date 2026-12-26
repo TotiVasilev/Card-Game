@@ -37,7 +37,7 @@ Shader "Cards/Empty Slot" {
             float _Bright, _Ground;
 
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
 
             v2f vert(appdata v) {
                 v2f o;
@@ -47,10 +47,10 @@ Shader "Cards/Empty Slot" {
                 return o;
             }
 
-            fixed4 frag(v2f i) : SV_Target {
-                fixed4 picture = tex2D(_MainTex, i.uv);
+            float4 frag(v2f i) : SV_Target {
+                float4 picture = tex2D(_MainTex, i.uv);
                 float gray = sqrt(dot(saturate(picture.rgb), float3(.3, .59, .11))) * picture.a;
-                return fixed4((_Ground + _Bright * gray).xxx, i.color.a);
+                return float4((_Ground + _Bright * gray).xxx, i.color.a);
             }
             ENDCG
         }

@@ -37,6 +37,6 @@ MonoBehaviour:
   face: {x: 0.49, y: 0.38}
   faceSize: 0.28
   finalFormMaterial: {fileID: 2100000, guid: f087ccf5ef1748d4c938c96dbabecfd7, type: 2}
-  livingPicture: 
+  livingPicture: Gotenks
   fullArt: 1
   auraColor: {r: 0.75, g: 0.9, b: 1, a: 1}

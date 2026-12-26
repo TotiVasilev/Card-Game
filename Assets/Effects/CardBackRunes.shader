@@ -35,7 +35,7 @@ Shader "Cards/Card Back Runes" {
 
             sampler2D _MainTex;
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
 
             v2f vert(appdata v) {
                 v2f o;
@@ -47,12 +47,12 @@ Shader "Cards/Card Back Runes" {
 
             float _Turn;
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float2 p = i.uv - .5;
                 float light = .55 + .45 * sin(atan2(p.y, p.x) * 2 + _Time.y * .9);
                 float a = _Time.y / _Turn * 6.28318, c = cos(a), s = sin(a);
                 p = float2(p.x * c - p.y * s, p.x * s + p.y * c);
-                fixed4 color = tex2D(_MainTex, p + .5) * i.color;
+                float4 color = tex2D(_MainTex, p + .5) * i.color;
                 color.a *= .4 + .6 * light;
                 return color;
             }

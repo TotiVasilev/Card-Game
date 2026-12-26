@@ -56,7 +56,7 @@ Shader "Cards/Final Form Souls" {
                 return needles * (.35 + .65 * noise(q * 14));
             }
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float t = _Time.y * _Speed;
                 float2 uv = i.uv;
                 float2 scale = float2(_MainTex_TexelSize.z / _MainTex_TexelSize.w, 1);
@@ -76,7 +76,7 @@ Shader "Cards/Final Form Souls" {
                 else if (_Style < 3.5) bend = float2(-dir.y, dir.x) * sin(r * 13 - t * 2.1) * .006 * smoothstep(.2, .55, r);
                 else bend = float2(sin(uv.y * 9 + t * .7), cos(uv.x * 8 + t * .6)) * .004 * smoothstep(.22, .5, abs(uv.x - .5));
 
-                fixed4 art = tex2D(_MainTex, uv + bend);
+                float4 art = tex2D(_MainTex, uv + bend);
                 float light = sqrt(dot(saturate(art.rgb), float3(.3, .59, .11)));
                 float behind = smoothstep(.1, .42, light);
                 float bright = smoothstep(.55, .95, light);
@@ -192,7 +192,7 @@ Shader "Cards/Final Form Souls" {
                 // Screen blend keeps the painting visible under strong light.
                 float3 light3 = saturate(glow * _Strength);
                 float3 color = 1 - (1 - saturate(art.rgb)) * (1 - light3);
-                return fixed4(color * i.color.rgb, art.a * i.color.a);
+                return float4(color * i.color.rgb, art.a * i.color.a);
             }
             ENDCG
         }

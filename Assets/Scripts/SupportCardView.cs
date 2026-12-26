@@ -8,6 +8,8 @@ public class SupportCardView : MonoBehaviour {
     [Tooltip("Space for the painting. All of it is always visible.")]
     public Vector2 artworkWindow = new Vector2(164, 120);
 
+    void Awake() => ClearFace.Add(this, title, 10, 130, new[] { effect, kind });
+
     Text counter;
     string counted;
 

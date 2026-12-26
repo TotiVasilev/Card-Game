@@ -5,12 +5,12 @@
 
 sampler2D _MainTex;
 float4 _MainTex_TexelSize, _Center;
-fixed4 _Color;
-half4 _ColorA, _ColorB, _ColorC;
+float4 _Color;
+float4 _ColorA, _ColorB, _ColorC;
 float _Style, _Strength, _Speed, _Radius;
 
 struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
+struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
 
 v2f vert(appdata v) {
     v2f o;

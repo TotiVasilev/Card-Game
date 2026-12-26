@@ -1,0 +1,61 @@
+# GitHub's Mac turns the project from Tools/build-iphone.ps1 into an app for iPhones. The app isn't signed: the program
+# that puts it on an iPhone does that, with the Apple ID of whoever installs it.
+name: iPhone app
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release that holds iPhone.zip and gets CardGame.ipa
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE: ${{ inputs.release }}
+    steps:
+      - name: Get the project
+        run: |
+          gh release download "$RELEASE" --pattern iPhone.zip
+          mkdir project
+          ditto -x -k iPhone.zip project
+          rm iPhone.zip
+          # Windows doesn't know which files are programs.
+          find project \( -name "*.sh" -o -path "*/build/deploy*" -o -name "bee_backend" -o -name "usymtool*" \) -type f -exec chmod +x {} +
+          xcodebuild -version
+
+      - name: Build the app
+        run: |
+          set -o pipefail
+          xcodebuild -project project/Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
+            -sdk iphoneos -destination generic/platform=iOS -derivedDataPath built \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" ENABLE_BITCODE=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO build > build.log 2>&1 || { grep -E "error:|failed" build.log | head -40; tail -60 build.log; exit 1; }
+
+      - name: Pack it
+        run: |
+          app=$(find built/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          test -d "$app"
+          # Unity's own part is already inside the game. Xcode leaves an empty one here, and iPhones refuse it.
+          if otool -L "$app/Frameworks/UnityFramework.framework/UnityFramework" | grep -q UnityRuntime; then echo "UnityRuntime is needed"; exit 1; fi
+          rm -rf "$app/Frameworks/UnityRuntime.framework"
+          mkdir Payload
+          mv "$app" Payload/
+          zip -qry CardGame.ipa Payload
+          ls -lh CardGame.ipa
+          gh release upload "$RELEASE" CardGame.ipa --clobber
+
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build log
+          path: build.log
+          retention-days: 7
+          if-no-files-found: ignore

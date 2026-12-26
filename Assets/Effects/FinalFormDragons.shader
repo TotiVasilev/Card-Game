@@ -49,7 +49,7 @@ Shader "Cards/Final Form Dragons" {
                 return (smoothstep(width, 0, d) + .25 * smoothstep(width * 9, 0, d)) * step(p.y, 0);
             }
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float t = _Time.y * _Speed;
                 float2 uv = i.uv;
                 float2 scale = float2(_MainTex_TexelSize.z / _MainTex_TexelSize.w, 1);
@@ -64,7 +64,7 @@ Shader "Cards/Final Form Dragons" {
                 else if (_Style < 2.5) bend = float2(0, sin(t * 2.4 + uv.x * 12)) * .0035 * smoothstep(.4, .12, uv.x);
                 else if (_Style < 3.5) bend = (float2(noise(uv * 4 + t * .2), noise(uv * 4 - t * .17)) - .5) * .008 * smoothstep(.36, .16, uv.y);
 
-                fixed4 art = tex2D(_MainTex, uv + bend);
+                float4 art = tex2D(_MainTex, uv + bend);
                 float light = sqrt(dot(saturate(art.rgb), float3(.3, .59, .11)));
                 float behind = smoothstep(.12, .42, light);
                 float bright = smoothstep(.55, .95, light);
@@ -220,7 +220,7 @@ Shader "Cards/Final Form Dragons" {
                 // Screen blend keeps the painting visible under strong light.
                 float3 light3 = saturate(glow * _Strength);
                 float3 color = 1 - (1 - saturate(art.rgb) * dim) * (1 - light3);
-                return fixed4(color * i.color.rgb, art.a * i.color.a);
+                return float4(color * i.color.rgb, art.a * i.color.a);
             }
             ENDCG
         }

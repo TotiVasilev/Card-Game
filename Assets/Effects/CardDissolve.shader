@@ -39,14 +39,14 @@ Shader "Cards/Card Dissolve" {
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
-            fixed4 _TextureSampleAdd;
-            half4 _Edge;
+            float4 _TextureSampleAdd;
+            float4 _Edge;
             float _Amount, _Seed;
             // From the canvas to the card, whose middle is 0.
             float4x4 _ToCard;
 
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; float2 card : TEXCOORD1; };
+            struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; float2 card : TEXCOORD1; };
 
             v2f vert(appdata v) {
                 v2f o;
@@ -76,8 +76,8 @@ Shader "Cards/Card Dissolve" {
                 return sum;
             }
 
-            fixed4 frag(v2f i) : SV_Target {
-                fixed4 color = (tex2D(_MainTex, i.uv) + _TextureSampleAdd) * i.color;
+            float4 frag(v2f i) : SV_Target {
+                float4 color = (tex2D(_MainTex, i.uv) + _TextureSampleAdd) * i.color;
                 #ifdef UNITY_UI_ALPHACLIP
                 clip(color.a - .001);
                 #endif

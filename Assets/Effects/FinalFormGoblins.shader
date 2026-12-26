@@ -49,7 +49,7 @@ Shader "Cards/Final Form Goblins" {
                 return smoothstep(width, 0, d) + .28 * smoothstep(width * 9, 0, d);
             }
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float t = _Time.y * _Speed;
                 float2 uv = i.uv;
                 float2 scale = float2(_MainTex_TexelSize.z / _MainTex_TexelSize.w, 1);
@@ -67,7 +67,7 @@ Shader "Cards/Final Form Goblins" {
                 else if (_Style < 2.5) bend = float2(noise(uv * float2(15, 9) - float2(0, t * 2.4)) - .5, 0) * .009 * saturate(1.2 - uv.y);
                 else if (_Style > 3.5) bend = -dir * r * (.012 + .012 * sin(t * 2.6)) * smoothstep(.1, .5, r);
 
-                fixed4 art = tex2D(_MainTex, uv + bend);
+                float4 art = tex2D(_MainTex, uv + bend);
                 float light = sqrt(dot(saturate(art.rgb), float3(.3, .59, .11)));
                 float behind = smoothstep(.1, .42, light);
                 float bright = smoothstep(.55, .95, light);
@@ -171,7 +171,7 @@ Shader "Cards/Final Form Goblins" {
                 // Screen blend keeps the painting visible under strong light.
                 float3 light3 = saturate(glow * _Strength);
                 float3 color = 1 - (1 - saturate(art.rgb)) * (1 - light3);
-                return fixed4(color * i.color.rgb, art.a * i.color.a);
+                return float4(color * i.color.rgb, art.a * i.color.a);
             }
             ENDCG
         }

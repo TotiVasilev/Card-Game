@@ -7,7 +7,10 @@ using UnityEngine.UI;
 // The screen where the player puts a deck together: their cards on the left, the deck on the right. A click on a card
 // adds it, a click in the list takes it out again, and holding a card shows it large. Every change is kept at once.
 public class DeckBuilder : MonoBehaviour {
-    const float ListWidth = 330, RowHeight = 21, HeadingHeight = 24;
+    const float HeadingHeight = 24;
+    // A finger needs larger rows.
+    static float ListWidth => Phone.On ? 370 : 330;
+    static float RowHeight => Phone.On ? 36 : 21;
     static readonly Color Quiet = new Color(.72f, .72f, .78f), Wrong = new Color(1, .55f, .42f), Fine = new Color(.62f, .9f, .6f);
 
     public DeckData Deck { get; private set; }
@@ -41,13 +44,15 @@ public class DeckBuilder : MonoBehaviour {
     };
 
     void Build(RectTransform page, CardView championPrefab, Action done) {
-        const float Height = 696;
+        float Height = Phone.HeightOf(page) - 104;
+        // The whole width of a phone is used.
+        float half = Phone.On ? page.rect.width / 2 - Phone.EdgeOf(page) - 18 : 621, wide = Phone.On ? half * 2 - ListWidth - 20 : 890;
         var left = new GameObject("Cards", typeof(RectTransform)).GetComponent<RectTransform>();
         left.SetParent(page, false);
-        left.sizeDelta = new Vector2(890, Height);
-        left.anchoredPosition = new Vector2(-172, -44);
+        left.sizeDelta = new Vector2(wide, Height);
+        left.anchoredPosition = new Vector2(Phone.On ? wide / 2 - half : -172, -44);
 
-        var board = ScreenLook.Add(page, "Deck", null, new Vector2(456, -44), new Vector2(ListWidth, Height));
+        var board = ScreenLook.Add(page, "Deck", null, new Vector2(half - ListWidth / 2, -44), new Vector2(ListWidth, Height));
         board.color = new Color(.03f, .035f, .07f, .94f);
         panel = board.rectTransform;
         look.AddFrame(panel, 3);
@@ -213,13 +218,13 @@ public class DeckBuilder : MonoBehaviour {
         row.color = new Color(1, 1, 1, .045f);
         row.raycastTarget = true;
         bool lonely = card is EquipmentData { signature: true } item && !Deck.cards.Contains(DeckList.Get.OwnerOf(item));
-        var gem = ScreenLook.Add(row.rectTransform, "Gem", look.gem, new Vector2(-ListWidth / 2 + 22, 0), Vector2.one * 13);
+        var gem = ScreenLook.Add(row.rectTransform, "Gem", look.gem, new Vector2(-ListWidth / 2 + 22, 0), Vector2.one * (Phone.On ? 17 : 13));
         gem.color = Rarities.Of(card).Color();
-        var words = look.Write(row.transform, card.CardName, 15, new Vector2(14, 0), new Vector2(ListWidth - 60, RowHeight), TextAnchor.MiddleLeft, lonely ? Wrong : ScreenLook.Cream);
+        var words = look.Write(row.transform, card.CardName, Phone.On ? 18 : 15, new Vector2(Phone.On ? 18 : 14, 0), new Vector2(ListWidth - 60, RowHeight), TextAnchor.MiddleLeft, lonely ? Wrong : ScreenLook.Cream);
         words.horizontalOverflow = HorizontalWrapMode.Overflow;
         string numbers = card is ChampionData fighter ? fighter.baseForm.attack + "/" + fighter.baseForm.defense
             : card is EquipmentData thing ? "+" + thing.attackBonus + "/+" + thing.defenseBonus : "";
-        look.Write(row.transform, numbers, 14, new Vector2(ListWidth / 2 - 50, 0), new Vector2(60, RowHeight), TextAnchor.MiddleRight, Quiet);
+        look.Write(row.transform, numbers, Phone.On ? 16 : 14, new Vector2(ListWidth / 2 - 50, 0), new Vector2(60, RowHeight), TextAnchor.MiddleRight, Quiet);
         var spot = HoldSpot.Create(row.gameObject, card, preview);
         spot.Pointed = on => row.color = on ? new Color(1, .74f, .3f, .22f) : new Color(1, 1, 1, .045f);
         spot.Clicked = () => Toggle(card);
@@ -231,7 +236,7 @@ public class DeckBuilder : MonoBehaviour {
 
     void Update() {
         if (!Deck) return;
-        clear.Label.text = Time.unscaledTime < clearUntil ? "Click again" : "Empty it";
+        clear.Label.text = Time.unscaledTime < clearUntil ? Phone.Words("Click again") : "Empty it";
         foreach (var (row, until) in flashes)
             if (row && until > Time.unscaledTime) row.color = Color.Lerp(new Color(1, 1, 1, .045f), new Color(1, .74f, .3f, .6f), until - Time.unscaledTime);
     }

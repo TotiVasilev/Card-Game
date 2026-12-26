@@ -71,13 +71,18 @@ public class SummonPage : MonoBehaviour, IPointerMoveHandler, IPointerExitHandle
         choice = Layer("Choice");
         var left = new GameObject("Left", typeof(RectTransform)).GetComponent<RectTransform>();
         left.SetParent(choice.transform, false);
-        Anchor(left, new Vector2(0, .5f), new Vector2(280, 0));
+        float edge = Phone.EdgeOf(page), high = Phone.HeightOf(page);
+        Anchor(left, new Vector2(0, .5f), new Vector2(280 + edge, high < 800 ? -12 : 0));
         // The words are easier to read on something dark.
-        var shade = ScreenLook.Add(left, "Shade", look.fade, new Vector2(60, -20), new Vector2(680, 1000));
+        var shade = ScreenLook.Add(left, "Shade", look.fade, new Vector2(60 - edge / 2, -20), new Vector2(680 + edge, 1000));
         shade.color = new Color(.01f, .012f, .03f, .82f);
 
-        title = look.Write(left, "The Summoning Gate", 40, new Vector2(0, 268), new Vector2(460, 50), TextAnchor.MiddleLeft, ScreenLook.Cream);
+        title = look.Write(left, "The Summoning Gate", 40, new Vector2(0, Mathf.Min(268, high / 2 - 91)), new Vector2(460, 50), TextAnchor.MiddleLeft, ScreenLook.Cream);
         about = look.Write(left, "Champions, signature items, troops, fields and all other cards.", 17, new Vector2(0, 232), new Vector2(460, 26), TextAnchor.MiddleLeft, Quiet);
+        Phone.Fit(about, 14);
+
+        // It would run into the title on a phone.
+        about.enabled = high >= 800;
 
         var panel = ScreenLook.Add(left, "Wish", null, new Vector2(0, 82), new Vector2(460, 252));
         panel.color = new Color(.03f, .035f, .07f, .72f);
@@ -143,15 +148,16 @@ public class SummonPage : MonoBehaviour, IPointerMoveHandler, IPointerExitHandle
         showing = Layer("Showing");
         hint = look.Write(showing.transform, "", 25, Vector2.zero, new Vector2(900, 40), TextAnchor.MiddleCenter, ScreenLook.Cream);
         Anchor(hint.rectTransform, new Vector2(.5f, 0), new Vector2(0, 88));
-        holdHint = look.Write(showing.transform, "Hold a card to read it", 16, Vector2.zero, new Vector2(500, 26), TextAnchor.MiddleCenter, Quiet);
-        Anchor(holdHint.rectTransform, new Vector2(1, 0), new Vector2(-130, 42));
+        Phone.Fit(hint, 16);
+        holdHint = look.Write(showing.transform, Phone.On ? "Tap a card to read it" : "Hold a card to read it", 16, Vector2.zero, new Vector2(500, 26), TextAnchor.MiddleCenter, Quiet);
+        Anchor(holdHint.rectTransform, new Vector2(1, 0), new Vector2(-130 - Phone.EdgeOf(page), 42));
         hint.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1.5f, -2);
         MenuButton Add(string words, Vector2 size, int font, Vector2 corner, Vector2 place, Action click) {
             var button = MenuButton.Create(showing.transform, words, size, font, click);
             Anchor(button.Rect, corner, place);
             return button;
         }
-        skip = Add("Skip", new Vector2(120, 42), 18, Vector2.one, new Vector2(-92, -110), () => { show.Skip(); clicksFrom = Time.unscaledTime + .2f; });
+        skip = Add("Skip", new Vector2(120, 42), 18, Phone.On ? new Vector2(1, 0) : Vector2.one, new Vector2(-92 - Phone.EdgeOf(page), Phone.On ? 40 : -110), () => { show.Skip(); clicksFrom = Time.unscaledTime + .2f; });
         all = Add("Reveal all", new Vector2(220, 52), 22, new Vector2(.5f, 0), new Vector2(0, 40), () => show.RevealAll());
         again = Add("Summon again", new Vector2(250, 56), 22, new Vector2(.5f, 0), new Vector2(-138, 42), () => Summon(lastCount));
         done = Add("Done", new Vector2(250, 56), 22, new Vector2(.5f, 0), new Vector2(138, 42), Finish);
@@ -178,12 +184,14 @@ public class SummonPage : MonoBehaviour, IPointerMoveHandler, IPointerExitHandle
     static string Percent(double chance) => (chance * 100).ToString("0.#") + "%";
 
     void BuildChances() {
-        chances = Panel("Chances", "All chances", new Vector2(980, 610));
+        // On a phone it is lower and wider.
+        float less = 800 - Phone.HeightOf(page), shift = less > 0 ? 110 : 0;
+        chances = Panel("Chances", "All chances", new Vector2(980 + shift * 2, 610 - less));
         var panel = (RectTransform)chances.GetChild(0);
         float[] columns = { -330, -150, 90, 372 }, widths = { 220, 120, 330, 190 };
         void Row(float y, Color color, int size, params string[] words) {
             for (int i = 0; i < words.Length; i++)
-                look.Write(panel, words[i], size, new Vector2(columns[i], y), new Vector2(widths[i], 40), TextAnchor.MiddleLeft, i == 0 || size < 17 ? color : Quiet);
+                look.Write(panel, words[i], size, new Vector2(columns[i] - shift, y - less / 2), new Vector2(widths[i], 40), TextAnchor.MiddleLeft, i == 0 || size < 17 ? color : Quiet);
         }
         Row(206, new Color(.62f, .62f, .7f), 15, "Rank", "Chance", "Cards", "If you have it already");
         float at = 168;
@@ -191,7 +199,7 @@ public class SummonPage : MonoBehaviour, IPointerMoveHandler, IPointerExitHandle
             (Rarity.UltraRare, Summoning.UltraChance, "Champions and signature items"), (Rarity.SuperRare, Summoning.SuperChance, "Field cards"),
             (Rarity.Rare, Summoning.RareChance, "Troops"), (Rarity.Common, 1 - Summoning.UltraChance - Summoning.SuperChance - Summoning.RareChance, "Items and support cards")
         }) {
-            var gem = ScreenLook.Add(panel, "Gem", look.gem, new Vector2(-456, at), Vector2.one * 20);
+            var gem = ScreenLook.Add(panel, "Gem", look.gem, new Vector2(-456 - shift, at - less / 2), Vector2.one * 20);
             gem.color = rarity.Color();
             Row(at, rarity.Color(), 20, rarity.Name(), Percent(chance), cards, "+" + rarity.Echoes() + " echoes");
             at -= 38;
@@ -201,16 +209,20 @@ public class SummonPage : MonoBehaviour, IPointerMoveHandler, IPointerExitHandle
             "You wish for a champion together with its signature item. Every ultra rare card has a chance of " + Percent(Summoning.WishChance) + " to be one of the two. " +
             "Within " + Summoning.WishWithin + " summons you are certain to have both.\n\n" +
             "All other cards of a rank have the same chance. Changing your wish doesn't lose any summons you have counted up. Crystals only come from playing.";
-        var text = look.Write(panel, rules, 19, new Vector2(0, -140), new Vector2(910, 280), TextAnchor.UpperLeft, Quiet);
+        float upper = 14 - less / 2, lower = less / 2 - 297;
+        var text = look.Write(panel, rules, 19, new Vector2(0, Phone.On ? (upper + lower) / 2 : -140), new Vector2(910 + shift * 2, Phone.On ? upper - lower : 280), TextAnchor.UpperLeft, Quiet);
         text.font = look.body;
-        text.lineSpacing = 1.08f;
+        text.lineSpacing = Phone.On ? 1 : 1.08f;
+        Phone.Fit(text, 16);
     }
 
     void BuildWishes() {
-        wishes = Panel("Wishes", "Who do you wish for?", new Vector2(1160, 690));
+        var size = new Vector2(1160, 690 - (800 - Phone.HeightOf(page)));
+        if (Phone.On) size.x = Mathf.Max(1160, page.rect.width - 2 * Phone.EdgeOf(page) - 60);
+        wishes = Panel("Wishes", "Who do you wish for?", size);
         var area = new GameObject("Cards", typeof(RectTransform)).GetComponent<RectTransform>();
         area.SetParent(wishes.GetChild(0), false);
-        area.sizeDelta = new Vector2(1100, 590);
+        area.sizeDelta = size - new Vector2(60, 100);
         area.anchoredPosition = new Vector2(0, -36);
         var small = CardPreview.Create(wishes, championPrefab, makeFace);
         wishGrid = CardGrid.Create(area, 7, 2, new int[0], small, makeFace, true);
@@ -285,12 +297,19 @@ public class SummonPage : MonoBehaviour, IPointerMoveHandler, IPointerExitHandle
 
     public void OnPointerMove(PointerEventData e) => show.Pointer = PlaceOf(e);
     public void OnPointerExit(PointerEventData e) { show.Pointer = null; mouseDown = false; preview.Release(); }
-    public void OnPointerUp(PointerEventData e) { mouseDown = false; preview.Release(); }
+    public void OnPointerUp(PointerEventData e) {
+        // On a phone a tap is enough to read a card in the end.
+        if (Phone.On && mouseDown && show.Now == SummonShow.Step.Finished && preview.IsHolding) preview.Show(preview.Held);
+        mouseDown = false;
+        preview.Release();
+    }
 
     public void OnPointerDown(PointerEventData e) {
         if (e.button != PointerEventData.InputButton.Left) return;
         mouseDown = true;
         show.Pointer = PlaceOf(e);
+        // A finger points at a card and presses it at the same time.
+        show.Point();
         if (Time.unscaledTime <= clicksFrom) return;
         // Turned cards can be held to see more of them.
         if (show.Pointed && show.Pointed.Revealed && !show.ShowsPainting) preview.Press(show.Pointed.Result.Card);
@@ -415,10 +434,16 @@ public class SummonPage : MonoBehaviour, IPointerMoveHandler, IPointerExitHandle
         bool finished = show.Now == SummonShow.Step.Finished, cards = show.Now == SummonShow.Step.Cards;
         // Nothing covers the painting of an ultra rare card.
         bool clear = show.ShowsPainting;
-        if (hint.text != show.Hint && show.Hint != "") hint.text = show.Hint;
+        if (show.Hint != "") hint.text = Phone.Words(show.Hint);
         var color = hint.color;
         color.a = Mathf.MoveTowards(color.a, show.Hint != "" && !clear ? 1 : 0, dt * 4);
         hint.color = color;
+        if (Phone.On) {
+            // Under the cards there is only room for the buttons in the end, so it goes beside them.
+            float side = page.rect.width / 2 - 270 - Phone.EdgeOf(page);
+            hint.rectTransform.anchoredPosition = finished ? new Vector2(-270 - side / 2, 42) : new Vector2(0, 88);
+            hint.rectTransform.sizeDelta = new Vector2(finished ? side - 30 : 900, 40);
+        }
         hint.rectTransform.localScale = Vector3.one * (show.Now == SummonShow.Step.Opening ? 1 + .03f * Mathf.Sin(Time.unscaledTime * 4) : 1);
         skip.gameObject.SetActive(!finished);
         all.gameObject.SetActive(cards && show.Cards.Count > 1 && show.CanRevealAll && !clear);

@@ -49,7 +49,7 @@ Shader "Cards/Final Form Beasts" {
                 return (smoothstep(width, 0, d) + .25 * smoothstep(width * 9, 0, d)) * step(p.y, 0);
             }
 
-            fixed4 frag(v2f i) : SV_Target {
+            float4 frag(v2f i) : SV_Target {
                 float t = _Time.y * _Speed;
                 float2 uv = i.uv;
                 float2 scale = float2(_MainTex_TexelSize.z / _MainTex_TexelSize.w, 1);
@@ -68,7 +68,7 @@ Shader "Cards/Final Form Beasts" {
                 else if (_Style < 3.5) bend = float2(-dir.y, dir.x) * sin(r * 16 - t * 2.4) * .005 * smoothstep(.45, .1, r);
                 else bend = float2(noise(uv * float2(15, 9) - float2(0, t * 2.2)) - .5, 0) * .008 * smoothstep(.2, .9, uv.y);
 
-                fixed4 art = tex2D(_MainTex, uv + bend);
+                float4 art = tex2D(_MainTex, uv + bend);
                 float light = sqrt(dot(saturate(art.rgb), float3(.3, .59, .11)));
                 float behind = smoothstep(.1, .42, light);
                 float bright = smoothstep(.55, .95, light);
@@ -193,7 +193,7 @@ Shader "Cards/Final Form Beasts" {
                 // Screen blend keeps the painting visible under strong light.
                 float3 light3 = saturate(glow * _Strength);
                 float3 color = 1 - (1 - saturate(art.rgb)) * (1 - light3);
-                return fixed4(color * i.color.rgb, art.a * i.color.a);
+                return float4(color * i.color.rgb, art.a * i.color.a);
             }
             ENDCG
         }

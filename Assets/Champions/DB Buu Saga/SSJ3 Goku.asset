@@ -37,6 +37,6 @@ MonoBehaviour:
   face: {x: 0.5, y: 0.26}
   faceSize: 0.24
   finalFormMaterial: {fileID: 2100000, guid: 4099489032c236d4bbe7743727dae36f, type: 2}
-  livingPicture: 
+  livingPicture: SSJ3 Goku
   fullArt: 1
   auraColor: {r: 1, g: 0.82, b: 0.25, a: 1}

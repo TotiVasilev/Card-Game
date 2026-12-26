@@ -97,7 +97,8 @@ public partial class PrototypeGame : MonoBehaviour {
     bool MustDrop => PlayerIsAsked && Match.TooMany > 0;
     bool InBattle => Match.Phase == Phase.Battle;
 
-    void Start() {
+    IEnumerator Start() {
+        yield return Phone.WaitForScreen(cardLayer);
         DressScreen();
         if (!holdRing) holdRing = HoldRing.Create(cardLayer.parent);
         playerArena = FieldView.Create(background.tableRing, true);
@@ -120,6 +121,7 @@ public partial class PrototypeGame : MonoBehaviour {
         supportColors = player.supportSlots.Select(s => s.GetComponent<Image>().color).ToArray();
         menu = MainMenu.Create(cardLayer.parent, championPrefab, CreatePicture, StartMatch, StartTutorial, room);
         clock = TurnClock.Create((RectTransform)battle.transform, (RectTransform)endTurn.transform);
+        if (Phone.On) ArrangeForPhone();
         room.Started += StartOnlineMatch;
         room.FriendGone += OnFriendGone;
         OpenMenu();
@@ -131,6 +133,7 @@ public partial class PrototypeGame : MonoBehaviour {
         ClearTable();
         online = null;
         lesson = false;
+        Screen.sleepTimeout = SleepTimeout.SystemSetting;
         menu.Open();
         SoundPlayer.PlayMenuMusic();
     }
@@ -246,6 +249,8 @@ public partial class PrototypeGame : MonoBehaviour {
         // With the same seed and the same order of the players, both computers of an online match play the same match.
         Match = lesson ? NewLesson() : new MatchState(playerDeck.cards, opponentDeck.cards, online != null ? new System.Random(online.Seed) : new System.Random(), online != null && !online.Hosting);
         SoundPlayer.PlayMatchMusic();
+        // The other player can take a while.
+        Screen.sleepTimeout = SleepTimeout.NeverSleep;
         paid = false;
         restart.gameObject.SetActive(online == null && !lesson);
         player.life.ResetTo(Match.Human.Life);
@@ -429,6 +434,25 @@ public partial class PrototypeGame : MonoBehaviour {
     }
 
     // ---------- Playing with a friend ----------
+
+    Text awayText;
+
+    // A match waits for a friend who has to answer a call, or whose connection broke.
+    void ShowWhoIsAway() {
+        bool show = online != null && Match != null && Match.Winner == null && room.Away;
+        if (!awayText) {
+            if (!show) return;
+            var look = ScreenLook.Get;
+            var strip = ScreenLook.Add((RectTransform)cardLayer.parent, "Away", null, Vector2.zero, new Vector2(620, 62));
+            strip.color = new Color(.03f, .035f, .07f, .95f);
+            look.AddFrame(strip.rectTransform, 3);
+            awayText = look.Write(strip.transform, "", 24, Vector2.zero, new Vector2(600, 40), TextAnchor.MiddleCenter, ScreenLook.Cream);
+            strip.transform.SetSiblingIndex(details.transform.GetSiblingIndex());
+        }
+        var panel = awayText.transform.parent.gameObject;
+        if (panel.activeSelf != show) panel.SetActive(show);
+        if (show) awayText.text = room.Returning ? "Connecting again..." : "Your friend is away. The match waits " + room.SecondsLeft + " more seconds.";
+    }
 
     // Tells the other player's computer what this player is about to do. Call it before the rules are applied.
     void Tell(Move move) {
@@ -719,7 +743,9 @@ public partial class PrototypeGame : MonoBehaviour {
             var look = ScreenLook.Get;
             reward = new GameObject("Reward", typeof(RectTransform)).GetComponent<RectTransform>();
             reward.SetParent(endMessage.transform.parent, false);
-            reward.anchoredPosition = new Vector2(0, -236);
+            reward.anchoredPosition = new Vector2(0, Phone.On ? -190 : -236);
+            // Cards in the hand reach up to here on a phone.
+            if (Phone.On) for (int i = 0; i < 3; i++) ScreenLook.Add(reward, "Shade", look.glow, new Vector2(0, -26), new Vector2(720, 190)).color = new Color(.01f, .01f, .03f, .9f);
             rewardAmount = look.Write(reward, "", 38, new Vector2(24, 0), new Vector2(400, 50), TextAnchor.MiddleCenter, new Color(.62f, .9f, 1));
             ScreenLook.Add(reward, "Crystal", look.crystal, new Vector2(-58, 0), Vector2.one * 58);
             rewardReason = look.Write(reward, "", 17, new Vector2(0, -38), new Vector2(700, 30), TextAnchor.MiddleCenter, new Color(.8f, .8f, .86f));
@@ -749,6 +775,7 @@ public partial class PrototypeGame : MonoBehaviour {
         playAgain.interactable = here && !room.IWantMore;
         playAgain.GetComponentInChildren<Text>().text = room.IWantMore ? "Waiting..." : lesson ? "Continue" : "Play again";
         endMessage.text = room.FriendWantsMore ? "Your friend wants to play again."
+            : room.Away ? room.Returning ? "Connecting again..." : "Your friend is away for a moment."
             : !here && Match != null && Match.Winner != null ? "Your friend has left." : endReason;
     }
 
@@ -788,7 +815,7 @@ public partial class PrototypeGame : MonoBehaviour {
         } else if (Match.Human.Hand.Contains(view.Card)) Refuse("Cards can't be played during battle.");
     }
 
-    const string BattleHint = "Click or drag a glowing champion to aim its attack.";
+    static string BattleHint => Phone.On ? "Drag from a glowing champion to its target, or tap one after the other." : "Click or drag a glowing champion to aim its attack.";
 
     // Points the arrow from the chosen champion to the pointer, and previews the result on a valid target.
     void UpdateAim(Vector2 screenPoint) {
@@ -796,9 +823,9 @@ public partial class PrototypeGame : MonoBehaviour {
         if (Placing) { AimSupport(screenPoint); return; }
         var attacker = selected && InBattle && PlayerCanAct ? AttackerOf(selected) : null;
         var enemy = attacker != null && hovered ? Match.Opponent.Field.Find(c => c.Card == hovered.Card) : null;
-        bool overLife = attacker != null && enemy == null && IsOver(opponent.life.Rect, screenPoint);
+        bool overLife = attacker != null && enemy == null && Phone.Points && IsOver(opponent.life.Rect, screenPoint);
         SetAimedAt(attacker, enemy != null ? enemy : overLife ? opponent.life : (object)null);
-        if (attacker == null) { arrow.Hide(); return; }
+        if (attacker == null || !Phone.Points) { arrow.Hide(); return; }
 
         var end = enemy != null ? PositionOf(SlotOf(enemy))
             : overLife ? PositionOf(opponent.life.Rect) : PointerPosition(screenPoint);
@@ -807,17 +834,25 @@ public partial class PrototypeGame : MonoBehaviour {
     }
 
     void AimSupport(Vector2 screenPoint) {
+        if (!Phone.Points) {
+            aimedAt = null;
+            arrow.Hide();
+            return;
+        }
         var champion = ChampionAt(screenPoint);
         if (champion != null && !Match.CanPlaySupport(selected.Card, champion)) champion = null;
         bool enemy = champion != null && champion.Card.Owner == Match.Opponent;
         if (champion != aimedAt) {
             aimedAt = champion;
-            arrow.LabelOffset = new Vector2(0, 48);
+            arrow.LabelOffset = LabelOffset;
             arrow.SetSigns(champion != null ? ((SupportData)selected.Card.Data).Signs(champion) : Sign.None, Sign.None);
         }
         arrow.Show(selected.Rect.anchoredPosition, champion != null ? PositionOf(SlotOf(champion)) : PointerPosition(screenPoint),
             champion == null ? TargetArrow.Aim.Searching : enemy ? TargetArrow.Aim.CanHit : TargetArrow.Aim.CanHelp);
     }
+
+    // On a phone the finger would cover it.
+    static Vector2 LabelOffset => new Vector2(0, Phone.On ? 112 : 48);
 
     RectTransform SlotOf(ChampionInPlay champion) => SideOf(champion.Card.Owner).slots[champion.Card.Slot];
 
@@ -829,7 +864,7 @@ public partial class PrototypeGame : MonoBehaviour {
         if (target == aimedAt) return;
         aimedAt = target;
         // The life panel is at the edge of the screen, so its label goes beside it.
-        arrow.LabelOffset = target is LifeView ? new Vector2(205, 0) : new Vector2(0, 48);
+        arrow.LabelOffset = target is LifeView ? new Vector2(205 * sideSize, 0) : LabelOffset;
         opponent.life.SetAimed(target is LifeView && Match.CanAttackPlayer(attacker));
         if (target is ChampionInPlay enemy) {
             var defender = Match.DefenderOf(attacker, enemy, out int damage);
@@ -1319,7 +1354,10 @@ public partial class PrototypeGame : MonoBehaviour {
 
     void Update() {
         room.Tick();
+        Phone.SteadyFingers();
+        ShowWhoIsAway();
         if (Match == null) return;
+        if (Phone.WantsBack) { StepBack(); if (Match == null) return; }
         UpdateClock();
         UpdateDiscardPrompt();
         UpdateEndScreen();
@@ -1327,8 +1365,8 @@ public partial class PrototypeGame : MonoBehaviour {
         if (Pointer.current == null) return;
         // Your own cards report hovering themselves. This only looks after the opponent's cards.
         var point = Pointer.current.position.ReadValue();
-        var over = pile.IsOpen ? null : OpponentCardAt(point);
-        int slot = SlotPointedAt(point);
+        var over = pile.IsOpen || !Phone.Points ? null : OpponentCardAt(point);
+        int slot = Phone.Points ? SlotPointedAt(point) : -1;
         if (slot != pointedSlot) {
             pointedSlot = slot;
             Refresh();
@@ -1344,7 +1382,13 @@ public partial class PrototypeGame : MonoBehaviour {
     // Holding the left button on a card fills a circle and then opens its details. The next press closes them.
     void UpdateHold(Vector2 screenPoint) {
         const float Delay = .12f; // Ordinary clicks are over before the circle shows.
-        if (inspected != null && Pointer.current.press.wasPressedThisFrame && !IsOver((RectTransform)details.transform, screenPoint)) Inspect(null);
+        if (Pointer.current.press.wasPressedThisFrame && Time.frameCount > inspectedAt) {
+            closed = null;
+            if (inspected != null && !IsOver((RectTransform)details.transform, screenPoint)) {
+                closed = inspected;
+                Inspect(null);
+            }
+        }
         if (!holding) { holdRing.Progress = 0; return; }
         held += Time.unscaledDeltaTime;
         // Near the edge the circle moves inward, so it is never cut off.
@@ -1402,6 +1446,7 @@ public partial class PrototypeGame : MonoBehaviour {
     void Inspect(Card card) {
         var before = inspected;
         inspected = card != null && IsHiddenCard(card) ? null : card;
+        if (inspected != null) inspectedAt = Time.frameCount;
         if (inspected != before) SoundPlayer.Play(inspected != null ? Sound.Page : Sound.Close);
         Refresh();
     }
@@ -1438,8 +1483,11 @@ public partial class PrototypeGame : MonoBehaviour {
 
     void OnCardClicked(CardMotion view) {
         if (view.Card.Owner.Discard.Contains(view.Card)) { ClickDiscard(view.Card.Owner); return; }
+        if (LookAt(view)) return;
         if (MustDrop) {
-            if (Match.Human.Hand.Contains(view.Card)) Select(selected == view ? null : view);
+            if (!Match.Human.Hand.Contains(view.Card)) return;
+            Select(selected == view ? null : view);
+            ReadChosen();
             return;
         }
         if (!PlayerCanAct) return;
@@ -1448,6 +1496,7 @@ public partial class PrototypeGame : MonoBehaviour {
         if (Match.Human.Hand.Contains(card)) {
             bool deselect = selected == view;
             Select(deselect ? null : view);
+            ReadChosen();
             string free = card.Data is SupportData s && Match.CostOf(s) == 0 ? " It's free this time." : "";
             string trade = Match.TradeCost == 0 ? " to trade it for a new card, free this time." : " to trade it for a new card.";
             if (!deselect) Say(card.Data is ChampionData ? "Click your board to play it, or your discard pile" + trade
@@ -1502,7 +1551,7 @@ public partial class PrototypeGame : MonoBehaviour {
     }
 
     void Say(string text) {
-        message.text = text;
+        message.text = Phone.Words(text);
         Refresh();
     }
 
@@ -1713,7 +1762,9 @@ public partial class PrototypeGame : MonoBehaviour {
             if (view.Carried) continue;
             // Raised cards keep their bottom edge at the bottom of the screen, so the pointer never falls off them.
             bool raised = human && (view == selected || view == hovered && !selected);
-            if (raised) view.MoveTo(new Vector2(position.x, cardLayer.rect.yMin + 150 * hoverScale), hoverScale);
+            // On a phone a card that is chosen gets out of the way of the table, because it stays raised.
+            float raise = Phone.On && view == selected ? .82f : hoverScale;
+            if (raised) view.MoveTo(new Vector2(position.x, cardLayer.rect.yMin + 150 * raise), raise);
             else view.MoveTo(position, human ? handScale : pileScale, facing - offset * 3 * direction);
         }
 

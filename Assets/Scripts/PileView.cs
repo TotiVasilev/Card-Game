@@ -5,11 +5,12 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Darkens the table and shows every card in a pile, the newest first. The card under the pointer is shown large.
-// Any click closes it.
+// Any click closes it. On a phone a tap shows a card large, and one beside the cards closes it.
 public class PileView : MonoBehaviour {
     // Size of a card with some space around it, and the space for all of them.
     static readonly Vector2 Cell = new Vector2(208, 334), Room = new Vector2(1180, 640);
-    const float LargestScale = .72f, HoverScale = 1.12f;
+    const float LargestScale = .72f;
+    static float HoverScale => Phone.On ? 1.7f : 1.12f;
 
     readonly List<RectTransform> cards = new List<RectTransform>();
     readonly List<CardLights> lights = new List<CardLights>();
@@ -19,6 +20,7 @@ public class PileView : MonoBehaviour {
     Canvas canvas;
     float scale;
     int hovered;
+    bool touched;
 
     public bool IsOpen => gameObject.activeSelf;
 
@@ -29,7 +31,7 @@ public class PileView : MonoBehaviour {
         view.gameObject.AddComponent<Image>().color = new Color(.01f, .015f, .04f, .86f);
         var close = view.gameObject.AddComponent<Button>();
         close.transition = Selectable.Transition.None;
-        close.onClick.AddListener(view.Close);
+        close.onClick.AddListener(() => { if (!Phone.On || view.Under() < 0) view.Close(); });
 
         view.title = new GameObject("Title", typeof(RectTransform)).AddComponent<Text>();
         CardChoice.Fill(view.title.transform, view.transform);
@@ -90,11 +92,18 @@ public class PileView : MonoBehaviour {
         gameObject.SetActive(false);
     }
 
-    void Update() {
-        if (Pointer.current == null) return;
+    // The card at the pointer, or where the finger was last. -1 when there is none.
+    int Under() {
+        if (Pointer.current == null) return -1;
         var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(row, Pointer.current.position.ReadValue(), camera, out var point);
-        int over = places.FindIndex(p => Mathf.Abs(point.x - p.x) < Cell.x * scale / 2 && Mathf.Abs(point.y - p.y) < Cell.y * scale / 2);
+        return places.FindIndex(p => Mathf.Abs(point.x - p.x) < Cell.x * scale / 2 && Mathf.Abs(point.y - p.y) < Cell.y * scale / 2);
+    }
+
+    void Update() {
+        // The tap that opened the pile doesn't choose a card in it.
+        int over = Phone.On && !touched ? -1 : Under();
+        if (Phone.On && Pointer.current != null && Pointer.current.press.wasPressedThisFrame) touched = true;
         if (over != hovered && over >= 0) cards[over].SetAsLastSibling();
         hovered = over;
 
@@ -117,5 +126,6 @@ public class PileView : MonoBehaviour {
         lights.Clear();
         places.Clear();
         hovered = -1;
+        touched = false;
     }
 }
