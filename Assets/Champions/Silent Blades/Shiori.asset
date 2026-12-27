@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Shiori
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: shiori
+  faction: Silent Blades
+  isTroop: 0
+  baseForm:
+    displayName: Shiori
+    artwork: {fileID: 21300000, guid: 5fb817550fffe8e43bc7591bf9acaad0, type: 3}
+    attack: 5
+    defense: 4
+    effect: Once each turn, she attacks again if her critical hit defeats an enemy.
+  signatureForm:
+    displayName: Shiori
+    artwork: {fileID: 21300000, guid: 5a987402710aaca4db06b0a85115bd07, type: 3}
+    attack: 8
+    defense: 8
+    effect: Once each turn, she attacks again after a critical hit on a champion.
+  finalForm:
+    displayName: Shiori
+    artwork: {fileID: 21300000, guid: bea405d49bb1d66448aeee146532ecac, type: 3}
+    attack: 17
+    defense: 13
+    effect: Once each turn, she attacks again after a critical hit on a champion. Her next one needs 1 attack less.
+  ability: {fileID: 11400000, guid: 38df3c32434ba724aafd58826c8e1c1f, type: 2}
+  usesEdge: 1
+  face: {x: 0.39, y: 0.3}
+  faceSize: 0.36
+  finalFormMaterial: {fileID: 2100000, guid: 513681538087d2a44bc201c4e356cb2e, type: 2}
+  livingPicture: 
+  fullArt: 0
+  auraColor: {r: 1, g: 0.17, b: 0.2, a: 1}

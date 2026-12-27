@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: Elemental Souls
   artwork: {fileID: -2930215001229040239, guid: 3332a16e7b8c90946bb00d62e8487011, type: 3}
   light: {r: 1, g: 0.84, b: 0.5, a: 1}
-  effectDescription: 'At the start of each of your turns the next element acts: fire deals 2 damage to every enemy, water heals your Souls by 3, earth gives them +2 defense, wind draws a card.'
+  effectDescription: 'At the start of each of your turns the next element acts: fire deals 2 damage to every enemy, water heals your Elemental Souls champions by 3, earth gives them +2 defense, wind draws a card.'
   flavorText: It has never stopped. Nobody knows what happens if it does.
   arenaMaterial: {fileID: 2100000, guid: 432ecdc0e1c43c84e8b27f0fcc1b69e8, type: 2}
   fire: 2

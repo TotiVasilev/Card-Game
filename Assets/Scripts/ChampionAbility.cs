@@ -103,6 +103,9 @@ public abstract class ChampionAbility : ScriptableObject {
     // True when it can keep another champion from being defeated. That works once per match for each player.
     public virtual bool CanSave(ChampionInPlay self) => false;
 
+    // How many times its damage a Perfect Strike deals. Only champions with Edge can make one.
+    public virtual int StrikeFactor(ChampionInPlay self) => 2;
+
     public virtual EffectLook Look => EffectLook.Beam;
 
     // Something to show on the champion itself. A sign without an icon means nothing.

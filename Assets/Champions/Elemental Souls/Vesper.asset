@@ -19,19 +19,19 @@ MonoBehaviour:
     artwork: {fileID: 10591087608540141, guid: 8eb9ba0e532c5e8408fddb122c4b4a08, type: 3}
     attack: 4
     defense: 6
-    effect: Enemies that attack one of your Souls take 1 damage.
+    effect: Enemies that attack one of your Elemental Souls champions take 1 damage.
   signatureForm:
     displayName: Vesper
     artwork: {fileID: -6723093949004993157, guid: cfecb8bbeddc02c4fb7c15ec823b175e, type: 3}
     attack: 7
     defense: 10
-    effect: Enemies that attack one of your Souls take 2 damage.
+    effect: Enemies that attack one of your Elemental Souls champions take 2 damage.
   finalForm:
     displayName: Vesper
     artwork: {fileID: 4776023579519987131, guid: eb360cd54c8bba34a90e9afda4d87489, type: 3}
     attack: 15
     defense: 21
-    effect: Enemies that attack one of your Souls take 4 damage.
+    effect: Enemies that attack one of your Elemental Souls champions take 4 damage.
   ability: {fileID: 11400000, guid: c56af0e2b01f76942b28807996d4ba58, type: 2}
   face: {x: 0.5, y: 0.235}
   faceSize: 0.42

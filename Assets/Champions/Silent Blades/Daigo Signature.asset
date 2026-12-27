@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ca87ef5cd3687498388dec7e0bd84e, type: 3}
+  m_Name: Daigo Signature
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
+  displayName: The Oni Mask
+  signature: 1
+  requiredChampionId: daigo
+  cardArtwork: {fileID: 21300000, guid: 6fd50777b0f6ed347b795482433a8455, type: 3}
+  slotIcon: {fileID: 21300000, guid: 6fd50777b0f6ed347b795482433a8455, type: 3}
+  faction: Silent Blades
+  flavorText: He can take it off. He says he can.
+  attackBonus: 2
+  defenseBonus: 2
+  effect: 

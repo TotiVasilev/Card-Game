@@ -19,6 +19,9 @@ public class ChampionData : CardData {
     [Tooltip("What it does while it is on the board. The effect texts above describe it.")]
     public ChampionAbility ability;
 
+    [Tooltip("Its attacks build up Edge. With enough of it the next one is a Perfect Strike.")]
+    public bool usesEdge;
+
     [Header("Portrait")]
     [Tooltip("Middle of the face in the painting of the base form, from the top left corner (0, 0) to the bottom right (1, 1).")]
     public Vector2 face = new Vector2(.5f, .25f);

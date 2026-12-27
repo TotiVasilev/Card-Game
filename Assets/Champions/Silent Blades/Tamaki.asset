@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Tamaki
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: tamaki
+  faction: Silent Blades
+  isTroop: 0
+  baseForm:
+    displayName: Tamaki
+    artwork: {fileID: 21300000, guid: 781604c759dc3014b9844cc2e5beb44b, type: 3}
+    attack: 4
+    defense: 6
+    effect: Makes 1 illusion. It takes the next hit on one of your Silent Blades champions.
+  signatureForm:
+    displayName: Tamaki
+    artwork: {fileID: 21300000, guid: c28a9b8125ff9694bb7e230b79218a6c, type: 3}
+    attack: 7
+    defense: 11
+    effect: Now has 2 illusions. Each takes a hit on one of your Silent Blades champions.
+  finalForm:
+    displayName: Tamaki
+    artwork: {fileID: 21300000, guid: 33ca0e676429a564cb64e54706c44ceb, type: 3}
+    attack: 14
+    defense: 18
+    effect: Now has 3 illusions. Each takes a hit on one of your Silent Blades champions.
+  ability: {fileID: 11400000, guid: dfd2c254ea5420f4d8c0cd597c701d08, type: 2}
+  usesEdge: 1
+  face: {x: 0.53, y: 0.285}
+  faceSize: 0.4
+  finalFormMaterial: {fileID: 2100000, guid: 3ea978ed4fc3e9d40af36d67c248e138, type: 2}
+  livingPicture: 
+  fullArt: 0
+  auraColor: {r: 0.35, g: 0.62, b: 1, a: 1}

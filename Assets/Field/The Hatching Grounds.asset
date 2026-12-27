@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: Elder Brood
   artwork: {fileID: 21300000, guid: 2f3b5489e7f77fc4db8f720a42b45653, type: 3}
   light: {r: 1, g: 0.62, b: 0.3, a: 1}
-  effectDescription: When you play it, and when one of your Dragons grows into a new form, draw a card.
+  effectDescription: When you play it, and when one of your Elder Brood champions grows into a new form, draw a card.
   flavorText: Every one of them is somebody's end.
   arenaMaterial: {fileID: 2100000, guid: f49058ff3bde35e44a62b778f0992a87, type: 2}
   cards: 1

@@ -181,6 +181,26 @@ public class BattleEffects : MonoBehaviour {
         Embers(position, color, 8, 160);
     }
 
+    // Two long cuts that cross each other in a flash.
+    public void PerfectCut(Vector2 position, Vector2 direction, Color color) {
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        Light(LightShape.Glow, position, Vector2.one * 760, Vector2.one * 560, color, .55f);
+        Light(LightShape.Wave, position, Vector2.one * 70, Vector2.one * 760, color, .7f);
+        for (int i = 0; i < 2; i++) {
+            float cut = angle + (i == 0 ? 52 : 128);
+            Light(LightShape.Cut, position, new Vector2(760, 130), new Vector2(900, 96), Color.Lerp(color, Bone, .45f), .75f, cut, .09f * i);
+            Embers(position, color, 20, 520, cut, 9);
+            Embers(position, color, 20, 520, cut + 180, 9);
+        }
+    }
+
+    // Somebody who was only an illusion turns into smoke.
+    public void Vanish(Vector2 position, Color color) {
+        for (int i = 0; i < 7; i++) Smoke(position + Toward(i * 51, 45), 110, 300, color, .75f, i * .02f, Random.Range(.9f, 1.4f), Toward(i * 51, 70) + Vector2.up * 40);
+        Light(LightShape.Glow, position, Vector2.one * 300, Vector2.one * 460, color, .6f);
+        Embers(position, color, 16, 220);
+    }
+
     // Fire and embers fly out. Used when an ability takes effect.
     public void Burst(Vector2 position, Color color, int count, float speed) {
         Smoke(position, speed * .45f, speed * .95f, color, .45f, .05f, 1.1f, Vector2.up * 30);

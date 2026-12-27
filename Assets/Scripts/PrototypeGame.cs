@@ -683,6 +683,7 @@ public partial class PrototypeGame : MonoBehaviour {
             else if (result.Kind == EffectKind.Freeze) effects.Signs(position, Cold, new Sign("", Icon.Frozen));
             else if (result.Kind == EffectKind.Chill) effects.Signs(position, Cold, new Sign("-" + result.Amount, Icon.Chill));
             else if (result.Kind == EffectKind.Dread) effects.Signs(position, color, new Sign("-" + result.Amount, Icon.Dread));
+            else if (result.Kind == EffectKind.Illusion) effects.Signs(position, color, new Sign(result.Amount.ToString(), Icon.Illusion));
             else if (result.Kind == EffectKind.Poison) effects.Signs(position, Venom, new Sign("-" + result.Amount, Icon.Poison));
             else effects.Signs(position, Good, new Sign("+" + result.Amount,
                 result.Kind switch {
@@ -691,6 +692,7 @@ public partial class PrototypeGame : MonoBehaviour {
                     EffectKind.Both => Icon.Both,
                     EffectKind.Shield => Icon.Barrier,
                     EffectKind.Charge => Icon.Charge,
+                    EffectKind.Edge => Icon.Edge,
                     _ => Icon.Attack
                 }));
         }
@@ -868,7 +870,7 @@ public partial class PrototypeGame : MonoBehaviour {
         opponent.life.SetAimed(target is LifeView && Match.CanAttackPlayer(attacker));
         if (target is ChampionInPlay enemy) {
             var defender = Match.DefenderOf(attacker, enemy, out int damage);
-            var hit = defender != enemy ? new[] { new Sign("", Icon.Guard) } : Sign.ForDamage(enemy, damage);
+            var hit = MatchState.IllusionFor(enemy) != null ? new[] { new Sign("", Icon.Illusion) } : defender != enemy ? new[] { new Sign("", Icon.Guard) } : Sign.ForDamage(enemy, damage);
             // Damage that goes on to the player.
             int burned = MatchState.BurnsThrough(attacker, defender, damage);
             if (burned > 0) hit = hit.Append(new Sign("-" + burned, Icon.Health)).ToArray();
@@ -921,6 +923,13 @@ public partial class PrototypeGame : MonoBehaviour {
         if (target != null) {
             var hit = Match.DefenderOf(attacker, target, out _);
             if (hit != target) yield return StepIn(hit, target);
+        }
+        if (attacker.CanStrike) {
+            // Everyone should see this one coming.
+            view.SetGlow(attacker.Data.auraColor);
+            effects.Banner("Critical Hit", attacker.Data.auraColor);
+            effects.Glimmer(view.Rect.anchoredPosition, attacker.Data.auraColor);
+            yield return new WaitForSeconds(.5f);
         }
         SoundPlayer.Play(Sound.Swing, 1, .22f);
         var end = guarding ? guarding.Rect.anchoredPosition : target != null ? views[target.Card].Rect.anchoredPosition : PositionOf(defender.life.Rect);
@@ -978,6 +987,7 @@ public partial class PrototypeGame : MonoBehaviour {
         // An ability that answered may have defeated others.
         HoldFallen(Match.AbilityUses);
         effects.Hit(point, direction, attacker.Data.auraColor);
+        if (result.Perfect) effects.PerfectCut(point, direction, attacker.Data.auraColor);
         SoundPlayer.Play(Sound.Hit);
         SoundPlayer.Play(result.DamageDealt >= HeavyHit ? Sound.HeavyHit : Sound.Slash);
         background.Shake(Mathf.Lerp(.35f, 1, result.DamageDealt / 25f));
@@ -985,20 +995,28 @@ public partial class PrototypeGame : MonoBehaviour {
         view.GetComponent<CardView>().Show(attacker);
         if (target == null) {
             ShowLifeLost(SideOf(Match.Inactive), result.DamageDealt);
-            Say(attacker.Form.displayName + " attacks directly for " + result.DamageDealt + "."
-                + (result.AttackerDefeated ? " " + attacker.Form.displayName + " falls." : ""));
+            // First, because an attacker that falls from its own attack takes its items along.
             ShowDamageBack(attacker, result, point - direction.normalized * 90);
+            Say(attacker.Form.displayName + " attacks directly for " + result.DamageDealt + "."
+                + (result.AttackerDefeated ? " " + attacker.Form.displayName + " falls." : attacker.CanStrike ? " The next one is a critical hit." : ""));
             return result;
         }
         target = result.Target;
         views[target.Card].Shake();
         views[target.Card].GetComponent<CardView>().Show(target);
-        if (result.TargetBlocked) effects.Signs(point, Color.white, new Sign("", Icon.Ward));
+        if (result.HitIllusion) {
+            effects.Vanish(point, target.Data.auraColor);
+            effects.Signs(point, Color.white, new Sign("", Icon.Illusion));
+            // Whoever made it has one less.
+            ShowChampions();
+        }
+        else if (result.TargetBlocked) effects.Signs(point, Color.white, new Sign("", Icon.Ward));
         else ShowHit(point, result.DamageDealt, result.TargetSpared);
         if (result.TargetDefeated) HoldDefeated(target);
         ShowDamageBack(attacker, result, view.Rect.anchoredPosition - direction.normalized * 70);
-        Say(attacker.Form.displayName + (result.TargetDefeated ? " defeats " : " attacks ") + target.Form.displayName + "."
-            + (result.AttackerDefeated ? " " + attacker.Form.displayName + " falls." : ""));
+        if (result.HitIllusion) Say(attacker.Form.displayName + " only hits an illusion of " + target.Form.displayName + ".");
+        else Say(attacker.Form.displayName + (result.TargetDefeated ? " defeats " : " attacks ") + target.Form.displayName + "."
+            + (result.AttackerDefeated ? " " + attacker.Form.displayName + " falls." : attacker.CanStrike ? " The next one is a critical hit." : ""));
         return result;
     }
 
@@ -1109,8 +1127,11 @@ public partial class PrototypeGame : MonoBehaviour {
         SoundPlayer.Play(Sound.CardPlace, 1, .12f);
         Say((card.Owner == Match.Human ? "You play " : "The opponent plays ") + card.Data.CardName + ".");
         background.PulseAt(SlotOf(champion), new Color(1, .75f, .35f, .5f));
-        // With an ability to show, the numbers change when its light arrives.
-        if (abilities.Count > 0) Run(AnswerWithAbilities(abilities, .5f));
+        // With an ability to show, the numbers change when its light arrives. The others keep their places until then.
+        if (abilities.Count > 0) {
+            view.MoveTo(PositionOf(SlotOf(champion)), boardScale, FacingOf(card.Owner));
+            Run(AnswerWithAbilities(abilities, .5f));
+        }
         else ShowChampions();
         return true;
     }

@@ -3,7 +3,7 @@
 Shader "Cards/Field Arena" {
     Properties {
         [PerRendererData] _MainTex ("Artwork", 2D) = "white" {}
-        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11,Power Grid,12,Assembly Line,13,Orbital Lance,14,Hatching Grounds,15,Dragon Graveyard,16,Burning Peak,17,Gravity Room,18,Planet Namek,19,Dying Planet,20,Cell Games,21,Time Chamber,22,Spaceship,23,Inside Buu,24,House,25,Sacred World,26)] _Style ("Style", Float) = 0
+        [Enum(Golden Light,0,Burning Cracks,1,Glowing Water,2,Scrap Dust,3,Boiling,4,Fire Pit,5,Ancient Forest,6,Blood Moon,7,Bone Den,8,Convergence,9,Wheel of Elements,10,Soul Well,11,Power Grid,12,Assembly Line,13,Orbital Lance,14,Hatching Grounds,15,Dragon Graveyard,16,Burning Peak,17,Gravity Room,18,Planet Namek,19,Dying Planet,20,Cell Games,21,Time Chamber,22,Spaceship,23,Inside Buu,24,House,25,Sacred World,26,Bamboo Forest,27,Burning Dojo,28,Blossom Bridge,29)] _Style ("Style", Float) = 0
         _ColorA ("Main color", Color) = (1,.7,.3,1)
         _ColorB ("Highlight color", Color) = (1,.9,.6,1)
         _Focus ("Height in the artwork to show (0 to 1)", Range(0,1)) = .5
@@ -111,7 +111,10 @@ Shader "Cards/Field Arena" {
                 float2 drift = float2(sin(t * .11), cos(t * .13)) * .012;
                 float2 uv = float2(.5 + (i.uv.x - .5) * .94, lerp(strip / 2 + .03, 1 - strip / 2 - .03, _Focus) + (i.uv.y - .5) * strip) + drift;
 
-                if (_Style > 25.5) uv.x += (noise(p * float2(4, 7) + float2(t * .5, 0)) - .5) * .002 * smoothstep(.6, .3, uv.y);
+                if (_Style > 28.5) uv += float2(sin(p.y * 24 + t * 1.2), cos(p.x * 15 + t)) * .0017 * smoothstep(.45, .2, uv.y);
+                else if (_Style > 27.5) uv.x += (noise(p * float2(12, 8) - float2(0, t * 1.9)) - .5) * .0055;
+                else if (_Style > 26.5) uv.x += sin(t * .7 + p.x * 3) * .0022 * smoothstep(.2, 1, uv.y);
+                else if (_Style > 25.5) uv.x += (noise(p * float2(4, 7) + float2(t * .5, 0)) - .5) * .002 * smoothstep(.6, .3, uv.y);
                 else if (_Style > 24.5) uv += 0;
                 else if (_Style > 23.5) {
                     // Everything in here is alive: the walls swell and sink, and a slow wave runs through them.
@@ -233,6 +236,54 @@ Shader "Cards/Field Arena" {
                     float fog = fbm(p * float2(1.4, 3) + float2(-t * .14, fbm(p * 2 + t * .07) * 1.4));
                     glow += _ColorA.rgb * smoothstep(.42, .88, fog) * (.12 + .22 * _Heat);
                     glow += _ColorB.rgb * (motes(p, 8, .06, t) + motes(p + 2.9, 13, .1, t)) * (.3 + .7 * _Heat);
+                } else if (_Style > 28.5) {
+                    // Petals sail over the water, and the light of the moon lies on it.
+                    float pink = saturate((art.r - art.g) * 2.4) * smoothstep(.25, .8, max(art.r, art.b));
+                    glow += _ColorA.rgb * pink * (.08 + .22 * pow(noise(p * float2(3, 4) + float2(t * .3, 0)), 2));
+                    float2 moon = p - float2(_Aspect * .56, 1.15);
+                    float ray = noise(float2(atan2(moon.x, -moon.y) * 8 + t * .08, 3)) * noise(float2(atan2(moon.x, -moon.y) * 17 - t * .07, 8));
+                    glow += float3(.6, .7, 1) * smoothstep(.13, .75, ray) * smoothstep(1.7, .1, length(moon)) * .15;
+                    float water = saturate((art.b - art.r) * 3) * smoothstep(.55, .25, p.y);
+                    glow += float3(.6, .72, 1) * water * pow(noise(float2(p.x * 5, p.y * 26 + t * .8)), 3) * .9;
+                    float fog = fbm(p * float2(1.3, 3) + float2(-t * .07, fbm(p * 2 + t * .05)));
+                    glow += lerp(_ColorA.rgb, float3(.5, .55, .9), .6) * smoothstep(.48, .9, fog) * smoothstep(.8, .1, p.y) * .22;
+                    for (int n = 0; n < 3; n++) {
+                        float2 q = p * (3.4 + n * 1.6) + float2(-t * (.2 + n * .07) + sin(t * .6 + p.y * 3 + n) * .3, t * (.2 + n * .08));
+                        float2 cell = floor(q), local = frac(q) - .5 - (float2(hash(cell + 3.1), hash(cell + 7.7)) - .5) * .5;
+                        float turn = t * (.7 + hash(cell)) + hash(cell + 2.2) * 6, s = sin(turn), c = cos(turn);
+                        local = float2(c * local.x - s * local.y, s * local.x + c * local.y);
+                        float petal = smoothstep(.02, 0, abs(local.y) - .034 * saturate(1 - local.x * local.x / .0045)) * step(abs(local.x), .067);
+                        glow += lerp(_ColorA.rgb, _ColorB.rgb, hash(cell + 6.3)) * petal * step(.5, hash(cell + 9.4)) * (.6 + .3 * cos(turn * 1.3));
+                    }
+                } else if (_Style > 27.5) {
+                    // The roof burns from both sides to the middle, and burning pieces come down.
+                    float warm = saturate((art.r - art.b) * 1.8) * smoothstep(.35, .8, art.r);
+                    float2 q = float2(p.x * 5, p.y * 3.2 - t * 1.15);
+                    float flame = fbm(q + fbm(q * 1.6 - t * .25) * 1.1);
+                    float3 fire = lerp(_ColorA.rgb, _ColorB.rgb, smoothstep(.55, .85, flame));
+                    glow += fire * warm * smoothstep(.36, .75, flame) * .8;
+                    float edge_ = smoothstep(.9, .25, min(p.x, _Aspect - p.x));
+                    glow += fire * smoothstep(0, .45, saturate((flame - .3) * 2.2 - p.y * lerp(3.4, 1.3, edge_))) * lerp(.35, .8, edge_);
+                    glow += _ColorA.rgb * smoothstep(1, 0, length((p - float2(_Aspect * .5, .25)) * float2(.6, 1.2))) * (.13 + .05 * noise(float2(t * 6, 1)));
+                    float smoke = fbm(p * float2(1.2, 2.2) + float2(t * .1, -t * .22) + fbm(p * 2 - t * .1));
+                    color *= 1 - .42 * smoothstep(.45, .8, smoke) * smoothstep(.35, 1, p.y);
+                    glow += lerp(_ColorA.rgb, _ColorB.rgb, .5) * (motes(p, 9, .22, t) + motes(p + 3.3, 15, .36, t)) * .7;
+                    float2 down = float2(p.x + t * .03, -p.y);
+                    glow += _ColorA.rgb * motes(down, 7, .3, t) * .9;
+                } else if (_Style > 26.5) {
+                    // The light of the moon falls through the bamboo. Fog hides the path, and fireflies wait beside it.
+                    float2 moon = p - float2(_Aspect * .507, 1.02);
+                    float ray = noise(float2(atan2(moon.x, -moon.y) * 9 + t * .07, 2)) * noise(float2(atan2(moon.x, -moon.y) * 20 - t * .06, 6));
+                    glow += _ColorA.rgb * smoothstep(.12, .75, ray) * smoothstep(1.7, .1, length(moon)) * .24;
+                    glow += _ColorA.rgb * smoothstep(1, 0, length(moon)) * (.13 + .04 * sin(t * .8));
+                    for (int n = 0; n < 2; n++) {
+                        float2 q = p * float2(1.1 + n * .6, 3.2 + n) + float2(t * (.09 + n * .06) * (n == 0 ? 1 : -1), 0);
+                        float fog = fbm(q + fbm(q * 1.5 - t * .05) * 1.3);
+                        glow += lerp(_ColorA.rgb, _ColorB.rgb, .25) * smoothstep(.44, .88, fog) * smoothstep(1, .05, p.y) * .24;
+                    }
+                    float leaf = noise(p * float2(26, 9) + float2(t * .5, t * .2));
+                    glow += _ColorB.rgb * smoothstep(.78, 1, leaf) * dot(art, .33) * .4;
+                    glow += float3(.85, 1, .45) * (motes(p + float2(sin(t * .3) * .1, 0), 6, .03, t) + motes(p * 1.1 + 5.1 - float2(sin(t * .24) * .12, 0), 9, -.02, t)) * .6;
                 } else if (_Style > 25.5) {
                     // A violet sky without a sun, large moons, and a power that gathers until the training ends.
                     float cloud = fbm(p * float2(.9, 2.3) + float2(t * .035, 3));

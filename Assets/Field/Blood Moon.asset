@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: Bestial Wilds
   artwork: {fileID: 1194205246424681841, guid: 5645a38b2c545cd4a9d6f5a7fe867173, type: 3}
   light: {r: 1, g: 0.2, b: 0.16, a: 1}
-  effectDescription: 'Every third turn the moon is full: your Bestials have +5 attack until that turn ends.'
+  effectDescription: 'Every third turn the moon is full: your Bestial Wilds champions have +5 attack until that turn ends.'
   flavorText: When it rises red, lock the doors. Then hold them.
   arenaMaterial: {fileID: 2100000, guid: 1d6160a5a30a4624b875b401d16f8ece, type: 2}
   everyTurns: 3

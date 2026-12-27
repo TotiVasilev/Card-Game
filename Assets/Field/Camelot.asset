@@ -20,7 +20,7 @@ MonoBehaviour:
   factionEmblem: {fileID: 0}
   effectPanel: {fileID: 0}
   light: {r: 1, g: 0.8, b: 0.35, a: 1}
-  effectDescription: Your Arthurian champions have +1 attack. It grows to +3, +6 and +9 at the start of your next turns.
+  effectDescription: Your Arthurian Legends champions have +1 attack. It grows to +3, +6 and +9 at the start of your next turns.
   flavorText: Every road leads home.
   arenaMaterial: {fileID: 2100000, guid: 257513ca52ef5714ab0854289fc053f1, type: 2}
   totals: 01000000030000000600000009000000i

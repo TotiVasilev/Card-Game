@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a273d0d711e08324a81dc2d7812639d8, type: 3}
+  m_Name: The Burning Dojo
+  m_EditorClassIdentifier: Assembly-CSharp::BurningDojoField
+  displayName: The Burning Dojo
+  faction: Silent Blades
+  artwork: {fileID: 21300000, guid: 750775cf2770018499525a49dcc7380d, type: 3}
+  light: {r: 1, g: 0.5, b: 0.16, a: 1}
+  effectDescription: Every attack of both players deals 2 more damage.
+  flavorText: The last lesson was never finished.
+  arenaMaterial: {fileID: 2100000, guid: 023370de8cd27d54b9651ee48a5ee77c, type: 2}
+  damage: 2

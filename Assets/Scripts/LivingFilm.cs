@@ -133,9 +133,12 @@ public class LivingFilm {
         if (video) {
             Resources.UnloadAsset(video.clip);
             Object.Destroy(video.gameObject);
-        } else foreach (var page in pages) if (page) Resources.UnloadAsset(page);
-        screen.Release();
-        Object.Destroy(screen);
+        } else if (pages != null) foreach (var page in pages) if (page) Resources.UnloadAsset(page);
+        // When the game closes, the video or the screen may already be gone.
+        if (screen) {
+            screen.Release();
+            Object.Destroy(screen);
+        }
         Object.Destroy(Material);
     }
 

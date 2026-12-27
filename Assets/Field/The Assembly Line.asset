@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: Iron Dominion
   artwork: {fileID: 21300000, guid: d563c44ab9bb91944b41df0e1f7d219e, type: 3}
   light: {r: 1, g: 0.62, b: 0.25, a: 1}
-  effectDescription: When you play it, and then every second turn of yours, draw a generic item from your deck.
+  effectDescription: When you play it, and then every second turn of yours, draw a universal item from your deck.
   flavorText: It never learned that the war was over.
   arenaMaterial: {fileID: 2100000, guid: 799542e5b6e395a44953992be9e67d2e, type: 2}
   everyTurns: 2

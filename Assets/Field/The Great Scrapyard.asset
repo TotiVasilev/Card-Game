@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: Goblin Scrapyard
   artwork: {fileID: -2774809248240414191, guid: 2e11976fcfb7d1f4f9d2f40e0240cd64, type: 3}
   light: {r: 1, g: 0.72, b: 0.3, a: 1}
-  effectDescription: Your goblins have +1 attack for every 3 cards in your discard pile, up to +6.
+  effectDescription: Your Goblin Scrapyard champions have +1 attack for every 3 cards in your discard pile, up to +6.
   flavorText: Nothing is ever thrown away. It is only waiting.
   arenaMaterial: {fileID: 2100000, guid: 121ba318754be8b43bc4c864e8e9f548, type: 2}
   cardsPerAttack: 3

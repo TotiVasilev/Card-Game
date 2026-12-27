@@ -31,7 +31,7 @@ MonoBehaviour:
     artwork: {fileID: -1531151804757116568, guid: cc97b27d21290264c9ddea6d03383276, type: 3}
     attack: 20
     defense: 15
-    effect: The first 2 cards you trade each turn cost no action. Each gives your Souls +2 attack this turn.
+    effect: The first 2 cards you trade each turn cost no action. Each gives your Elemental Souls champions +2 attack this turn.
   ability: {fileID: 11400000, guid: d0743fc4695d9d648b1d758c3edd3932, type: 2}
   face: {x: 0.5, y: 0.215}
   faceSize: 0.4

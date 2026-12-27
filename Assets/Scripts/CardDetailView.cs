@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UnityEngine;
@@ -17,6 +18,11 @@ public class CardDetailView : MonoBehaviour {
     ScreenLook look;
     // Lower edge of the text about the card, and its upper edge with and without the row of numbers above it.
     float bodyBottom, bodyTop, bodyTopAlone;
+    // How much of the painting's height the text has taken, and whether it may do that.
+    float taken;
+    bool canGrow = true;
+    const float MostTaken = 50;
+    const int Readable = 13;
 
     const string Gold = "#FFD27A", Faded = "#A7A9B8", Red = "#FFA796";
 
@@ -51,6 +57,7 @@ public class CardDetailView : MonoBehaviour {
 
     // For phones: the painting is small and beside the name, and everything else is large enough to read.
     public void BecomeLarge(Vector2 size) {
+        canGrow = false;
         const float Art = 178, ArtHeight = 132, Edge = 18;
         ((RectTransform)transform).sizeDelta = size;
         float left = -size.x / 2 + Edge, top = size.y / 2 - Edge, beside = left + Art + 16, wide = size.x / 2 - Edge - beside;
@@ -117,7 +124,11 @@ public class CardDetailView : MonoBehaviour {
         foreach (var part in new Graphic[] { attack, defense, attackLabel, defenseLabel, attackGem, defenseGem }) part.enabled = visible;
         attackLabel.text = "Attack";
         defenseLabel.text = "Defense";
-        float top = visible ? bodyTop : bodyTopAlone;
+        PlaceBody();
+    }
+
+    void PlaceBody() {
+        float top = attack.enabled ? bodyTop : bodyTopAlone;
         body.rectTransform.anchoredPosition = new Vector2(body.rectTransform.anchoredPosition.x, (top + bodyBottom) / 2);
         body.rectTransform.sizeDelta = new Vector2(body.rectTransform.sizeDelta.x, top - bodyBottom);
     }
@@ -150,6 +161,7 @@ public class CardDetailView : MonoBehaviour {
         bool roomy = champion.IsFinalForm || data.isTroop;
         var text = new StringBuilder();
         if (!string.IsNullOrEmpty(status)) text.AppendLine("<color=" + Gold + ">" + status + "</color>");
+        if (data.usesEdge) text.AppendLine(CriticalRule(!inPlay ? "" : champion.CanStrike ? " (ready)" : " (" + champion.Edge + " of " + ChampionInPlay.FullEdge + " attacks)", champion.StrikeFactor));
         if (data.ability) text.Append("<color=" + Gold + ">" + data.ability.displayName + ":</color> ");
         if (!string.IsNullOrEmpty(form.effect)) text.AppendLine(data.isTroop ? "<i>" + form.effect + "</i>" : form.effect);
 
@@ -160,15 +172,46 @@ public class CardDetailView : MonoBehaviour {
                 text.AppendLine(item.displayName + "  <color=" + Faded + ">" + Bonus(item) + (champion.ItemsDoubled ? ", doubled" : "") + "</color>");
             }
         }
-        if (inPlay && champion.Buffs.Any()) {
+        // Its critical hit has a line of its own.
+        var buffs = inPlay ? champion.Buffs.Where(b => b.Sign.Icon != Icon.Edge).ToList() : new List<Buff>();
+        if (buffs.Count > 0) {
             if (roomy) text.AppendLine();
-            foreach (var buff in champion.Buffs) text.AppendLine(buff.Source + "  <color=" + Faded + ">" + buff.Summary + "</color>");
+            foreach (var buff in buffs) text.AppendLine(buff.Source + "  <color=" + Faded + ">" + buff.Summary + "</color>");
         }
         if (data.isTroop) text.AppendLine().AppendLine("Troops never evolve, have no ability and hold one universal item. Every other card treats them like champions.");
         else if (champion.Level < 2) text.AppendLine("<color=" + Gold + ">Evolves into</color>");
         if (!data.isTroop && champion.Level < 1) AddForm(text, data.signatureForm, "signature item");
         if (!data.isTroop && champion.Level < 2) AddForm(text, data.finalForm, "+ universal item");
         body.text = text.ToString().TrimEnd();
+        if (canGrow && Letters < Readable) MakeRoom(MostTaken);
+    }
+
+    // The size of the letters with which all of the text fits.
+    float Letters {
+        get {
+            var generator = body.cachedTextGeneratorForLayout;
+            generator.Populate(body.text, body.GetGenerationSettings(body.rectTransform.rect.size));
+            return generator.fontSizeUsedForBestFit / body.pixelsPerUnit;
+        }
+    }
+
+    // A long text gets some of the space of the painting, which is still shown whole.
+    void MakeRoom(float amount) {
+        float change = amount - taken;
+        if (change == 0) return;
+        taken = amount;
+        artworkWindow.y -= change;
+        var mask = (RectTransform)artwork.transform.parent;
+        foreach (var rect in new[] { mask, (RectTransform)transform.Find("Frame") }) {
+            rect.sizeDelta -= Vector2.up * change;
+            rect.anchoredPosition += Vector2.up * change / 2;
+        }
+        foreach (var part in new Graphic[] { attack, defense, attackLabel, defenseLabel, attackGem, defenseGem }) part.rectTransform.anchoredPosition += Vector2.up * change;
+        backdrop.rectTransform.sizeDelta = artworkWindow;
+        CardArt.Fit(artwork, artworkWindow);
+        bodyTop += change;
+        bodyTopAlone += change;
+        PlaceBody();
     }
 
     // Owner is the champion a signature item belongs to.
@@ -200,12 +243,14 @@ public class CardDetailView : MonoBehaviour {
         var text = new StringBuilder();
         if (!string.IsNullOrEmpty(status)) text.AppendLine("<color=" + Gold + ">" + status + "</color>").AppendLine();
         text.AppendLine(support.effectDescription);
+        if (RuleOf(support) is { Length: > 0 } rule) text.AppendLine().AppendLine(rule);
         if (!string.IsNullOrEmpty(support.flavorText)) text.AppendLine().AppendLine("<i>" + support.flavorText + "</i>");
         body.text = text.ToString().TrimEnd();
     }
 
     void ShowCommon(string name, string kind, string faction, Sprite art, Material material, string film = null) {
         gameObject.SetActive(true);
+        MakeRoom(0);
         title.text = name;
         // A long name must not run into the close button.
         if (titleSize == 0) titleSize = title.fontSize;
@@ -225,6 +270,15 @@ public class CardDetailView : MonoBehaviour {
         backdrop.sprite = art;
         backdrop.enabled = art;
     }
+
+    // The rule that a card needs to be understood. Empty for cards that say everything themselves.
+    public static string RuleOf(CardData card) =>
+        card is ChampionData { usesEdge: true } champion ? CriticalRule("", champion.ability ? champion.ability.StrikeFactor(null) : 2)
+        : card is SupportData support && support.effectDescription.Contains("critical hit") ? CriticalRule("", 2) : "";
+
+    // Explains the critical hits of the Silent Blades. Now is how far a champion in play has come.
+    static string CriticalRule(string now, int factor) => "<color=" + Gold + ">Critical hit" + now + ":</color> After " + ChampionInPlay.FullEdge
+        + " attacks, the next one deals " + (factor == 3 ? "triple" : "double") + " damage, and the enemy can't hit back. Troops don't have this.";
 
     static string Bonus(EquipmentData item) => "+" + item.attackBonus + " attack, +" + item.defenseBonus + " defense";
 

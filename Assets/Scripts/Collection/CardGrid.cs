@@ -117,17 +117,19 @@ public class CardGrid : MonoBehaviour, IScrollHandler, IBeginDragHandler, IDragH
             button.name = "Faction " + factions[i];
             button.Rect.anchoredPosition = new Vector2(-width / 2 + each * (i + .5f), top);
             var deck = DeckList.Get.decks.Find(d => CardCatalog.FactionOf(d) == factions[number - 1]);
-            button.Label.text = deck.ShortTitle;
-            button.Label.rectTransform.anchoredPosition = new Vector2(16, 1);
-            button.Label.rectTransform.sizeDelta = new Vector2(each - 48, 38);
-            button.Label.horizontalOverflow = each < 96 ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
-            if (each < 96) button.Label.fontSize = 12;
+            button.Label.text = factions[i];
+            // In a narrow button the name needs all the room, so it stands there without a portrait.
+            bool narrow = each < 96;
+            button.Label.rectTransform.anchoredPosition = new Vector2(narrow ? 0 : 16, 1);
+            button.Label.rectTransform.sizeDelta = new Vector2(narrow ? each - 24 : each - 48, 38);
+            button.Label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            if (narrow) button.Label.fontSize = 12;
             button.Label.lineSpacing = .85f;
             // Without room for a name that can be read on a phone, a larger portrait stands alone.
             bool alone = Phone.On && each < 125 && deck.cover;
             button.Label.enabled = !alone;
             Phone.Fit(button.Label, 14);
-            AddPortrait(button.Rect, deck.cover, new Vector2(alone ? 0 : -each / 2 + 25, 0), alone ? 38 : 30);
+            if (alone || !narrow) AddPortrait(button.Rect, deck.cover, new Vector2(alone ? 0 : -each / 2 + 25, 0), alone ? 38 : 30);
             button.gameObject.AddComponent<CanvasGroup>();
             factionButtons.Add(button);
         }

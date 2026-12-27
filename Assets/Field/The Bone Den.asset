@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: Bestial Wilds
   artwork: {fileID: 7435860550131371292, guid: 7e4528e44a73ae140bc4c7df94274cc2, type: 3}
   light: {r: 1, g: 0.62, b: 0.3, a: 1}
-  effectDescription: The first time each turn that a Bestial of yours defeats a champion in a fight, draw a card.
+  effectDescription: The first time each turn that one of your Bestial Wilds champions defeats an enemy in a fight, draw a card.
   flavorText: Every bone on the floor was a guest.
   arenaMaterial: {fileID: 2100000, guid: 950443e1e0ae705408d48ce0360d5293, type: 2}
   cards: 1

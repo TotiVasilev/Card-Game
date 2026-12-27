@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: Elder Brood
   artwork: {fileID: 21300000, guid: 78d6bb33eacb0774587466bbfb0926f8, type: 3}
   light: {r: 0.62, g: 1, b: 0.88, a: 1}
-  effectDescription: Your Dragons have +1 attack for each Dragon in your discard pile, up to 4.
+  effectDescription: Your Elder Brood champions have +1 attack for each one in your discard pile, up to 4.
   flavorText: They come here to die. They do not come here to rest.
   arenaMaterial: {fileID: 2100000, guid: ebf33bdee8a4b6442940dbaf73e8acd8, type: 2}
   attack: 1

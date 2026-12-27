@@ -19,6 +19,15 @@ public abstract class FieldData : SupportData {
     // Damage that an attack of this champion does on top. FieldInPlay.UsesThisTurn counts the attacks that had it.
     public virtual int AttackDamage(FieldInPlay field, ChampionInPlay attacker) => 0;
 
+    // Damage on top for every attack of both players, but not for hitting back.
+    public virtual int EveryAttackDamage => 0;
+
+    // How much less damage every hit does to a champion of its owner.
+    public virtual int Armor(FieldInPlay field, ChampionInPlay champion) => 0;
+
+    // Called when its owner has played a champion or troop.
+    public virtual void OnDeployed(MatchState match, FieldInPlay field, ChampionInPlay champion, AbilityUse use) { }
+
     // Called when a champion of its owner has evolved.
     public virtual void OnEvolved(MatchState match, FieldInPlay field, ChampionInPlay champion, AbilityUse use) { }
 

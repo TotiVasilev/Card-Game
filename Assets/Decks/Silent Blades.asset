@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5364fd823b1c9084db9fb22fc4f47c0b, type: 3}
+  m_Name: Silent Blades
+  m_EditorClassIdentifier: Assembly-CSharp::DeckData
+  displayName: Silent Blades
+  description: Patient killers. After 2 attacks, the next one of a champion is a critical hit with double damage, and nobody can hit back.
+  cover: {fileID: 11400000, guid: e33a473243ae8754f88aa5ada736ebb8, type: 2}
+  coverFocus: 0.8
+  cards:
+  - {fileID: 11400000, guid: e33a473243ae8754f88aa5ada736ebb8, type: 2}
+  - {fileID: 11400000, guid: 56247801e413a0443a0956c330a593d6, type: 2}
+  - {fileID: 11400000, guid: 57cf4e135c2376c469272f72ba73c763, type: 2}
+  - {fileID: 11400000, guid: 92277ddbaa228354dae19c5a26851052, type: 2}
+  - {fileID: 11400000, guid: 4174fdff945716e4fab88fae358cf3e7, type: 2}
+  - {fileID: 11400000, guid: e1c36b296e167034a97ae4aa487fb353, type: 2}
+  - {fileID: 11400000, guid: 0b5b5108c5f7b4e4da4308172fcd4476, type: 2}
+  - {fileID: 11400000, guid: c2f977dca9f02f34c95cd1439544ca4f, type: 2}
+  - {fileID: 11400000, guid: f18eb6882f835b440b4219cc3ecfa5d6, type: 2}
+  - {fileID: 11400000, guid: 22a75bcd45a8bc541938744c313c0b38, type: 2}
+  - {fileID: 11400000, guid: 3d80dfbf3f95d7548ac31549b6566951, type: 2}
+  - {fileID: 11400000, guid: 8a09e320a262ba44a9b7367bc105f99e, type: 2}
+  - {fileID: 11400000, guid: 573bca256e47c1a458fffcefb63751ea, type: 2}
+  - {fileID: 11400000, guid: 6c70b749af6a6714fbb5d19e90f4af5b, type: 2}
+  - {fileID: 11400000, guid: 31eab65989c68304ea76a6cde6b832c4, type: 2}
+  - {fileID: 11400000, guid: 9383c36cc23f29848ac4cf5b2422af39, type: 2}
+  - {fileID: 11400000, guid: a9db37bc0f3e95e4fa91c3f68d4d2685, type: 2}
+  - {fileID: 11400000, guid: de6cc710cb8b5d346b714e265d08f976, type: 2}
+  - {fileID: 11400000, guid: 5eca6f11da5b0d24fb793228c9caf631, type: 2}
+  - {fileID: 11400000, guid: 442ce121135b6534ebaaa3b6aba2ef27, type: 2}
+  - {fileID: 11400000, guid: 22b7522d217ded143b884c4609358353, type: 2}
+  - {fileID: 11400000, guid: cbd01f481c679e044a192637939381b8, type: 2}
+  - {fileID: 11400000, guid: fbef8e0dc92caae45a6931d1164ad7c1, type: 2}
+  - {fileID: 11400000, guid: c40a43ac3ac7ae44ca5e241d48d8b23c, type: 2}
+  - {fileID: 11400000, guid: 5dca40263c0b8a143ba1dc8b3dacf5d7, type: 2}
+  - {fileID: 11400000, guid: b6eeeee758c8f924cadd96c3fdd8b751, type: 2}
+  - {fileID: 11400000, guid: a09d077b5024f564f87061fc8a68093f, type: 2}
+  - {fileID: 11400000, guid: d10bcd2f3cc864f45b6ea5305b4360b6, type: 2}
+  - {fileID: 11400000, guid: d65ffeafc55a99b4393b11126fd0c440, type: 2}
+  - {fileID: 11400000, guid: 5ca6d8e70ef5a4543a9bb808236aa404, type: 2}
+  - {fileID: 11400000, guid: 139f4501c8f409647916272ada0aa3c0, type: 2}
+  - {fileID: 11400000, guid: 98326797f20d944449fc4d41f6ecd833, type: 2}
+  - {fileID: 11400000, guid: 32f2937ed73b74342b0e319e8c372cc3, type: 2}
+  - {fileID: 11400000, guid: 55f7586de956fed4a99cdf490fe322ee, type: 2}

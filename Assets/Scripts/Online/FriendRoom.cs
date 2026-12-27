@@ -21,7 +21,7 @@ public class OnlineMatch {
 // When the connection breaks, or a phone was busy with another app, the two find each other again and go on.
 public class FriendRoom {
     // Change this whenever different versions of the game can't play with each other any more.
-    const int Protocol = 9;
+    const int Protocol = 10;
     enum Message : byte { Hello, Start, Move, Again, Refused, Back }
     // After this many seconds without a picture the game was asleep, and the connection is lost.
     const int Nap = 8;

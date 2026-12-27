@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e123582f0a316044b4c59b0c05026ac, type: 3}
+  m_Name: Genjiro
+  m_EditorClassIdentifier: Assembly-CSharp::ChampionData
+  championId: genjiro
+  faction: Silent Blades
+  isTroop: 0
+  baseForm:
+    displayName: Genjiro
+    artwork: {fileID: 21300000, guid: 9482862d9a9c6d642826531246d50cc7, type: 3}
+    attack: 3
+    defense: 6
+    effect: Each turn, 1 other Silent Blades champion needs 1 attack less for its critical hit.
+  signatureForm:
+    displayName: Genjiro
+    artwork: {fileID: 21300000, guid: ff382616a8ea25e41a38fad9135b900d, type: 3}
+    attack: 6
+    defense: 12
+    effect: Each turn, 2 other Silent Blades champions need 1 attack less for their critical hits.
+  finalForm:
+    displayName: Genjiro
+    artwork: {fileID: 21300000, guid: ac4eef6f3808ae744914ed625ee90cdc, type: 3}
+    attack: 12
+    defense: 21
+    effect: Each turn, all other Silent Blades champions need 1 attack less for their critical hits.
+  ability: {fileID: 11400000, guid: 2c4ce7e50ce8f21458acf3c59f35bad7, type: 2}
+  usesEdge: 1
+  face: {x: 0.46, y: 0.27}
+  faceSize: 0.42
+  finalFormMaterial: {fileID: 2100000, guid: 9e70cd674b2c05e439161a3d41a75c57, type: 2}
+  livingPicture: 
+  fullArt: 0
+  auraColor: {r: 1, g: 0.8, b: 0.35, a: 1}

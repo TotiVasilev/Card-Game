@@ -94,7 +94,8 @@ public class CardPreview : MonoBehaviour {
         float top = 155 * scale + (champion ? 92 : 48);
         look.Write(content, card.CardName, 40, new Vector2(0, top + 26), new Vector2(page.x - 60, 52), TextAnchor.MiddleCenter, ScreenLook.Cream);
         look.Write(content, About(card), 18, new Vector2(0, top - 12), new Vector2(page.x - 60, 28), TextAnchor.MiddleCenter, Quiet).font = look.body;
-        string words = Explain(card, champion);
+        string words = Explain(card, champion), rule = CardDetailView.RuleOf(champion ? champion : card);
+        if (rule != "") look.Write(content, rule, 19, new Vector2(0, -155 * scale - 88), new Vector2(page.x - 60, 30), TextAnchor.MiddleCenter, ScreenLook.Cream).font = look.body;
         look.Write(content, words, 19, new Vector2(0, -155 * scale - 52), new Vector2(Mathf.Min(1040, page.x - 60), 60), TextAnchor.MiddleCenter, Quiet).font = look.body;
         look.Write(content, "Click anywhere to go back", 15, new Vector2(0, -page.y / 2 + 24), new Vector2(500, 26), TextAnchor.MiddleCenter, new Color(.6f, .6f, .68f));
         transform.SetAsLastSibling();
@@ -138,7 +139,10 @@ public class CardPreview : MonoBehaviour {
         Form("With this item", champion.signatureForm, 1);
         Form("With any second item", champion.finalForm, 2);
         const float Words = 172;
-        float step = Mathf.Min(370, wide / cards.Count), top = high / 2 - 8, faces = high - 8 - 88 - 34 - Words - 40, scale = Mathf.Min(step / 214, faces / 336);
+        string rule = CardDetailView.RuleOf(champion);
+        float below = rule == "" ? 40 : 84;
+        if (rule != "") Say(rule, 24, 0, -high / 2 + 82, wide, 40, TextAnchor.MiddleCenter, ScreenLook.Cream);
+        float step = Mathf.Min(370, wide / cards.Count), top = high / 2 - 8, faces = high - 8 - 88 - 34 - Words - below, scale = Mathf.Min(step / 214, faces / 336);
         Say(card.CardName + (champion.ability ? "  <color=#FFD27A>" + champion.ability.displayName + "</color>" : ""), 40, 0, top, wide, 52, TextAnchor.MiddleCenter, ScreenLook.Cream, false);
         Say(About(card) + "  •  " + (Collection.Mine.Has(card) ? "Yours" : "Not yours yet"), 22, 0, top - 52, wide, 34, TextAnchor.MiddleCenter, Quiet);
         for (int i = 0; i < cards.Count; i++) {
@@ -166,6 +170,7 @@ public class CardPreview : MonoBehaviour {
         var parts = new List<string>();
         if (!string.IsNullOrEmpty(numbers)) parts.Add("<color=#FFD27A>" + numbers + "</color>");
         if (!string.IsNullOrEmpty(effect)) parts.Add(effect);
+        if (!(card is ChampionData) && CardDetailView.RuleOf(card) is { Length: > 0 } rule) parts.Add(rule);
         if (!string.IsNullOrEmpty(story)) parts.Add("<color=#B9B9C6><i>" + story + "</i></color>");
         return string.Join("\n\n", parts);
     }

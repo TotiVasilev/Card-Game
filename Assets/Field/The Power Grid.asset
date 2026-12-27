@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: Iron Dominion
   artwork: {fileID: 21300000, guid: 0cd0376581bbac24c89596f5e01779a8, type: 3}
   light: {r: 0.45, g: 0.8, b: 1, a: 1}
-  effectDescription: Your Mechas have +2 attack and +2 defense while they hold an item.
+  effectDescription: Your Iron Dominion champions have +2 attack and +2 defense while they hold an item.
   flavorText: The towers still reach for the storm.
   arenaMaterial: {fileID: 2100000, guid: 6c3cd387dc3e33c449f1e82dfd21ad59, type: 2}
   bonus: 2

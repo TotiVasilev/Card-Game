@@ -20,19 +20,19 @@ MonoBehaviour:
     artwork: {fileID: 21300000, guid: dd5e95c0c8e8a7544981fb392f0e2526, type: 3}
     attack: 3
     defense: 6
-    effect: Your other Mechas have +2 attack and +2 defense while they hold an item.
+    effect: Your other Iron Dominion champions have +2 attack and +2 defense while they hold an item.
   signatureForm:
     displayName: Forgemaster
     artwork: {fileID: 21300000, guid: e7bccc923b038ea4892ff572649bad6e, type: 3}
     attack: 7
     defense: 11
-    effect: Your other Mechas have +3 attack and +3 defense while they hold an item.
+    effect: Your other Iron Dominion champions have +3 attack and +3 defense while they hold an item.
   finalForm:
     displayName: Forgemaster
     artwork: {fileID: 21300000, guid: 7a355a686eb72a544a4cb40a657edf8c, type: 3}
     attack: 15
     defense: 21
-    effect: Your other Mechas have +4 attack and +4 defense while they hold an item.
+    effect: Your other Iron Dominion champions have +4 attack and +4 defense while they hold an item.
   ability: {fileID: 11400000, guid: 0fbb3d30b548cdb4eab1cfefb7e73718, type: 2}
   face: {x: 0.49, y: 0.27}
   faceSize: 0.44

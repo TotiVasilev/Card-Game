@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c37b128d49f078340a36ccb57013c584, type: 3}
+  m_Name: The Bamboo Forest
+  m_EditorClassIdentifier: Assembly-CSharp::BambooForestField
+  displayName: The Bamboo Forest
+  faction: Silent Blades
+  artwork: {fileID: 21300000, guid: 0b6a2278d204fad4ca7a787b54bce0c1, type: 3}
+  light: {r: 0.5, g: 0.85, b: 0.85, a: 1}
+  effectDescription: Your Silent Blades champions take 2 less damage from every hit.
+  flavorText: The wind stops. That is when you should run.
+  arenaMaterial: {fileID: 2100000, guid: f6a525692ced25342a23a2b403929363, type: 2}
+  armor: 2

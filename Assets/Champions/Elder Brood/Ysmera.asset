@@ -20,19 +20,19 @@ MonoBehaviour:
     artwork: {fileID: 21300000, guid: a4397c4eaa34eef44b7682dca9e2649e, type: 3}
     attack: 2
     defense: 5
-    effect: Dragons you play while she is in play have +2 attack and +2 defense for good.
+    effect: Elder Brood champions you play while she is in play have +2 attack and +2 defense for good.
   signatureForm:
     displayName: Ysmera
     artwork: {fileID: 21300000, guid: 9d70f1aa272f9c4418b3d468c336e3d7, type: 3}
     attack: 7
     defense: 13
-    effect: Dragons you play while she is in play have +3 attack and +3 defense for good.
+    effect: Elder Brood champions you play while she is in play have +3 attack and +3 defense for good.
   finalForm:
     displayName: Ysmera
     artwork: {fileID: 21300000, guid: bde42c78880785841a508adc3fff4afe, type: 3}
     attack: 15
     defense: 23
-    effect: Dragons you play while she is in play have +4 attack and +4 defense for good.
+    effect: Elder Brood champions you play while she is in play have +4 attack and +4 defense for good.
   ability: {fileID: 11400000, guid: 50d300b4d9ba10144965165afe88e26a, type: 2}
   face: {x: 0.69, y: 0.31}
   faceSize: 0.4

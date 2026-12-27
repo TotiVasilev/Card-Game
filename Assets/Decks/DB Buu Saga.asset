@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: DB Buu Saga
   m_EditorClassIdentifier: Assembly-CSharp::DeckData
   displayName: DB Buu Saga
-  shortName: Buu
   description: He eats what he defeats. Everyone who is left has to become one to stop him.
   cover: {fileID: 11400000, guid: c53670f3c50300d43ba009597794a2a0, type: 2}
   coverFocus: 0.72

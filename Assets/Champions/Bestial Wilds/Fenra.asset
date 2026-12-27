@@ -19,19 +19,19 @@ MonoBehaviour:
     artwork: {fileID: -7775382294659825100, guid: 6beb51f8f4a0df5428312fe79746f6c0, type: 3}
     attack: 3
     defense: 6
-    effect: +1 attack for each of your other Bestials in play.
+    effect: +1 attack for each of your other Bestial Wilds champions in play.
   signatureForm:
     displayName: Fenra
     artwork: {fileID: 8023686341045479534, guid: 2f1e7f45177f2164caa3cab05cdf77d3, type: 3}
     attack: 7
     defense: 11
-    effect: +2 attack for each of your other Bestials in play.
+    effect: +2 attack for each of your other Bestial Wilds champions in play.
   finalForm:
     displayName: Fenra
     artwork: {fileID: 6612465574819541764, guid: 51c2bb1c1dbdd1745aa7394853972ce9, type: 3}
     attack: 15
     defense: 21
-    effect: +3 attack for each of your other Bestials in play.
+    effect: +3 attack for each of your other Bestial Wilds champions in play.
   ability: {fileID: 11400000, guid: d893e58319761a448acf0a46e206b8ed, type: 2}
   face: {x: 0.51, y: 0.32}
   faceSize: 0.46

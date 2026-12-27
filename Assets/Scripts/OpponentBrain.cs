@@ -32,6 +32,8 @@ public static class OpponentBrain {
         return attacker != null;
     }
 
+    const float IllusionWorth = 8;
+
     // What the last bit of the other player's life is worth, compared to the champions in Score.
     const float LifeWorth = 45;
 
@@ -120,6 +122,8 @@ public static class OpponentBrain {
         float spread = MatchState.SplashTargets(attacker, target).Sum(c => Harm(c, attacker.Ability.Splash(attacker)));
         float burned = LifeWorth * MatchState.BurnsThrough(attacker, target, dealt) / match.Inactive.Life;
         if (MatchState.Finishes(attacker, target, dealt)) dealt = target.Health + target.Shield;
+        // Only an illusion is hit, and somebody has to get rid of it. The weakest attack is the best for that.
+        if (MatchState.IllusionFor(target) != null) return IllusionWorth / (1 + .1f * MatchState.DamageOf(attacker)) - .9f * Harm(attacker, taken);
         return spread + burned + Harm(target, dealt) + Poisoning(attacker, target, dealt) - .9f * (Harm(attacker, taken) + Poisoning(target, attacker, taken));
     }
 

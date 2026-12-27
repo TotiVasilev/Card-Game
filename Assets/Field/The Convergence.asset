@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: Elemental Souls
   artwork: {fileID: 1348981682680240112, guid: aee536b2b61693e4488dc89fff17fd62, type: 3}
   light: {r: 0.86, g: 0.5, b: 1, a: 1}
-  effectDescription: Your Souls have +1 attack and +1 defense for each different Soul you have in play, up to +4.
+  effectDescription: Your Elemental Souls champions have +1 attack and +1 defense for each different one you have in play, up to +4.
   flavorText: Five roads, and all of them end here.
   arenaMaterial: {fileID: 2100000, guid: 3ba243a143f39ee42939987a0151cc2d, type: 2}
   forEach: 1

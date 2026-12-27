@@ -32,3 +32,5 @@ MonoBehaviour:
   reboot: {fileID: 21300000, guid: 102fe987c319f2a49a5dd3674b9d9baf, type: 3}
   both: {fileID: 21300000, guid: 6b2aaf171e5c49a4a8c9180370061ee9, type: 3}
   dread: {fileID: 21300000, guid: 4c731bc3346cc1043b399a5f0a8b9591, type: 3}
+  edge: {fileID: 21300000, guid: d1e07f032f91e5c4e94588d08e9eaa6c, type: 3}
+  illusion: {fileID: 21300000, guid: 33d3480d4b73eb54cb9c6b27d6017bd2, type: 3}

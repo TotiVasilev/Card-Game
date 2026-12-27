@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: Elder Brood
   artwork: {fileID: 21300000, guid: b797fcd79703f084e986a69403ccf133, type: 3}
   light: {r: 1, g: 0.5, b: 0.2, a: 1}
-  effectDescription: Your first attack with a Dragon each turn deals 5 more damage.
+  effectDescription: Your first attack with an Elder Brood champion each turn deals 5 more damage.
   flavorText: Only the strongest leave this place.
   arenaMaterial: {fileID: 2100000, guid: a85962d69efadc445a8647bc18986c1b, type: 2}
   damage: 5
